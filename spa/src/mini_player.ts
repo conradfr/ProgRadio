@@ -576,9 +576,9 @@ createApp({
 
       audio.play().then(() => {
         this.playingStarted(
-          options.topic ? options.topic.trim() : null,
-          options.radioOrStreamId ? options.radioOrStreamId.trim() : null,
-          options.source ? options.source.trim() : null,
+          options && options.topic ? options.topic.trim() : null,
+          options && options.radioOrStreamId ? options.radioOrStreamId.trim() : null,
+          options && options.source ? options.source.trim() : null,
         );
       });
     }

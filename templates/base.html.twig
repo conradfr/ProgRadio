@@ -134,7 +134,7 @@
       const cdnBaseUrl = '{{ cdn_base_url }}';
       const appEnv = '{{ app.environment }}';
       const isProgRadio = {% if isProgRadioRequest == true %}true{% else %}false{% endif%};
-      const popupUrl = '{{ url('streams_one_popup_short', {'stream': '123'}) }}';
+      const popupUrl = '{{ url('streams_one_popup_short', {'stream': '123'})|replace({'://www.': '://popup.'}) }}';
       {#const canonicalLocale = '{{ canonical_locale }}';#}
 
       {% block javascript_head %}

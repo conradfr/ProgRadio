@@ -32,6 +32,21 @@
 	root * public/
 	encode zstd br gzip
 
+  # Minimal CSP: no plugins (<object>/<embed>), no <base> hijacking,
+  # only our own pages may frame us (admin goaccess iframe).
+  # "?" = only set if the app didn't already send its own CSP header.
+  header ?Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+
+  # COOP: allow-popups keeps the 'radiopopup' window reusable and AdSense clicks working
+  header ?Cross-Origin-Opener-Policy "same-origin-allow-popups"
+
+  # HSTS everywhere except the popup.* host, which stays http-only so the popup
+  # (/{_locale}/stream-popup/{stream}, schemes: ['http']) can play http streams.
+  # Staged rollout: 86400 (1 day) -> 2592000 (30 days) -> 31536000 (1 year).
+  # Never add includeSubDomains on the bare domain: it would cover popup.* too.
+  @hsts not header_regexp Host ^popup\.
+  header @hsts Strict-Transport-Security "max-age=86400"
+
   # log_skip /media/*
   # log_skip /.well-known/traffic-advice
   # @skip path_regexp \.(js|css|png|jpe?g|gif|webp|ico|woff|woff2|otf|ttf|eot|svg|txt|pdf|docx?|xlsx?)$
