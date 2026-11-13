@@ -449,6 +449,7 @@ admin:
         this_month: "Bu ay"
         last_month: "Geçen ay"
         ratings: "Anketler"
+        ratings_subradios: "Anketler (sadece radyolar)"
 
     stream_errors:
         title: "Akış hatası"

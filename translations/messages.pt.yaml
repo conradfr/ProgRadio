@@ -450,6 +450,7 @@ admin:
         this_month: Este mês
         last_month: Mês passado
         ratings: Pesquisas
+        ratings_subradios: "Pesquisas (apenas rádios)"
 
     stream_errors:
         title: Erro de streams

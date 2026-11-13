@@ -449,6 +449,7 @@ admin:
         this_month: В этом месяце
         last_month: В прошлом месяце
         ratings: Опросы
+        ratings_subradios: "Опросы (только радио)"
 
     stream_errors:
         title: Ошибки потоков

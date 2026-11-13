@@ -449,6 +449,7 @@ admin:
         this_month: Този месец
         last_month: Миналия месец
         ratings: Анкети
+        ratings_subradios: "Анкети (само радиа)"
 
     stream_errors:
         title: Грешки в потоците

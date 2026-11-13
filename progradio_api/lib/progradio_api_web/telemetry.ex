@@ -51,7 +51,16 @@ defmodule ProgRadioApiWeb.Telemetry do
         unit: {:native, :millisecond}
       ),
 
+      # Chat Metrics
+
+      counter("prog_radio_api.chat.message.count",
+        tags: [:status],
+        description:
+          "Chat messages broadcast (sent), dropped by the filter (filtered) or by the rate limit (rate_limited)"
+      ),
+
       # Database Metrics
+
       summary("prog_radio_api.repo.query.total_time",
         unit: {:native, :millisecond},
         description: "The sum of the other measurements"
@@ -72,11 +81,6 @@ defmodule ProgRadioApiWeb.Telemetry do
         unit: {:native, :millisecond},
         description:
           "The time the connection spent waiting before being checked out for the query"
-      ),
-      counter("prog_radio_api.chat.message.count",
-        tags: [:status],
-        description:
-          "Chat messages broadcast (sent), dropped by the filter (filtered) or by the rate limit (rate_limited)"
       ),
 
       # VM Metrics

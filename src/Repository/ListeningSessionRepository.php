@@ -24,7 +24,7 @@ class ListeningSessionRepository extends ServiceEntityRepository
         parent::__construct($registry, Radio::class);
     }
 
-    public function getRadiosData($startDate, $endDate=null, ?string $countryCode=null): array
+    public function getRadiosData($startDate, $endDate=null, ?string $countryCode=null, bool $subRadiosOnly=false): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
@@ -39,6 +39,14 @@ class ListeningSessionRepository extends ServiceEntityRepository
 
         $this->addDates($qb, $startDate, $endDate);
         $this->addCountryCode($qb, 'r', $countryCode);
+
+        // sub radios streams summed per radio, same keys as above so the template doesn't change
+        if ($subRadiosOnly) {
+            $qb->select('r.id, r.codeName as radioStreamCodeName, r.name, r.codeName as codeNameRadio, c.id as c_id, c.codeName as c_codeName,'
+                    . 'COALESCE(SUM(EXTRACT(ls.dateTimeEnd, ls.dateTimeStart)), 0) as total_seconds, COUNT(ls.id) as total_sessions')
+                ->groupBy('r.id, c.id')
+                ->andWhere('s.isSubRadio = true');
+        }
 
         $query = $qb->getQuery();
         $query->disableResultCache();

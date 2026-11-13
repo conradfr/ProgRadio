@@ -101,7 +101,10 @@ class AdminController extends AbstractBaseController
 
         // RADIOS
 
-        $radioListening = $em->getRepository(ListeningSession::class)->getRadiosData($dates[0], $dates[1], $countryCode);
+        // ?subradio=1 to only list sub radios streams
+        $subRadiosOnly = $request->query->getBoolean('subradio');
+
+        $radioListening = $em->getRepository(ListeningSession::class)->getRadiosData($dates[0], $dates[1], $countryCode, $subRadiosOnly);
         $radioListeningDevices = $em->getRepository(ListeningSession::class)->getPerDeviceData($dates[0], $dates[1]);
         $collections = $em->getRepository(Collection::class)->getCollections();
         $collections = array_filter($collections, function($collection) {

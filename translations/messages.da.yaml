@@ -449,6 +449,7 @@ admin:
         this_month: Denne måned
         last_month: Sidste måned
         ratings: Afstemninger
+        ratings_subradios: "Afstemninger (kun radioer)"
 
     stream_errors:
         title: Stream-fejl

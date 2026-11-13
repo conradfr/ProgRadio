@@ -449,6 +449,7 @@ admin:
         this_month: Den här månaden
         last_month: Förra månaden
         ratings: Omröstningar
+        ratings_subradios: "Omröstningar (endast radio)"
 
     stream_errors:
         title: Streamfel

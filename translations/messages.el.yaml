@@ -449,6 +449,7 @@ admin:
         this_month: Αυτόν τον μήνα
         last_month: Τον προηγούμενο μήνα
         ratings: Δημοσκοπήσεις
+        ratings_subradios: "Δημοσκοπήσεις (μόνο ραδιόφωνα)"
 
     stream_errors:
         title: Σφάλμα ροής

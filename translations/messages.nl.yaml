@@ -421,6 +421,7 @@ admin:
         this_month: Deze maand
         last_month: Vorige maand
         ratings: Enquêtes
+        ratings_subradios: "Enquêtes (alleen radio's)"
     stream_errors:
         title: Streamfouten
         name: Naam

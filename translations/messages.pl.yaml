@@ -449,6 +449,7 @@ admin:
         this_month: W tym miesiącu
         last_month: W zeszłym miesiącu
         ratings: Ankiety
+        ratings_subradios: "Ankiety (tylko radia)"
 
     stream_errors:
         title: Błąd strumieni

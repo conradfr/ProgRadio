@@ -449,6 +449,7 @@ admin:
         this_month: هذا الشهر
         last_month: الشهر الماضي
         ratings: استطلاعات الرأي
+        ratings_subradios: "استطلاعات الرأي (الإذاعات فقط)"
 
     stream_errors:
         title: خطأ التدفق

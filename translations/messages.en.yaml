@@ -450,6 +450,7 @@ admin:
         this_month: This month
         last_month: Last month
         ratings: Ratings
+        ratings_subradios: "Ratings (radios only)"
 
     stream_errors:
         title: Streaming errors

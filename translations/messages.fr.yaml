@@ -450,6 +450,7 @@ admin:
         this_month: Ce mois-ci
         last_month: Mois dernier
         ratings: Sondages
+        ratings_subradios: "Sondages (radios seulement)"
 
     stream_errors:
         title: Erreur streams

@@ -449,6 +449,7 @@ admin:
         this_month: החודש
         last_month: החודש שעבר
         ratings: סקרים
+        ratings_subradios: "סקרים (רדיו בלבד)"
 
     stream_errors:
         title: שגיאות שידור

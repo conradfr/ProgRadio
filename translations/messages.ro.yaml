@@ -449,6 +449,7 @@ admin:
         this_month: Această lună
         last_month: Luna trecută
         ratings: Sondaje
+        ratings_subradios: "Sondaje (doar radiouri)"
 
     stream_errors:
         title: Eroare stream

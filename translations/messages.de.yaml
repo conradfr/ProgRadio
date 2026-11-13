@@ -449,6 +449,7 @@ admin:
         this_month: Diesen Monat
         last_month: Letzten Monat
         ratings: Umfragen
+        ratings_subradios: "Umfragen (nur Radios)"
 
     stream_errors:
         title: Stream-Fehler

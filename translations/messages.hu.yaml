@@ -449,6 +449,7 @@ admin:
         this_month: Ebben a hónapban
         last_month: Múlt hónapban
         ratings: Szavazások
+        ratings_subradios: "Szavazások (csak rádiók)"
 
     stream_errors:
         title: Stream hiba
