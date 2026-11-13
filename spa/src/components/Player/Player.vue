@@ -33,7 +33,7 @@
           <PlayerSaveSong :stream="stream" />
           <PlayerFavorite v-if="stream" :isFavorite="isFavorite" :favoriteTitle="favoriteTitle"
             @favoriteToggle="() => favoriteToggle()" />
-          <PlayerChatXL v-if="stream" />
+          <PlayerChatXL v-if="stream" :radio-name="stream.name" />
           <timer></timer>
           <PlayerOutputSelector v-if="!isSafari && !externalPlayer" :selectedDeviceId="deviceId" :asIcon="true"
             @changeOutput="(newDeviceId: string, stopIfPlaying: boolean) => changeDevice(newDeviceId, stopIfPlaying)"

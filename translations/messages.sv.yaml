@@ -268,7 +268,7 @@ page:
 
     chat:
       page_title: 'Chatt: %radio%'
-      icon_title: 'Chattrum'
+      icon_title: 'Chattrum %radio%'
       icon_title_new_messages: 'Chattrum (nya meddelanden)'
       message_placeholder: 'Meddelande'
       name: 'Namn:'

@@ -268,7 +268,7 @@ page:
 
     chat:
       page_title: 'Chat: %radio%'
-      icon_title: 'Cameră de chat'
+      icon_title: 'Cameră de chat  %radio%'
       icon_title_new_messages: 'Cameră de chat (mesaje noi)'
       message_placeholder: 'Mesaj'
       name: 'Nume:'

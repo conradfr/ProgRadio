@@ -75,7 +75,7 @@ export default {
         name: 'Nazwa:',
         page_title: 'Czat: {radio}',
         send: 'Wyślij',
-        title: 'Pokój czatu',
+        title: 'Pokój czatu {radio}',
         title_new_messages: 'Pokój czatu (nowe wiadomości)'
       },
       video: {

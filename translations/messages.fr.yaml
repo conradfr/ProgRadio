@@ -269,7 +269,7 @@ page:
 
     chat:
       page_title: 'Chat: %radio%'
-      icon_title: Chatroom
+      icon_title: 'Chatroom %radio%'
       icon_title_new_messages: Chatroom (nouveaux messages)
       message_placeholder: Message
       name: 'Nom:'

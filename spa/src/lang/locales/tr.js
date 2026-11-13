@@ -75,7 +75,7 @@ export default {
         name: 'İsim:',
         page_title: 'Sohbet: {radio}',
         send: 'Gönder',
-        title: 'Sohbet odası',
+        title: 'Sohbet odası {radio}',
         title_new_messages: 'Sohbet odası (yeni mesajlar)'
       },
       video: {

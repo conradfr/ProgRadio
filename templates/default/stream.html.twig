@@ -190,7 +190,7 @@
                   {% if stream.countryCode is not null and stream.countryCode != '' %}
                     <a href="{{ path('streaming_spa') }}/{{ stream.countryCode|lower }}">
                      <span class="badge badge-inverse badge-link my-0 flags-container">
-                      <img class="gb-flag gb-flag--micro gb-flag--micro-ultra"
+                      <img class="gb-flag gb-flag--micro gb-flag--micro-ultra" width="10" height="10"
                            src="{{ asset('img/flags/' ~ stream.countryCode|lower ~ '.svg') }}"
                            alt="flag"/>&nbsp;&nbsp;{{ stream.getCountry(app.request.locale) }}
                     </span>
@@ -215,7 +215,7 @@
                 </div>
               </div>
               <div class="d-none d-sm-block align-self-center pe-1 cursor-pointer"
-                   title="{{ 'page.chat.icon_title'|trans }}" v-scope v-cloak>
+                   title="{{ 'page.chat.icon_title'|trans({'%radio%': stream.name}) }}" v-scope v-cloak>
                 <span class="position-relative d-inline-block">
                   <svg id="Layer_1" data-name="Layer 1" width="28" height="28" fill="currentColor"
                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122.88 108.25"
@@ -290,7 +290,7 @@
                       class="radio-page-streams-one mb-1 mb-sm-2 d-flex align-items-center justify-content-center justify-content-sm-start"
                       style="min-height: 45px"
                       @vue:mounted="$el.classList.remove('d-none'); init({ topic: '{{- stream_macros.topic(stream) -}}', radioOrStreamId: '{{- stream_macros.radioOrStreamId(stream) -}}',{% if song is defined and song is not null %} song: {{ song|json_encode }},{% endif %} historyUrl: '{{- url('song_history', {'_locale': app.request.locale, 'stream': stream.id}) -}}'})">
-                      <div v-cloak>
+                      <div>
                         <div
                           v-if="playing === PLAYER_STATE_STOPPED"
                           @click="play('{{- stream.streamUrl -}}', '{{- stream.id -}}', {is_stream_url_generated: {{- stream.is_stream_url_generated ? 'true' : 'false' -}}, popup: {{- stream.popup ? 'true' : 'false' -}}, force_hls: {{- stream.forceHls ? 'true' : 'false' -}}, force_mpd: {{- stream.forceMpd ? 'true' : 'false' -}}, force_proxy: {{- stream.forceProxy ? 'true' : 'false' -}}, topic: '{{- stream_macros.topic(stream) -}}', radioOrStreamId: '{{- stream_macros.radioOrStreamId(stream) -}}', source: '{{- stream.source -}}'})"
@@ -301,6 +301,7 @@
                         <div
                           v-if="playing === PLAYER_STATE_PLAYING"
                           @click="stop('{{ stream.id }}')"
+                          v-cloak
                           class="radio-page-play">
                           <img alt="{{ 'page.stream.stop'|trans({'%radio%': stream.name}) }}"
                                src="{{ asset('img/rounded-pause-button.svg') }}">
@@ -308,6 +309,7 @@
                         <div
                           v-if="playing === PLAYER_STATE_LOADING"
                           @click="stop('{{ stream.id }}')"
+                          v-cloak
                           class="radio-page-play"
                           style="margin-right: 7px; margin-bottom: 2px;">
                           <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status"
@@ -347,7 +349,7 @@
                 </div>
 
                 <div class="order-1 order-sm-3 d-sm-none text-start align-self-center" style="width: 60px"
-                     title="{{ 'page.chat.icon_title'|trans }}" v-scope v-cloak>
+                     title="{{ 'page.chat.icon_title'|trans({'%radio%': stream.name}) }}" v-scope v-cloak>
                   <span class="position-relative d-inline-block">
                     <svg id="Layer_1" data-name="Layer 1" width="28" height="28" fill="currentColor"
                          xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122.88 108.25"
@@ -380,7 +382,7 @@
         <!-- LIVE SONG -->
 
         <div class="stream-block mb-2 mb-sm-3 p-sm-3 p-2 rounded border"
-             {% if (song is not defined or song is empty) and (song_history is not defined or song_history is empty) %}v-if="song !== null"{% endif %}
+             {% if (song is not defined or song is empty) and (song_history is not defined or song_history is empty) %}v-if="song !== null" v-cloak{% endif %}
              v-scope>
           {% if (song is defined and song is not empty) %}
             <div class="d-flex align-items-stretch" v-if="!song">

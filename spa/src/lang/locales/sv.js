@@ -75,7 +75,7 @@ export default {
         name: 'Namn:',
         page_title: 'Chatt: {radio}',
         send: 'Skicka',
-        title: 'Chattrum',
+        title: 'Chattrum {radio}',
         title_new_messages: 'Chattrum (nya meddelanden)'
       },
       video: {

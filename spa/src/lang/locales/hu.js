@@ -75,7 +75,7 @@ export default {
         name: 'Név:',
         page_title: 'Csevegő: {radio}',
         send: 'Küldés',
-        title: 'Csevegőszoba',
+        title: 'Csevegőszoba {radio}',
         title_new_messages: 'Csevegőszoba (új üzenetek)'
       },
       video: {

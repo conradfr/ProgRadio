@@ -75,7 +75,7 @@ export default {
         name: 'Όνομα:',
         page_title: 'Συνομιλία: {radio}',
         send: 'Αποστολή',
-        title: 'Αίθουσα συνομιλίας',
+        title: 'Αίθουσα συνομιλίας {radio}',
         title_new_messages: 'Αίθουσα συνομιλίας (νέα μηνύματα)'
       },
       video: {

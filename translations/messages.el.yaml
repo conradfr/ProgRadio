@@ -268,7 +268,7 @@ page:
 
     chat:
       page_title: 'Συνομιλία: %radio%'
-      icon_title: 'Αίθουσα συνομιλίας'
+      icon_title: 'Αίθουσα συνομιλίας %radio%'
       icon_title_new_messages: 'Αίθουσα συνομιλίας (νέα μηνύματα)'
       message_placeholder: 'Μήνυμα'
       name: 'Όνομα:'

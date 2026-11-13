@@ -75,7 +75,7 @@ export default {
         name: 'Naam:',
         page_title: 'Chat: {radio}',
         send: 'Verzenden',
-        title: 'Chatroom',
+        title: 'Chatroom {radio}',
         title_new_messages: 'Chatroom (nieuwe berichten)'
       },
       video: {

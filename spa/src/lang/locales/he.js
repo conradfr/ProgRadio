@@ -75,7 +75,7 @@ export default {
         name: 'שם:',
         page_title: 'צ׳אט: {radio}',
         send: 'שליחה',
-        title: 'חדר צ׳אט',
+        title: '{radio} חדר צ׳אט',
         title_new_messages: 'חדר צ׳אט (הודעות חדשות)'
       },
       video: {

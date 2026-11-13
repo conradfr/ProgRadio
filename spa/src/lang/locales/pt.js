@@ -75,7 +75,7 @@ export default {
         name: 'Nome:',
         page_title: 'Chat: {radio}',
         send: 'Enviar',
-        title: 'Sala de chat',
+        title: 'Sala de chat {radio}',
         title_new_messages: 'Sala de chat (novas mensagens)'
       },
       video: {

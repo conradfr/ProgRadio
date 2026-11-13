@@ -75,7 +75,7 @@ export default {
         name: 'Име:',
         page_title: 'Чат: {radio}',
         send: 'Изпрати',
-        title: 'Чат стая',
+        title: 'Чат стая {radio}',
         title_new_messages: 'Чат стая (нови съобщения)'
       },
       video: {

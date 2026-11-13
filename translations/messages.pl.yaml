@@ -268,7 +268,7 @@ page:
 
     chat:
       page_title: 'Czat: %radio%'
-      icon_title: 'Pokój czatu'
+      icon_title: 'Pokój czatu  %radio%'
       icon_title_new_messages: 'Pokój czatu (nowe wiadomości)'
       message_placeholder: 'Wiadomość'
       name: 'Nazwa:'

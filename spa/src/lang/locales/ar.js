@@ -75,7 +75,7 @@ export default {
         name: 'الاسم:',
         page_title: 'الدردشة: {radio}',
         send: 'إرسال',
-        title: 'غرفة الدردشة',
+        title: 'غرفة الدردشة: {radio}',
         title_new_messages: 'غرفة الدردشة (رسائل جديدة)'
       },
       video: {

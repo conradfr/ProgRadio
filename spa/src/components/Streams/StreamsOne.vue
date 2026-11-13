@@ -100,9 +100,7 @@
             <a target="_blank" :href="stream.website">{{ stream.website }}</a>
           </div>
 
-          <div v-if="stream.description" class="mb-3">
-            {{ stream.description }}
-          </div>
+          <div v-if="stream.description" class="mb-3" style="white-space: pre-line">{{ stream.description }}</div>
 
           <div v-if="tags || genres" class="row">
             <div class="col-12 col-sm-9">

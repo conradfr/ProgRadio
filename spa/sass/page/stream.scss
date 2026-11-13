@@ -134,9 +134,10 @@
   }
 }
 
-/*
 .mobile-ads {
   @include media-breakpoint-down(sm) {
     min-height: 280px;
   }
-} */
+}
+
+.mobile-ads:has(ins[data-ad-status="unfilled"]) { min-height: 0; }

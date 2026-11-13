@@ -75,7 +75,7 @@ export default {
         name: 'Nume:',
         page_title: 'Chat: {radio}',
         send: 'Trimite',
-        title: 'Cameră de chat',
+        title: 'Cameră de chat {radio}',
         title_new_messages: 'Cameră de chat (mesaje noi)'
       },
       video: {
