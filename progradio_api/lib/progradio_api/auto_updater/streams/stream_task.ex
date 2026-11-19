@@ -30,17 +30,21 @@ defmodule ProgRadioApi.AutoUpdater.Streams.StreamTask do
     end)
   end
 
-  defp get_updated_url(%Stream{website: website} = stream)
-       when is_nil(stream.stream_auto_update) and is_binary(website) do
-    cond do
-      String.contains?(website, ".radio12345.com") -> get_radio12345_url(stream, website)
-      String.contains?(website, "zeno.fm/radio/") -> get_zeno_url(stream, website)
-      true -> {:error, nil}
-    end
-  end
+  # no explicit auto-update config: guess the provider from update_url, then website
+  defp get_updated_url(%Stream{} = stream) when is_nil(stream.stream_auto_update) do
+    [stream.update_url, stream.website]
+    |> Enum.find_value({:error, nil}, fn
+      url when is_binary(url) ->
+        cond do
+          String.contains?(url, ".radio12345.com") -> get_radio12345_url(stream, url)
+          String.contains?(url, "zeno.fm/radio/") -> get_zeno_url(stream, url)
+          true -> nil
+        end
 
-  defp get_updated_url(%Stream{} = stream) when is_nil(stream.stream_auto_update),
-    do: {:error, nil}
+      _ ->
+        nil
+    end)
+  end
 
   defp get_updated_url(%Stream{} = stream)
        when stream.stream_auto_update.type == "radio12345" do

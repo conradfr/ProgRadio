@@ -261,6 +261,10 @@ class AdminController extends AbstractBaseController
             $stream->setForceProxy($streamOverloading->isForceProxy());
             $stream->setPopup($streamOverloading->isPopup());
 
+            if (!empty($form->get('updateUrl')->getData())) {
+                $stream->setUpdateUrl($form->get('updateUrl')->getData());
+            }
+
             if (!empty($form->get('redirect')->getData())) {
                 $streamRedirect = $em->getRepository(Stream::class)->find($form->get('redirect')->getData());
 
@@ -516,6 +520,17 @@ class AdminController extends AbstractBaseController
     public function resetStreamRedirect(Stream $stream, EntityManagerInterface $em): Response
     {
         $stream->setRedirectToStream(null);
+
+        $em->persist($stream);
+        $em->flush();
+
+        return $this->redirectToRoute('admin_overloading', ['streamId' => $stream->getId()], 301);
+    }
+
+    #[Route('/{_locale}/delete_stream_update_url/{id}', name: 'admin_delete_update_url')]
+    public function deleteStreamUpdateUrl(Stream $stream, EntityManagerInterface $em): Response
+    {
+        $stream->setUpdateUrl(null);
 
         $em->persist($stream);
         $em->flush();

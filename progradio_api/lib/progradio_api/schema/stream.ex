@@ -19,6 +19,7 @@ defmodule ProgRadioApi.Stream do
     field(:img, :string)
     field(:original_img, :string)
     field(:stream_url, :string)
+    field(:update_url, :string)
     field(:original_stream_url, :string)
     field(:tags, :string)
     field(:genres, :string)

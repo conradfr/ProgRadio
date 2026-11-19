@@ -184,6 +184,9 @@ class Stream implements NormalizableInterface
     #[ORM\Column(nullable: true)]
     private ?bool $forceProxy = null;
 
+    #[ORM\Column(type: 'string', length: 500)]
+    private ?string $updateUrl = null;
+
     public function __construct() {
         $this->listeningSessions = new ArrayCollection();
         $this->streamsHistory = new ArrayCollection();
@@ -232,6 +235,16 @@ class Stream implements NormalizableInterface
     public function setStreamUrl(string $streamUrl): void
     {
         $this->streamUrl = $streamUrl;
+    }
+
+    public function getUpdateUrl(): ?string
+    {
+        return $this->updateUrl;
+    }
+
+    public function setUpdateUrl(?string $updateUrl): void
+    {
+        $this->updateUrl = $updateUrl;
     }
 
     public function getTags(): ?string
