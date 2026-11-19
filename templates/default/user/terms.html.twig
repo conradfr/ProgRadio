@@ -1,0 +1,16 @@
+{% extends 'base_site.html.twig' %}
+
+{% block title %}{{ 'terms.title'|trans }}{% endblock %}
+
+{% block body %}
+    <div class="container" role="main">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="mb-4">{{ 'terms.title'|trans }}</h3>
+                {% for i in 1..5 %}
+                    <p>{{ ('terms.line_' ~ i)|trans({'%name%': site_name}) }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

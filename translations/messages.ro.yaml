@@ -392,6 +392,15 @@ footer:
 
 legal: 'Informații legale'
 
+terms:
+  title: "Termeni și condiții"
+  agreed: "Prin trimiterea unui post de radio, accept Termenii și condițiile."
+  line_1: "Prin trimiterea unui post de radio pe %name%, confirmați că sunteți proprietarul acestuia sau că sunteți autorizat de proprietar să îl listați public."
+  line_2: "Confirmați că dețineți drepturile necesare pentru a-i distribui fluxul, numele, logo-ul și descrierea și că acestea nu încalcă drepturile niciunei terțe părți."
+  line_3: "Sunteți singurul responsabil pentru conținutul trimis. %name% nu găzduiește, nu înregistrează și nu modifică fluxurile audio, care sunt redate direct de la adresa URL furnizată de dumneavoastră."
+  line_4: "%name% poate edita, suspenda sau elimina oricând orice post de radio trimis, în special la cererea unui deținător de drepturi."
+  line_5: "Dacă considerați că un post de radio listat vă încalcă drepturile, folosiți pagina de contact pentru a solicita eliminarea acestuia."
+
 cookie:
     accept: Da
     allow: Acceptă reclame personalizate?

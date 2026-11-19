@@ -392,6 +392,15 @@ footer:
 
 legal: 'Jogi információk'
 
+terms:
+  title: "Felhasználási feltételek"
+  agreed: "Egy rádió beküldésével elfogadom a Felhasználási feltételeket."
+  line_1: "Egy rádió beküldésével a(z) %name% oldalra megerősíted, hogy te vagy a rádió tulajdonosa, vagy a tulajdonos felhatalmazott annak nyilvános közzétételére."
+  line_2: "Megerősíted, hogy rendelkezel a stream, a név, a logó és a leírás megosztásához szükséges jogokkal, és ezek nem sértik harmadik fél jogait."
+  line_3: "Kizárólag te vagy felelős a beküldött tartalomért. A(z) %name% nem tárolja, nem rögzíti és nem módosítja az audio streameket, azok közvetlenül az általad megadott URL-ről szólnak."
+  line_4: "A(z) %name% bármikor szerkesztheti, felfüggesztheti vagy eltávolíthatja a beküldött rádiókat, különösen a jogtulajdonos kérésére."
+  line_5: "Ha úgy gondolod, hogy egy listázott rádió sérti a jogaidat, kérjük, a kapcsolati oldalon kérd annak eltávolítását."
+
 cookie:
     accept: Igen
     allow: Egyéni reklámok elfogadása?

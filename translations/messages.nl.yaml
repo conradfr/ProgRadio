@@ -367,6 +367,16 @@ footer:
     sv: Svenska
 
 legal: 'Juridische informatie'
+
+terms:
+  title: "Algemene voorwaarden"
+  agreed: "Door een radiozender in te dienen, ga ik akkoord met de Algemene voorwaarden."
+  line_1: "Door een radiozender in te dienen bij %name%, bevestig je dat je de eigenaar van deze zender bent of dat je door de eigenaar gemachtigd bent om deze openbaar te vermelden."
+  line_2: "Je bevestigt dat je over de benodigde rechten beschikt om de stream, naam, het logo en de beschrijving te delen, en dat deze geen inbreuk maken op de rechten van derden."
+  line_3: "Je bent als enige verantwoordelijk voor de inhoud die je indient. %name% host de audiostreams niet, neemt ze niet op en wijzigt ze niet; ze worden rechtstreeks afgespeeld vanaf de URL die je opgeeft."
+  line_4: "%name% kan ingediende zenders op elk moment bewerken, opschorten of verwijderen, met name op verzoek van een rechthebbende."
+  line_5: "Als je van mening bent dat een vermelde zender inbreuk maakt op je rechten, gebruik dan de contactpagina om verwijdering aan te vragen."
+
 cookie:
     accept: Ja
     allow: Persoonlijke advertenties accepteren?

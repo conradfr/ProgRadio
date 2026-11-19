@@ -392,6 +392,15 @@ footer:
 
 legal: 'Impressum'
 
+terms:
+  title: "Nutzungsbedingungen"
+  agreed: "Mit dem Einreichen eines Radiosenders akzeptiere ich die Nutzungsbedingungen."
+  line_1: "Mit dem Einreichen eines Radiosenders bei %name% bestätigen Sie, dass Sie Eigentümer dieses Senders sind oder vom Eigentümer berechtigt wurden, ihn öffentlich zu listen."
+  line_2: "Sie bestätigen, dass Sie über die erforderlichen Rechte verfügen, um seinen Stream, Namen, sein Logo und seine Beschreibung zu teilen, und dass diese keine Rechte Dritter verletzen."
+  line_3: "Sie sind allein für die von Ihnen eingereichten Inhalte verantwortlich. %name% hostet die Audiostreams nicht, zeichnet sie nicht auf und verändert sie nicht; sie werden direkt von der von Ihnen angegebenen URL abgespielt."
+  line_4: "%name% kann eingereichte Radiosender jederzeit bearbeiten, sperren oder entfernen, insbesondere auf Antrag eines Rechteinhabers."
+  line_5: "Wenn Sie der Meinung sind, dass ein gelisteter Sender Ihre Rechte verletzt, beantragen Sie bitte über die Kontaktseite dessen Entfernung."
+
 cookie:
     accept: Ja
     allow: Personalisierte Werbung akzeptieren?

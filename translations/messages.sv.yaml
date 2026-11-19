@@ -392,6 +392,15 @@ footer:
 
 legal: 'Juridisk information'
 
+terms:
+  title: "Villkor"
+  agreed: "Genom att skicka in en radiostation godkänner jag Villkoren."
+  line_1: "Genom att skicka in en radiostation till %name% bekräftar du att du äger stationen eller har ägarens tillstånd att lista den offentligt."
+  line_2: "Du bekräftar att du har de rättigheter som krävs för att dela dess ström, namn, logotyp och beskrivning, och att dessa inte gör intrång i tredje parts rättigheter."
+  line_3: "Du är ensam ansvarig för det innehåll du skickar in. %name% varken lagrar, spelar in eller ändrar ljudströmmarna, som spelas upp direkt från den URL du anger."
+  line_4: "%name% kan när som helst redigera, stänga av eller ta bort en inskickad station, särskilt på begäran av en rättighetsinnehavare."
+  line_5: "Om du anser att en listad station gör intrång i dina rättigheter, använd kontaktsidan för att begära att den tas bort."
+
 cookie:
     accept: Ja
     allow: Godkänner du personanpassade annonser?

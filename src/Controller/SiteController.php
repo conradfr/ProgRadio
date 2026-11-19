@@ -125,6 +125,14 @@ class SiteController extends AbstractController
         return $this->render('default/legal.html.twig', []);
     }
 
+    #[Route('/{_locale}/terms', name: 'user_terms')]
+    public function terms(Host $host, Request $request): Response
+    {
+        return $this->render('default/user/terms.html.twig', [
+            'site_name' => $host->getName($request),
+        ]);
+    }
+
     #[Route('/ads.txt', stateless: true)]
     public function adsTxt(EntityManagerInterface $em): Response
     {

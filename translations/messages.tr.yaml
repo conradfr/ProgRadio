@@ -392,6 +392,15 @@ footer:
 
 legal: "Yasal Bilgiler"
 
+terms:
+  title: "Kullanım Koşulları"
+  agreed: "Bir radyo göndererek Kullanım Koşullarını kabul ediyorum."
+  line_1: "%name% sitesine bir radyo göndererek, bu radyonun sahibi olduğunuzu veya sahibi tarafından onu herkese açık olarak listelemeye yetkilendirildiğinizi onaylarsınız."
+  line_2: "Radyonun yayın akışını, adını, logosunu ve açıklamasını paylaşmak için gerekli haklara sahip olduğunuzu ve bunların üçüncü tarafların haklarını ihlal etmediğini onaylarsınız."
+  line_3: "Gönderdiğiniz içerikten yalnızca siz sorumlusunuz. %name% ses yayınlarını barındırmaz, kaydetmez veya değiştirmez; yayınlar doğrudan sağladığınız URL'den oynatılır."
+  line_4: "%name%, gönderilen herhangi bir radyoyu, özellikle bir hak sahibinin talebi üzerine, her zaman düzenleyebilir, askıya alabilir veya kaldırabilir."
+  line_5: "Listelenen bir radyonun haklarınızı ihlal ettiğini düşünüyorsanız, kaldırılmasını talep etmek için lütfen iletişim sayfasını kullanın."
+
 cookie:
     accept: "Evet"
     allow: "Kişiselleştirilmiş reklamları kabul et?"

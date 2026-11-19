@@ -392,6 +392,15 @@ footer:
 
 legal: 'Juridiske oplysninger'
 
+terms:
+  title: "Vilkår og betingelser"
+  agreed: "Ved at indsende en radiostation accepterer jeg Vilkår og betingelser."
+  line_1: "Ved at indsende en radiostation til %name% bekræfter du, at du ejer denne station, eller at du har tilladelse fra ejeren til at vise den offentligt."
+  line_2: "Du bekræfter, at du har de nødvendige rettigheder til at dele dens stream, navn, logo og beskrivelse, og at disse ikke krænker tredjeparts rettigheder."
+  line_3: "Du er eneansvarlig for det indhold, du indsender. %name% hoster, optager eller ændrer ikke lydstreams, som afspilles direkte fra den URL, du angiver."
+  line_4: "%name% kan til enhver tid redigere, suspendere eller fjerne en indsendt station, især på anmodning fra en rettighedshaver."
+  line_5: "Hvis du mener, at en station på siden krænker dine rettigheder, bedes du bruge kontaktsiden til at anmode om dens fjernelse."
+
 cookie:
     accept: Ja
     allow: Accepterer du personaliserede annoncer?

@@ -156,6 +156,10 @@
       {{ form_row(form.genres) }}
       {{ form_row(form.tags) }}
 
+      <div class="mt-1 mb-2">
+        <a href="{{ path('user_terms') }}" target="_blank">{{ 'terms.agreed'|trans }}</a>
+      </div>
+
       {{ form_end(form) }}
 
       {% if edit == true %}

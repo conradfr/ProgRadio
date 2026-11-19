@@ -393,6 +393,15 @@ footer:
 
 legal: 'Mentions légales'
 
+terms:
+  title: "Conditions Générales d'Utilisation"
+  agreed: "En soumettant une radio, j'accepte les Conditions Générales d'Utilisation."
+  line_1: "En soumettant une radio sur %name%, vous confirmez être le propriétaire de cette radio ou être autorisé par son propriétaire à la référencer publiquement."
+  line_2: "Vous confirmez détenir les droits nécessaires pour partager son flux, son nom, son logo et sa description, et que ceux-ci ne portent atteinte aux droits d'aucun tiers."
+  line_3: "Vous restez seul responsable du contenu que vous soumettez. %name% n'héberge, n'enregistre ni ne modifie les flux audio, qui sont diffusés directement depuis l'URL que vous fournissez."
+  line_4: "%name% peut modifier, suspendre ou supprimer toute radio soumise à tout moment, notamment à la demande d'un ayant droit."
+  line_5: "Si vous estimez qu'une radio référencée porte atteinte à vos droits, veuillez utiliser la page contact pour demander sa suppression."
+
 cookie:
     accept: Oui
     allow: Accepter les pubs personnalisées ?

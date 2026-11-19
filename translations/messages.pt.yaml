@@ -393,6 +393,15 @@ footer:
 
 legal: 'Aviso legal'
 
+terms:
+  title: "Termos e condições"
+  agreed: "Ao enviar uma rádio, eu aceito os Termos e condições."
+  line_1: "Ao enviar uma rádio para %name%, você confirma que é o proprietário desta rádio ou que tem autorização do proprietário para listá-la publicamente."
+  line_2: "Você confirma que possui os direitos necessários para compartilhar o stream, o nome, o logotipo e a descrição dela, e que eles não violam os direitos de terceiros."
+  line_3: "Você é o único responsável pelo conteúdo que envia. %name% não hospeda, grava nem modifica os streams de áudio, que são reproduzidos diretamente a partir da URL que você fornece."
+  line_4: "%name% pode editar, suspender ou remover qualquer rádio enviada a qualquer momento, em especial a pedido de um titular de direitos."
+  line_5: "Se você considera que uma rádio listada viola seus direitos, utilize a página de contato para solicitar a remoção dela."
+
 cookie:
     accept: Sim
     allow: Aceitar anúncios personalizados?

@@ -393,6 +393,15 @@ footer:
 
 legal: 'Note legali'
 
+terms:
+  title: "Termini e condizioni"
+  agreed: "Inviando una radio, accetto i Termini e condizioni."
+  line_1: "Inviando una radio a %name%, confermi di essere il proprietario di questa radio o di essere autorizzato dal suo proprietario a pubblicarla."
+  line_2: "Confermi di detenere i diritti necessari per condividerne lo stream, il nome, il logo e la descrizione, e che questi non violano i diritti di terzi."
+  line_3: "Sei l'unico responsabile dei contenuti che invii. %name% non ospita, registra né modifica gli stream audio, che vengono riprodotti direttamente dall'URL da te fornito."
+  line_4: "%name% può modificare, sospendere o rimuovere qualsiasi radio inviata in qualsiasi momento, in particolare su richiesta di un titolare dei diritti."
+  line_5: "Se ritieni che una radio presente violi i tuoi diritti, utilizza la pagina dei contatti per richiederne la rimozione."
+
 cookie:
     accept: Sì
     allow: Accettare pubblicità personalizzate?

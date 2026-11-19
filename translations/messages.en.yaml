@@ -393,6 +393,15 @@ footer:
 
 legal: Legal notice
 
+terms:
+  title: "Terms & Conditions"
+  agreed: "By submitting a radio, I agree to the Terms & Conditions."
+  line_1: "By submitting a radio to %name%, you confirm that you are the owner of this radio or that you are authorized by its owner to list it publicly."
+  line_2: "You confirm that you hold the necessary rights to share its stream, name, logo and description, and that they do not infringe the rights of any third party."
+  line_3: "You remain solely responsible for the content you submit. %name% does not host, record or modify the audio streams, which are played directly from the URL you provide."
+  line_4: "%name% may edit, suspend or remove any submitted radio at any time, in particular upon request of a rights holder."
+  line_5: "If you believe a listed radio infringes your rights, please use the contact page to request its removal."
+
 cookie:
     accept: Accept
     allow: Allow personalized ads?

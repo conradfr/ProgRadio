@@ -47,6 +47,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'boolean')]
     private ?bool $storeHistory = true;
 
+    #[ORM\Column(type: 'boolean')]
+    private bool $agreedTerms = true;
+
     #[ORM\JoinTable(name: 'users_radios')]
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id')]
     #[ORM\InverseJoinColumn(name: 'radio_id', referencedColumnName: 'id')]
@@ -380,6 +383,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLocale(?string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    public function isAgreedTerms(): bool
+    {
+        return $this->agreedTerms;
+    }
+
+    public function setAgreedTerms(bool $agreedTerms): static
+    {
+        $this->agreedTerms = $agreedTerms;
 
         return $this;
     }

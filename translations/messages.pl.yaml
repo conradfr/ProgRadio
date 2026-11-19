@@ -392,6 +392,15 @@ footer:
 
 legal: 'Informacje prawne'
 
+terms:
+  title: "Regulamin"
+  agreed: "Przesyłając radio, akceptuję Regulamin."
+  line_1: "Przesyłając radio do %name%, potwierdzasz, że jesteś właścicielem tego radia lub masz zgodę jego właściciela na jego publiczne udostępnienie."
+  line_2: "Potwierdzasz, że posiadasz prawa niezbędne do udostępnienia jego strumienia, nazwy, logo i opisu oraz że nie naruszają one praw osób trzecich."
+  line_3: "Ponosisz wyłączną odpowiedzialność za przesyłane treści. %name% nie hostuje, nie nagrywa ani nie modyfikuje strumieni audio, które są odtwarzane bezpośrednio z podanego przez Ciebie adresu URL."
+  line_4: "%name% może w każdej chwili edytować, zawiesić lub usunąć przesłane radio, w szczególności na wniosek właściciela praw."
+  line_5: "Jeśli uważasz, że opublikowane radio narusza Twoje prawa, skorzystaj ze strony kontaktowej, aby poprosić o jego usunięcie."
+
 cookie:
     accept: Tak
     allow: Akceptować spersonalizowane reklamy?
