@@ -35,12 +35,13 @@ export default {
       play_error: 'Wiedergabefehler',
       placeholder: 'Klicken Sie auf ein Logo, um die Wiedergabe zu starten',
       previous: '{radio} erneut hören',
+      like_song: 'Mir gefällt dieser Titel',
       save_song: 'Diesen Titel speichern ({song})',
       save_song_not_logged: 'Diesen Titel speichern (nur für angemeldete Benutzer)',
       save_song_no_title: 'Diesen Titel speichern (Titel nicht verfügbar)',
       song_saved: 'Der Titel wurde gespeichert.',
       favorites: {
-        add: 'Zu Favoriten hinzufügen',
+        add: 'Den Sender zu meinen Favoriten hinzufügen',
         remove: 'Aus Favoriten entfernen'
       },
       output: {

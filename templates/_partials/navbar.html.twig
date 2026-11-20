@@ -57,7 +57,10 @@
 
                 {% if is_logged == true %}
                     <li class="nav-item pe-2 d-none d-sm-block">
-                        <a title="{{ 'menu.songs'|trans }}" class="nav-link pr-0 spa-link" href="{{ path('app') }}songs"><i class="bi bi-music-note-list"></i></a>
+                        <a title="{{ 'menu.songs'|trans }}" class="nav-link pr-0 spa-link" href="{{ path('app') }}songs">
+                          <i class="bi bi-music-note-list"></i>
+                          &nbsp;&nbsp;{{ 'menu.songs'|trans }}
+                        </a>
                     </li>
                 {% endif %}
 

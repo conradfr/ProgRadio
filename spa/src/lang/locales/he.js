@@ -35,12 +35,13 @@ export default {
       play_error: 'שגיאת השמעה',
       placeholder: 'לחצו על לוגו כדי להתחיל להאזין',
       previous: 'להאזין שוב ל-{radio}',
+      like_song: 'אני אוהב את השיר הזה',
       save_song: 'שמירת השיר ({song})',
       save_song_not_logged: 'שמירת השיר (למשתמשים מחוברים בלבד)',
       save_song_no_title: 'שמירת השיר (שם השיר אינו זמין)',
       song_saved: 'השיר נשמר.',
       favorites: {
-        add: 'הוספה למועדפים',
+        add: 'הוספת התחנה למועדפים שלי',
         remove: 'הסרה מהמועדפים'
       },
       output: {

@@ -35,12 +35,13 @@ export default {
       play_error: 'Media error',
       placeholder: 'Click on a radio logo to start streaming',
       previous: 'Play {radio} again',
+      like_song: 'I like this song',
       save_song: 'Save this song ({song})',
       save_song_not_logged: 'Save this song (logged users only)',
       save_song_no_title: 'Save this song (no title)',
       song_saved: 'The song has been saved.',
       favorites: {
-        add: 'Add to favorites',
+        add: 'Add radio to my favorites',
         remove: 'Remove from favorites'
       },
       output: {

@@ -35,12 +35,13 @@ export default {
       play_error: 'Oynatma hatası',
       placeholder: 'Oynatmaya başlamak için bir logo tıklayın',
       previous: '{radio}yu tekrar dinle',
+      like_song: 'Bu şarkıyı beğendim',
       save_song: 'Bu şarkıyı kaydet ({song})',
       save_song_not_logged: 'Bu şarkıyı kaydet (sadece giriş yapan kullanıcılar)',
       save_song_no_title: 'Bu şarkıyı kaydet (başlık mevcut değil)',
       song_saved: 'Şarkı kaydedildi.',
       favorites: {
-        add: 'Favorilere ekle',
+        add: 'Radyoyu favorilerime ekle',
         remove: 'Favorilerden kaldır'
       },
       output: {

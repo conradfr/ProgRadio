@@ -35,12 +35,13 @@ export default {
       play_error: 'Error de reproducción',
       placeholder: 'Haz clic en un logo para iniciar la reproducción',
       previous: 'Escuchar {radio} de nuevo',
+      like_song: 'Me gusta esta canción',
       save_song: 'Guardar esta canción ({song})',
       save_song_not_logged: 'Guardar esta canción (solo usuarios conectados)',
       save_song_no_title: 'Guardar esta canción (título no disponible)',
       song_saved: 'La canción ha sido guardada.',
       favorites: {
-        add: 'Añadir a favoritos',
+        add: 'Añadir la radio a mis favoritos',
         remove: 'Eliminar de favoritos'
       },
       output: {

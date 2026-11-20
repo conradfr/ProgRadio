@@ -35,12 +35,13 @@ export default {
       play_error: 'Erreur de lecture',
       placeholder: 'Cliquer sur un logo pour lancer la lecture',
       previous: 'Ecouter {radio} de nouveau',
+      like_song: "J'aime ce titre",
       save_song: 'Sauvegarder ce titre ({song})',
       save_song_not_logged: 'Sauvegarder ce titre (utilisateurs connectés uniquement)',
       save_song_no_title: 'Sauvegarder ce titre (titre non disponible)',
       song_saved: 'Le titre a été sauvegardé.',
       favorites: {
-        add: 'Ajouter aux favoris',
+        add: 'Ajouter la radio à mes favoris',
         remove: 'Retirer des favoris'
       },
       output: {

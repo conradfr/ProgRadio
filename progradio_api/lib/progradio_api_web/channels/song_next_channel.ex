@@ -1,5 +1,6 @@
 # This is the evolution of the SongChannel
 # with progressive rollout
+# this is now deprecated, we're going back to SongChannel with the same code duplicated there
 defmodule ProgRadioApiWeb.SongNextChannel do
   import Ecto.Query, only: [from: 2]
   use Phoenix.Channel, log_join: :debug

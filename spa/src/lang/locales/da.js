@@ -35,12 +35,13 @@ export default {
       play_error: 'Afspilningsfejl',
       placeholder: 'Klik på et logo for at starte afspilningen',
       previous: 'Lyt til {radio} igen',
+      like_song: 'Jeg kan lide dette nummer',
       save_song: 'Gem dette nummer ({song})',
       save_song_not_logged: 'Gem dette nummer (kun for brugere, der er logget ind)',
       save_song_no_title: 'Gem dette nummer (titel ikke tilgængelig)',
       song_saved: 'Nummeret er blevet gemt.',
       favorites: {
-        add: 'Tilføj til favoritter',
+        add: 'Tilføj radioen til mine favoritter',
         remove: 'Fjern fra favoritter'
       },
       output: {

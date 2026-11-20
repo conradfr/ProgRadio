@@ -1,5 +1,5 @@
 defmodule ProgRadioApiWeb.SongChannel do
-  import Ecto.Query, only: [from: 2, dynamic: 2]
+  import Ecto.Query, only: [from: 2]
   use Phoenix.Channel, log_join: :debug
   use Nebulex.Caching
 
@@ -12,26 +12,24 @@ defmodule ProgRadioApiWeb.SongChannel do
   # 1h
   @cache_ttl_ms 3_600_000
 
-  # TODO migrate to stream_id based channel
-
-  def join("song:" <> song_code_name, _params, socket) do
-    case get_stream_song(song_code_name) do
+  def join("song:" <> stream_id, _params, socket) do
+    case get_stream_data(stream_id) do
       nil ->
         {:error, "not available"}
 
-      data ->
-        send(self(), {:after_join, "song:" <> song_code_name, data})
+      data
+      when not is_nil(data.stream_song_code_name) and
+           not is_nil(data.stream_song_stream_code_name) ->
+        send(
+          self(),
+          {:after_join, "song:#{data.stream_song_code_name}_#{data.stream_song_stream_code_name}",
+            data}
+        )
+
         {:ok, socket}
-    end
-  end
 
-  def join("url:" <> url, _params, socket) do
-    case URI.parse(url) do
-      url_parsed when url_parsed.host == nil ->
-        {:error, "not available"}
-
-      _ ->
-        send(self(), {:after_join, "url:" <> url, nil})
+      data ->
+        send(self(), {:after_join, "url:" <> data.stream_url, data})
         {:ok, socket}
     end
   end
@@ -39,6 +37,7 @@ defmodule ProgRadioApiWeb.SongChannel do
   def handle_info({:after_join, song_topic, stream_data}, socket) do
     {:ok, _} =
       Presence.track(self(), song_topic, :rand.uniform(), %{
+        stream_id: List.first(stream_data.stream_ids),
         online_at: inspect(System.system_time(:second))
       })
 
@@ -61,70 +60,32 @@ defmodule ProgRadioApiWeb.SongChannel do
 
   # ----- Internal -----
 
-  @spec get_stream_song(String.t()) :: any()
+  @spec get_stream_data(String.t()) :: any()
   @decorate cacheable(
               cache: Cache,
-              key: "#{@cache_prefix_stream_song}#{code_name}",
+              key: "#{@cache_prefix_stream_song}#{stream_id}",
               opts: [ttl: @cache_ttl_ms]
             )
-  defp get_stream_song(code_name) do
-    # we need to test both combination if there's more than one underscore
-    # until we migrate to stream id
-    {id_first, name_first} = split_at_first(code_name)
-    {id_last, name_last} = split_at_last(code_name)
-
+  defp get_stream_data(stream_id) when is_binary(stream_id) do
     query =
       from(s in Stream,
-        join: ss in StreamSong,
-        on: ss.id == s.stream_song_id,
+        left_join: ss in StreamSong,
+        on: ss.id == s.stream_song_id and ss.enabled == true,
         select: %{
-          radio_code_name: ss.code_name,
-          radio_stream_code_name:
-            fragment("COALESCE(?, ?)", s.stream_song_code_name, s.stream_url),
-          id: ss.id,
-          type: "stream_song"
+          stream_ids: [s.id],
+          stream_url: s.stream_url,
+          stream_song_code_name: ss.code_name,
+          stream_song_stream_code_name: s.stream_song_code_name,
+          song_data: s.song_data,
+
+          # compat layer
+          # TODO remove once transition done
+          radio_code_name: ss.code_name
         },
-        where: ^build_where(id_first, name_first, id_last, name_last),
-        order_by: [desc: s.score],
+        where: s.banned != true and s.id == ^stream_id,
         limit: 1
       )
 
     Repo.one(query)
-  end
-
-  defp split_at_first(code_name) do
-    case Regex.run(~r/^([^_]+)_(.*)$/, code_name) do
-      [_, id, name] -> {id, name}
-      _ -> {code_name, code_name}
-    end
-  end
-
-  defp split_at_last(code_name) do
-    case Regex.run(~r/^(.*)_([^_]+)$/, code_name) do
-      [_, id, name] -> {id, name}
-      _ -> {code_name, code_name}
-    end
-  end
-
-  # both were the same (probably only one underscore)
-  defp build_where(song_id, song_code_name, song_id, song_code_name) do
-    dynamic(
-      [s, ss],
-      ((ss.code_name == ^song_id and s.stream_url == ^song_code_name) or
-         (ss.code_name == ^song_id and s.stream_song_code_name == ^song_code_name)) and
-        ss.enabled == true
-    )
-  end
-
-  # they were different
-  defp build_where(id_first, name_first, id_last, name_last) do
-    dynamic(
-      [s, ss],
-      ((ss.code_name == ^id_first and s.stream_url == ^name_first) or
-         (ss.code_name == ^id_first and s.stream_song_code_name == ^name_first) or
-         (ss.code_name == ^id_last and s.stream_url == ^name_last) or
-         (ss.code_name == ^id_last and s.stream_song_code_name == ^name_last)) and
-        ss.enabled == true
-    )
   end
 end

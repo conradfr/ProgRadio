@@ -1,11 +1,14 @@
 <template>
   <div v-if="liveSongTitle"
-    class="player-song-xl flex-grow-1 d-flex justify-content-start align-items-center cursor-pointer"
-    @click="gotoRadio">
-    <div v-if="liveSongCover" class="player-logo-xl me-3">
+    class="player-song-xl flex-grow-1 d-flex justify-content-start align-items-center cursor-pointer">
+    <div v-if="liveSongCover" class="player-logo-xl me-3" @click="gotoRadio">
       <img :src="liveSongCover" />
     </div>
-    <div><span class="note-title">♫</span>&nbsp;{{ liveSongTitle }}</div>
+    <div v-else class="note-title">♫</div>
+    <div class="d-flex align-items-center align-self-center" @click="gotoRadio">
+      &nbsp;{{ liveSongTitle }}
+    </div>
+    <PlayerLikeSong :stream="stream" />
   </div>
 </template>
 
@@ -20,7 +23,12 @@ import ITunesApi from '@/api/ITunesApi';
 
 import { usePlayerStore } from '@/stores/playerStore';
 
+import PlayerLikeSong from './PlayerLikeSong.vue';
+
 export default defineComponent({
+  components: {
+    PlayerLikeSong
+  },
   props: {
     stream: {
       type: Object as PropType<Stream>,

@@ -35,12 +35,13 @@ export default {
       play_error: 'Afspeelfout',
       placeholder: 'Klik op een logo om af te spelen',
       previous: '{radio} opnieuw beluisteren',
+      like_song: 'Ik vind dit nummer leuk',
       save_song: 'Dit nummer opslaan ({song})',
       save_song_not_logged: 'Dit nummer opslaan (alleen voor ingelogde gebruikers)',
       save_song_no_title: 'Dit nummer opslaan (titel niet beschikbaar)',
       song_saved: 'Het nummer is opgeslagen.',
       favorites: {
-        add: 'Toevoegen aan favorieten',
+        add: 'De radio toevoegen aan mijn favorieten',
         remove: 'Verwijderen uit favorieten'
       },
       output: {

@@ -1,5 +1,5 @@
 <template>
-  <div class="player-add-song"
+  <div class="player-add-song d-sm-none"
     :class="{ 'text-muted': !userLogged || !liveSongTitle , 'cursor-pointer': userLogged }">
     <span class="player-add-song-inner"
       :title="$t(!userLogged ? 'message.player.save_song_not_logged' : (userLogged && !liveSongTitle

@@ -35,12 +35,13 @@ export default {
       play_error: 'Lejátszási hiba',
       placeholder: 'Kattintson egy logóra a lejátszás elindításához',
       previous: 'Hallgassa újra a {radio}-t',
+      like_song: 'Tetszik ez a dal',
       save_song: 'Mentse ezt a dalt ({song})',
       save_song_not_logged: 'Mentse ezt a dalt (csak bejelentkezett felhasználók)',
       save_song_no_title: 'Mentse ezt a dalt (cím nem elérhető)',
       song_saved: 'A dal mentve.',
       favorites: {
-        add: 'Hozzáadás a kedvencekhez',
+        add: 'A rádió hozzáadása a kedvenceimhez',
         remove: 'Eltávolítás a kedvencek közül'
       },
       output: {

@@ -35,12 +35,13 @@ export default {
       play_error: 'خطأ في التشغيل',
       placeholder: 'انقر على شعار لبدء التشغيل',
       previous: 'استمع إلى {radio} مرة أخرى',
+      like_song: 'أحب هذه الأغنية',
       save_song: 'حفظ هذا الأغنية ({song})',
       save_song_not_logged: 'حفظ هذا الأغنية (فقط للمستخدمين المتصلين)',
       save_song_no_title: 'حفظ هذا الأغنية (العنوان غير متوفر)',
       song_saved: 'تم حفظ الأغنية.',
       favorites: {
-        add: 'إضافة إلى المفضلة',
+        add: 'إضافة الإذاعة إلى مفضلتي',
         remove: 'إزالة من المفضلة'
       },
       output: {

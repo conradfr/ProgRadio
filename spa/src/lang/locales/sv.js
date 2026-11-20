@@ -35,12 +35,13 @@ export default {
       play_error: 'Uppspelningsfel',
       placeholder: 'Klicka på en logotyp för att starta uppspelningen',
       previous: 'Lyssna på {radio} igen',
+      like_song: 'Jag gillar den här låten',
       save_song: 'Spara den här låten ({song})',
       save_song_not_logged: 'Spara den här låten (endast för inloggade användare)',
       save_song_no_title: 'Spara den här låten (titel inte tillgänglig)',
       song_saved: 'Låten har sparats.',
       favorites: {
-        add: 'Lägg till i favoriter',
+        add: 'Lägg till radiokanalen i mina favoriter',
         remove: 'Ta bort från favoriter'
       },
       output: {

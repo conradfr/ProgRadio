@@ -127,6 +127,12 @@
   .player-song-xl {
     flex: 1 1 33.33%;
 
+    .player-like-song {
+      i {
+        font-size: 1.077rem;
+      }
+    }
+
     @include media-breakpoint-down(sm) {
       display: none !important;
     }

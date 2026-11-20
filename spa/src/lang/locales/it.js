@@ -35,12 +35,13 @@ export default {
       play_error: 'Errore di riproduzione',
       placeholder: 'Clicca su un logo per avviare la riproduzione',
       previous: 'Ascolta di nuovo {radio}',
+      like_song: 'Mi piace questo brano',
       save_song: 'Salva questo brano ({song})',
       save_song_not_logged: 'Salva questo brano (solo utenti connessi)',
       save_song_no_title: 'Salva questo brano (titolo non disponibile)',
       song_saved: 'Il brano è stato salvato.',
       favorites: {
-        add: 'Aggiungi ai preferiti',
+        add: 'Aggiungi la radio ai miei preferiti',
         remove: 'Rimuovi dai preferiti'
       },
       output: {

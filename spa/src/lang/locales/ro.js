@@ -35,12 +35,14 @@ export default {
       play_error: 'Eroare de redare',
       placeholder: 'Faceți clic pe un logo pentru a începe redarea',
       previous: 'Ascultă din nou {radio}',
+      like_song: 'Îmi place această piesă',
       save_song: 'Salvează această piesă ({song})',
+      save_song_: 'Salvează această piesă ({song})',
       save_song_not_logged: 'Salvează această piesă (doar pentru utilizatorii conectați)',
       save_song_no_title: 'Salvează această piesă (titlu indisponibil)',
       song_saved: 'Piesa a fost salvată.',
       favorites: {
-        add: 'Adaugă la favorite',
+        add: 'Adaugă radioul la favoritele mele',
         remove: 'Elimină din favorite'
       },
       output: {
