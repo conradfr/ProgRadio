@@ -46,7 +46,7 @@ const formatRadios = (streams: Record<string, Stream>): Array<object> => {
       };
 
       if (getVersion() >= ANDROID_CHANNEL_IN_LIST_MIN_VERSION) {
-        radioToExport.channelName = `song_next:${stream.id}`
+        radioToExport.channelName = `song:${stream.id}`
       }
 
       streamsExport.push(radioToExport);
@@ -84,7 +84,7 @@ export default {
         stream.stream_url,
         showTitle,
         getPictureUrl(stream, radio, currentShow),
-        `song_next:${stream.id}`
+        `song:${stream.id}`
       );
     }
   },

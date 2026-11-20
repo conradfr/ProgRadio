@@ -19,7 +19,7 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro topic(stream) %}song_next:{{ stream.id }}{% endmacro %}
+{% macro topic(stream) %}song:{{ stream.id }}{% endmacro %}
 
 {% macro radioOrStreamId(stream) -%}
   {%- if stream.radio is defined and stream.radio is not null -%}{{ stream.radio.codeName }}{%- else -%}{{ stream.id }}{%- endif -%}

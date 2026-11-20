@@ -535,10 +535,10 @@ export const usePlayerStore = defineStore('player', {
       this.leaveChannel(`listeners:${topicName}`, topicName);
     },
     joinSongChannel(streamId: string) {
-      this.joinChannel(`song_next:${streamId}`);
+      this.joinChannel(`song:${streamId}`);
     },
     leaveSongChannel(streamId: string) {
-      this.leaveChannel(`song_next:${streamId}`);
+      this.leaveChannel(`song:${streamId}`);
     },
     joinChannel(topicName: string, innerName: string|null = null) {
       // should not happen but...

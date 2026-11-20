@@ -113,7 +113,7 @@ defmodule ProgRadioApi.SongServer do
 
   @impl true
   def handle_cast({:send_last_song_to, pid, stream_id}, state) do
-    name = if !is_nil(stream_id), do: "song_next:" <> stream_id, else: state.name
+    name = if !is_nil(stream_id), do: "song:" <> stream_id, else: state.name
 
     data = %{
       topic: state.name,
@@ -496,6 +496,12 @@ defmodule ProgRadioApi.SongServer do
     if !is_nil(stream_ids) and is_list(stream_ids) and stream_ids != [] do
       Enum.each(stream_ids, fn stream_id ->
         ProgRadioApiWeb.Endpoint.broadcast!(
+          "song:" <> stream_id,
+          "playing",
+          Map.put(data, :stream_id, stream_id)
+        )
+
+        ProgRadioApiWeb.Endpoint.broadcast!(
           "song_next:" <> stream_id,
           "playing",
           Map.put(data, :stream_id, stream_id)
@@ -561,6 +567,12 @@ defmodule ProgRadioApi.SongServer do
     # compat for old & new song channel
     if !is_nil(stream_ids) and is_list(stream_ids) and stream_ids != [] do
       Enum.each(stream_ids, fn stream_id ->
+        ProgRadioApiWeb.Endpoint.broadcast!(
+          "song:" <> stream_id,
+          "song_history",
+          Map.put(data, :stream_id, stream_id)
+        )
+
         ProgRadioApiWeb.Endpoint.broadcast!(
           "song_next:" <> stream_id,
           "song_history",
