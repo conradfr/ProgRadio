@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Diesen Titel speichern (nur für angemeldete Benutzer)',
       save_song_no_title: 'Diesen Titel speichern (Titel nicht verfügbar)',
       song_saved: 'Der Titel wurde gespeichert.',
+      song_liked: 'Erstellen Sie ein Konto, um Ihre Lieblingstitel zu speichern.',
       favorites: {
         add: 'Den Sender zu meinen Favoriten hinzufügen',
         remove: 'Aus Favoriten entfernen'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Senden',
         title: 'Chatraum {radio}',
-        title_new_messages: 'Chatraum (neue Nachrichten)'
+        title_new_messages: 'Chatraum (neue Nachrichten)',
+        like_song_generic_name: 'Jemand',
+        like_song: '{name} mag {song}'
       },
       video: {
         title: 'Video-Player'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Sie haben keine gespeicherten Titel.',
       title: 'Gespeicherte Titel',
+    },
+    popular_songs: {
+      title: 'Beliebte Titel'
     },
     streaming: {
       about: 'Über den Radiosender',

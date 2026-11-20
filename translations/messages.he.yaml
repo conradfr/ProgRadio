@@ -84,7 +84,7 @@ menu:
         dk: דנמרק
         se: שוודיה
 
-    songs: שירים שמורים
+    songs: 'שירים שמורים'
 
     home:
         enable: הגדר כדף הבית
@@ -95,6 +95,7 @@ menu:
         dark: מצב כהה
         light: מצב בהיר
     now: עכשיו בשידור
+    popular_songs: 'שירים פופולריים'
     params: הגדרות
     plus: עוד
     schedule: לוח שידורים
@@ -194,7 +195,7 @@ page:
         about: על תחנת הרדיו
         schedule: לוח שידורים
         more_information: מידע נוסף
-        listeners: מאזינים
+        listeners: '{0} אין מאזינים.|{1} מאזין אחד.|]1,Inf[ %count% מאזינים.'
         play: 'האזנה'
         playing: שיר
         playing_error: שגיאת השמעה
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'הודעה'
       name: 'שם:'
       send: 'שליחה'
+      like_song_generic_name: 'מישהו'
+      like_song: 'לייק מ-%name% ל-%song%'
+
+    like:
+      icon: 'אני אוהב את השיר הזה'
 
     top:
         page_title: 'תחנות הרדיו הפופולריות ביותר: %country%'

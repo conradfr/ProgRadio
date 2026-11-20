@@ -84,7 +84,7 @@ menu:
         dk: Denmark
         se: Sweden
 
-    songs: Saved Songs
+    songs: 'Saved songs'
 
     home:
         enable: Set this page as homescreen
@@ -95,6 +95,7 @@ menu:
         dark: Dark mode
         light: Light mode
     now: Currently on the air
+    popular_songs: Popular songs
     params: Params
     plus: More
     schedule: Radio guide
@@ -194,7 +195,7 @@ page:
         about: About the radio
         schedule: Schedule
         more_information: More information
-        listeners: Listeners
+        listeners: '{0} No listener.|{1} One listener.|]1,Inf[ %count% listeners.'
         play: 'Listen'
         playing: Playing
         playing_error: Playing error (radio streaming may be unavailable)
@@ -274,6 +275,11 @@ page:
       message_placeholder: Message
       name: 'Name:'
       send: Send
+      like_song_generic_name: 'Someone'
+      like_song: '%name% has liked %song%'
+
+    like:
+      icon: 'I like this song'
 
     top:
         page_title: The most popular radios in %country%

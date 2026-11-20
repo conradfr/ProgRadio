@@ -1,0 +1,10 @@
+{#
+  Listeners sentences pre-rendered for mini_player.ts (listenersText), the count being only known client side.
+  Not a v-if element: it must already be in the page when the listeners are first rendered.
+  No 0 sentence: the listeners are never displayed then.
+  The 2+ one is rendered with a placeholder count, so the plural form is still chosen by the translator.
+#}
+{% set count_placeholder = 1000000 %}
+<span id="listenersTexts" hidden
+  data-listeners-one="{{ 'page.stream.listeners'|trans({'%count%': 1}) }}"
+  data-listeners-other="{{ 'page.stream.listeners'|trans({'%count%': count_placeholder})|replace({(count_placeholder ~ ''): '%count%'}) }}"></span>

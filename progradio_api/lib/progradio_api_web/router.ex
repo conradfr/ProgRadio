@@ -40,6 +40,8 @@ defmodule ProgRadioApiWeb.Router do
 
     get "/stream_url/:id", StreamController, :stream_url
 
+    get "/song/popular", SongController, :popular
+
     post "/stream_error/:id", StreamController, :playing_error
     post "/search_term", StreamController, :search_term
 

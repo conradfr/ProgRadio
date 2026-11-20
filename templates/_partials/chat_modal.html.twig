@@ -5,7 +5,10 @@
   {{ 'page.chat.page_title'|trans({'%radio%': stream.name}) }}
 {% endmacro %}
 
-<div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+{# translation templates for the client side rendered texts, placeholders kept and replaced by mini_player.ts #}
+<div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true"
+  data-like-song="{{ 'page.chat.like_song'|trans }}"
+  data-like-song-generic-name="{{ 'page.chat.like_song_generic_name'|trans }}">
   <div class="modal-dialog modal-fullscreen-sm-down modal-lg modal-xl">
     <div class="modal-content" v-scope>
       <div class="modal-header justify-content-between align-items-center py-2">
@@ -59,8 +62,13 @@
                         {{ formatTime(message.datetime) }}
                     </time>
                   </span>
-                  <strong class="chat-message-user" :class="{ 'text-primary': isOwnMessage(message) }">{{ message.user }}</strong>
-                  <span class="chat-message-body">{{ message.msg }}</span>
+                  <span v-if="message.msg">
+                    <strong class="chat-message-user" :class="{ 'text-primary': isOwnMessage(message) }">{{ message.user }}</strong>
+                    <span class="chat-message-body">{{ message.msg }}</span>
+                  </span>
+                  <span v-if="message.song" class="fst-italic">
+                    <small>{{ likeSongText(message) }}</small>
+                  </span>
                 </div>
                 {% endverbatim %}
               </div>

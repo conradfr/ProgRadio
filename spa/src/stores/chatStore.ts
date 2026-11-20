@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { toRaw } from 'vue';
 
 import type { ChatMessage } from '@/types/chat_message';
+import type { ChatSong } from '@/types/chat_song';
 import type { ChatParticipant, ParticipantMeta } from '@/types/chat_participant';
 
 import { usePlayerStore } from '@/stores/playerStore';
@@ -22,7 +23,7 @@ interface State {
   // presence key of the current user, sent by the server on join
   presenceKey: string | null
   participants: ChatParticipant[]
-  messages: ChatMessage[]
+  messages: (ChatMessage|ChatSong)[]
   // ctrls of the messages sent by this user (also used to know its own messages)
   msgCtrls: number[]
   modalShown: boolean
@@ -52,7 +53,7 @@ export const useChatStore = defineStore('chat', {
       const playerStore = usePlayerStore();
       return !AndroidApi.hasAndroid && ChatUtils.isChatStreamId(playerStore.stream?.id);
     },
-    isOwnMessage: state => (message: ChatMessage) => state.msgCtrls.includes(message.ctrl),
+    isOwnMessage: state => (message: ChatMessage|ChatSong) => state.msgCtrls.includes(message.ctrl),
   },
   actions: {
     // joins the chat of the stream (leaving the previous one), or only leaves for a radio / no stream
@@ -96,6 +97,10 @@ export const useChatStore = defineStore('chat', {
 
       channel.on('new:msg', (message: ChatMessage) => {
         this.receiveMessage(message);
+      });
+
+      channel.on('like:song', (song: ChatSong) => {
+        this.receiveLikeSong(song);
       });
 
       channel.on('quit', () => {
@@ -189,6 +194,14 @@ export const useChatStore = defineStore('chat', {
       ChatUtils.keepLast(this.messages, CHAT_MAX_MESSAGES);
 
       if (!this.modalShown) {
+        this.hasNewMessages = true;
+      }
+    },
+    receiveLikeSong(likeSong: ChatSong) {
+      this.messages.push(likeSong);
+      ChatUtils.keepLast(this.messages, CHAT_MAX_MESSAGES);
+
+      if (!this.modalShown && !this.isOwnMessage(likeSong)) {
         this.hasNewMessages = true;
       }
     },

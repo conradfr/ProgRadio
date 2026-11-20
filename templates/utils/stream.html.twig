@@ -21,6 +21,8 @@
 
 {% macro topic(stream) %}song:{{ stream.id }}{% endmacro %}
 
+{% macro chatTopic(stream) %}chat:{{ stream.id }}{% endmacro %}
+
 {% macro radioOrStreamId(stream) -%}
   {%- if stream.radio is defined and stream.radio is not null -%}{{ stream.radio.codeName }}{%- else -%}{{ stream.id }}{%- endif -%}
 {%- endmacro %}

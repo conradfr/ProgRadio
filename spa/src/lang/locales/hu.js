@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Mentse ezt a dalt (csak bejelentkezett felhasználók)',
       save_song_no_title: 'Mentse ezt a dalt (cím nem elérhető)',
       song_saved: 'A dal mentve.',
+      song_liked: 'Hozzon létre egy fiókot a kedvenc dalai mentéséhez.',
       favorites: {
         add: 'A rádió hozzáadása a kedvenceimhez',
         remove: 'Eltávolítás a kedvencek közül'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Csevegő: {radio}',
         send: 'Küldés',
         title: 'Csevegőszoba {radio}',
-        title_new_messages: 'Csevegőszoba (új üzenetek)'
+        title_new_messages: 'Csevegőszoba (új üzenetek)',
+        like_song_generic_name: 'Valaki',
+        like_song: '{name} kedveli ezt: {song}'
       },
       video: {
         title: 'Videó lejátszó'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Nincsenek mentett dalok.',
       title: 'Mentett dalok',
+    },
+    popular_songs: {
+      title: 'Népszerű dalok'
     },
     streaming: {
       about: 'A rádióról',

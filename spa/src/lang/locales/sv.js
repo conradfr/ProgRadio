@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Spara den här låten (endast för inloggade användare)',
       save_song_no_title: 'Spara den här låten (titel inte tillgänglig)',
       song_saved: 'Låten har sparats.',
+      song_liked: 'Skapa ett konto för att spara dina favoritlåtar.',
       favorites: {
         add: 'Lägg till radiokanalen i mina favoriter',
         remove: 'Ta bort från favoriter'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chatt: {radio}',
         send: 'Skicka',
         title: 'Chattrum {radio}',
-        title_new_messages: 'Chattrum (nya meddelanden)'
+        title_new_messages: 'Chattrum (nya meddelanden)',
+        like_song_generic_name: 'Någon',
+        like_song: '{name} gillade {song}'
       },
       video: {
         title: 'Videospelare'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Du har inga sparade låtar.',
       title: 'Sparade låtar',
+    },
+    popular_songs: {
+      title: 'Populära låtar'
     },
     streaming: {
       about: 'Om radiokanalen',

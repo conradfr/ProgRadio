@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'حفظ هذا الأغنية (فقط للمستخدمين المتصلين)',
       save_song_no_title: 'حفظ هذا الأغنية (العنوان غير متوفر)',
       song_saved: 'تم حفظ الأغنية.',
+      song_liked: 'أنشئ حسابًا لحفظ أغانيك المفضلة.',
       favorites: {
         add: 'إضافة الإذاعة إلى مفضلتي',
         remove: 'إزالة من المفضلة'
@@ -77,7 +78,9 @@ export default {
         page_title: 'الدردشة: {radio}',
         send: 'إرسال',
         title: 'غرفة الدردشة: {radio}',
-        title_new_messages: 'غرفة الدردشة (رسائل جديدة)'
+        title_new_messages: 'غرفة الدردشة (رسائل جديدة)',
+        like_song_generic_name: 'شخص ما',
+        like_song: 'نال {song} إعجاب {name}'
       },
       video: {
         title: 'مشغل الفيديو'
@@ -121,6 +124,9 @@ export default {
       find_youtube: 'يوتيوب',
       no_songs: 'ليس لديك أغانٍ محفوظة.',
       title: 'الأغاني المحفوظة',
+    },
+    popular_songs: {
+      title: 'الأغاني الشائعة'
     },
     streaming: {
       about: 'حول الإذاعة',

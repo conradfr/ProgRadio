@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Gem dette nummer (kun for brugere, der er logget ind)',
       save_song_no_title: 'Gem dette nummer (titel ikke tilgængelig)',
       song_saved: 'Nummeret er blevet gemt.',
+      song_liked: 'Opret en konto for at gemme dine yndlingsnumre.',
       favorites: {
         add: 'Tilføj radioen til mine favoritter',
         remove: 'Fjern fra favoritter'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Send',
         title: 'Chatrum {radio}',
-        title_new_messages: 'Chatrum (nye beskeder)'
+        title_new_messages: 'Chatrum (nye beskeder)',
+        like_song_generic_name: 'Nogen',
+        like_song: '{name} kunne lide {song}'
       },
       video: {
         title: 'Videoafspiller'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Du har ingen gemte numre.',
       title: 'Gemte numre',
+    },
+    popular_songs: {
+      title: 'Populære numre'
     },
     streaming: {
       about: 'Om radiostationen',

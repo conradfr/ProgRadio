@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Запази тази песен (само за влезли потребители)',
       save_song_no_title: 'Запази тази песен (заглавието не е налично)',
       song_saved: 'Песента е запазена.',
+      song_liked: 'Създайте акаунт, за да запазвате любимите си песни.',
       favorites: {
         add: 'Добави радиото в моите любими',
         remove: 'Премахни от любими'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Чат: {radio}',
         send: 'Изпрати',
         title: 'Чат стая {radio}',
-        title_new_messages: 'Чат стая (нови съобщения)'
+        title_new_messages: 'Чат стая (нови съобщения)',
+        like_song_generic_name: 'Някой',
+        like_song: '{name} хареса {song}'
       },
       video: {
         title: 'Видео плейър'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Нямате запазени песни.',
       title: 'Запазени песни',
+    },
+    popular_songs: {
+      title: 'Популярни песни'
     },
     streaming: {
       about: 'За радиостанцията',

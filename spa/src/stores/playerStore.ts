@@ -12,6 +12,7 @@ import type { ListeningSession } from '@/types/listening_session';
 import type { ChannelsRefCount } from '@/types/channels_ref_count';
 import PlayerStatus from '@/types/player_status';
 
+import { useChatStore } from '@/stores/chatStore';
 import { useGlobalStore } from '@/stores/globalStore';
 import { useScheduleStore } from '@/stores/scheduleStore';
 import { useStreamsStore } from '@/stores/streamsStore';
@@ -20,6 +21,7 @@ import { useUserStore } from '@/stores/userStore';
 import * as config from '@/config/config';
 import cookies from '@/utils/cookies';
 import cache from '@/utils/cache';
+import ChatUtils from '@/utils/chatUtils';
 import i18n from '@/lang/i18n';
 import typeUtils from '@/utils/typeUtils';
 import PlayerUtils from '@/utils/PlayerUtils';
@@ -735,6 +737,33 @@ export const usePlayerStore = defineStore('player', {
         ...this.listeners,
         [name]: listeners
       };
+    },
+    likeSong(streamId: string, songTitle: string) {
+      const topicName = `song:${streamId}`;
+
+      if (this.socket === null
+        || !Object.prototype.hasOwnProperty.call(this.channels, topicName)) {
+        return false;
+      }
+
+      // chat name only when the chat is available for this stream (not for radios, not in the android app)
+      const chatStore = useChatStore();
+      const name = chatStore.available ? chatStore.name : null;
+      const ctrl = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+      if (chatStore.available) {
+        chatStore.msgCtrls.push(ctrl);
+        // same limit as the messages, like the ctrls of the sent messages
+        ChatUtils.keepLast(chatStore.msgCtrls, config.CHAT_MAX_MESSAGES);
+      }
+
+      this.channels[topicName].push('like:song', {
+        song: songTitle,
+        stream_id: streamId,
+        name,
+        ctrl
+      });
+
+      return true;
     },
     toggleMute() {
       cookies.set(config.COOKIE_MUTED, !this.muted);

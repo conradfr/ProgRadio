@@ -17,3 +17,8 @@ export interface Song {
   cover_url?: string|null
   detected_at?: string|null
 }
+
+export interface PopularSong {
+  song: string
+  liked_at: number
+}

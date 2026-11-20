@@ -12,6 +12,7 @@ const AppRadio = () => import('../components/AppRadio.vue');
 const AppNow = () => import('../components/AppNow.vue');
 const AppParams = () => import('../components/AppParams.vue');
 const AppSongs = () => import('../components/AppSongs.vue');
+const AppPopularSongs = () => import('../components/AppPopularSongs.vue');
 const AppSchedule = () => import('../components/AppSchedule.vue');
 const AppStreams = () => import('../components/AppStreams.vue');
 
@@ -58,6 +59,11 @@ const routes = [
     path: '/:lang/songs',
     name: 'songs',
     component: AppSongs
+  },
+  {
+    path: '/:lang/popular-songs',
+    name: 'popular_songs',
+    component: AppPopularSongs
   },
   {
     path: '/:lang/',

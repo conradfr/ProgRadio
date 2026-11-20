@@ -84,7 +84,7 @@ menu:
         dk: Danemark
         se: Suède
 
-    songs: Titres Sauvegardés
+    songs: 'Titres sauvegardés'
 
     home:
         enable: Sélectionner comme page d'accueil
@@ -95,6 +95,7 @@ menu:
         dark: Mode sombre
         light: Mode clair
     now: En ce moment
+    popular_songs: Titres populaires
     params: Paramètres
     plus: Plus
     schedule: Grille des programmes
@@ -194,7 +195,7 @@ page:
         about: À propos de la radio
         schedule: Programmes
         more_information: Plus d'informations
-        listeners: Auditeurs
+        listeners: '{0} Aucun auditeur.|{1} Un auditeur.|]1,Inf[ %count% auditeurs.'
         play: 'Écouter'
         playing: Titre
         playing_error: Erreur de lecture
@@ -274,6 +275,11 @@ page:
       message_placeholder: Message
       name: 'Nom:'
       send: Envoyer
+      like_song_generic_name: 'Quelqu''un'
+      like_song: '%name% a aimé %song%'
+
+    like:
+      icon: "J'aime ce titre"
 
     top:
         page_title: Les radios les plus populaires en %country%

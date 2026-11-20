@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Сохранить этот трек (только для авторизованных пользователей)',
       save_song_no_title: 'Сохранить этот трек (название недоступно)',
       song_saved: 'Трек сохранён.',
+      song_liked: 'Создайте аккаунт, чтобы сохранять любимые треки.',
       favorites: {
         add: 'Добавить радио в моё избранное',
         remove: 'Удалить из избранного'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Чат: {radio}',
         send: 'Отправить',
         title: 'Чат-комната {radio}',
-        title_new_messages: 'Чат-комната (новые сообщения)'
+        title_new_messages: 'Чат-комната (новые сообщения)',
+        like_song_generic_name: 'Кто-то',
+        like_song: '{name} ставит лайк {song}'
       },
       video: {
         title: 'Видеоплеер'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'У вас нет сохранённых треков.',
       title: 'Сохранённые треки',
+    },
+    popular_songs: {
+      title: 'Популярные треки'
     },
     streaming: {
       about: 'О радиостанции',

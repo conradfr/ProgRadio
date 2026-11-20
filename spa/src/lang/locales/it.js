@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Salva questo brano (solo utenti connessi)',
       save_song_no_title: 'Salva questo brano (titolo non disponibile)',
       song_saved: 'Il brano è stato salvato.',
+      song_liked: 'Crea un account per salvare i tuoi brani preferiti.',
       favorites: {
         add: 'Aggiungi la radio ai miei preferiti',
         remove: 'Rimuovi dai preferiti'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Invia',
         title: 'Chatroom {radio}',
-        title_new_messages: 'Chatroom (nuovi messaggi)'
+        title_new_messages: 'Chatroom (nuovi messaggi)',
+        like_song_generic_name: 'Qualcuno',
+        like_song: '{name} ha messo mi piace a {song}'
       },
       video: {
         title: 'Lettore video'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Non hai brani salvati.',
       title: 'Brani salvati',
+    },
+    popular_songs: {
+      title: 'Brani popolari'
     },
     streaming: {
       about: 'Informazioni sulla radio',

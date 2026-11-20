@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'שמירת השיר (למשתמשים מחוברים בלבד)',
       save_song_no_title: 'שמירת השיר (שם השיר אינו זמין)',
       song_saved: 'השיר נשמר.',
+      song_liked: 'צרו חשבון כדי לשמור את השירים האהובים עליכם.',
       favorites: {
         add: 'הוספת התחנה למועדפים שלי',
         remove: 'הסרה מהמועדפים'
@@ -77,7 +78,9 @@ export default {
         page_title: 'צ׳אט: {radio}',
         send: 'שליחה',
         title: '{radio} חדר צ׳אט',
-        title_new_messages: 'חדר צ׳אט (הודעות חדשות)'
+        title_new_messages: 'חדר צ׳אט (הודעות חדשות)',
+        like_song_generic_name: 'מישהו',
+        like_song: 'לייק מ-{name} ל-{song}'
       },
       video: {
         title: 'נגן וידאו'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'אין לך שירים שמורים.',
       title: 'שירים שמורים',
+    },
+    popular_songs: {
+      title: 'שירים פופולריים'
     },
     streaming: {
       about: 'על תחנת הרדיו',

@@ -148,6 +148,7 @@
             <li class="nav-item offcanvas-divider mt-3 mb-1"></li>
 
             <!-- more -->
+            <li class="nav-item"><a class="nav-link pb-1 spa-link" href="{{ path('popular_songs_spa') }}">{{ 'menu.popular_songs'|trans }}</a></li>
             {% if isProgRadioRequest == true %}
                 <li class="nav-item"><a class="nav-link pb-1 spa-link" href="{{ path('now') }}">{{ 'menu.now'|trans }}</a></li>
             {% endif %}

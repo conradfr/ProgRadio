@@ -34,11 +34,22 @@
                       </time>
                     </span>
                     {{ ' ' }}
-                    <strong class="chat-message-user" :class="{ 'text-primary': isOwnMessage(message) }">
-                      {{ message.user }}
-                    </strong>
-                    {{ ' ' }}
-                    <span class="chat-message-body">{{ message.msg }}</span>
+                    <span v-if="'msg' in message">
+                      <strong class="chat-message-user" :class="{ 'text-primary': isOwnMessage(message) }">
+                        {{ message.user }}
+                      </strong>
+                      {{ ' ' }}
+                      <span class="chat-message-body">{{ message.msg }}</span>
+                    </span>
+                    <span class="fst-italic" v-if="'song' in message">
+                      <small>
+                        {{ $t('message.player.chat.like_song', {
+                            name: message.name || $t('message.player.chat.like_song_generic_name'),
+                            song: message.song
+                          })
+                        }}
+                      </small>
+                    </span>
                   </div>
                 </div>
               </div>

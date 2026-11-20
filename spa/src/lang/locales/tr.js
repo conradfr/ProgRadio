@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Bu şarkıyı kaydet (sadece giriş yapan kullanıcılar)',
       save_song_no_title: 'Bu şarkıyı kaydet (başlık mevcut değil)',
       song_saved: 'Şarkı kaydedildi.',
+      song_liked: 'Favori şarkılarınızı kaydetmek için bir hesap oluşturun.',
       favorites: {
         add: 'Radyoyu favorilerime ekle',
         remove: 'Favorilerden kaldır'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Sohbet: {radio}',
         send: 'Gönder',
         title: 'Sohbet odası {radio}',
-        title_new_messages: 'Sohbet odası (yeni mesajlar)'
+        title_new_messages: 'Sohbet odası (yeni mesajlar)',
+        like_song_generic_name: 'Birisi',
+        like_song: '{name}, {song} şarkısını beğendi'
       },
       video: {
         title: 'Video oynatıcı'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Kaydedilmiş şarkınız yok.',
       title: 'Kaydedilmiş şarkılar',
+    },
+    popular_songs: {
+      title: 'Popüler şarkılar'
     },
     streaming: {
       about: 'Radyo hakkında',

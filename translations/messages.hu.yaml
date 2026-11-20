@@ -84,7 +84,7 @@ menu:
         dk: Dánia
         se: Svédország
 
-    songs: Mentett címkek
+    songs: 'Mentett dalok'
 
     home:
         enable: Beállítás kezdőlapként
@@ -95,6 +95,7 @@ menu:
         dark: Sötét mód
         light: Világos mód
     now: Most
+    popular_songs: 'Népszerű dalok'
     params: Beállítások
     plus: Több
     schedule: Műsorrend
@@ -194,7 +195,7 @@ page:
         about: 'A rádióról'
         schedule: 'Műsor'
         more_information: 'További információk'
-        listeners: Hallgatók
+        listeners: '{0} Nincs hallgató.|{1} Egy hallgató.|]1,Inf[ %count% hallgató.'
         play: 'Hallgatás'
         playing: Cím
         playing_error: Lejátszási hiba
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Üzenet'
       name: 'Név:'
       send: 'Küldés'
+      like_song_generic_name: 'Valaki'
+      like_song: '%name% kedveli ezt: %song%'
+
+    like:
+      icon: 'Tetszik ez a dal'
 
     top:
         page_title: A legnépszerűbb rádiók %country%-ban

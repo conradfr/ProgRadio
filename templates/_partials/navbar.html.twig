@@ -70,6 +70,7 @@
                         {{ 'menu.plus'|trans}}
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarPlusDropdown">
+                        <li><a class="dropdown-item spa-link" href="{{ path('popular_songs_spa') }}">{{ 'menu.popular_songs'|trans }}</a></li>
                         {% if isProgRadioRequest == true %}
                             <li><a class="dropdown-item spa-link" href="{{ path('now') }}">{{ 'menu.now'|trans }}</a></li>
                             <li><hr class="dropdown-divider"></li>

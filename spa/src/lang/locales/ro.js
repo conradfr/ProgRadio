@@ -41,6 +41,7 @@ export default {
       save_song_not_logged: 'Salvează această piesă (doar pentru utilizatorii conectați)',
       save_song_no_title: 'Salvează această piesă (titlu indisponibil)',
       song_saved: 'Piesa a fost salvată.',
+      song_liked: 'Creați un cont pentru a salva piesele dumneavoastră preferate.',
       favorites: {
         add: 'Adaugă radioul la favoritele mele',
         remove: 'Elimină din favorite'
@@ -78,7 +79,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Trimite',
         title: 'Cameră de chat {radio}',
-        title_new_messages: 'Cameră de chat (mesaje noi)'
+        title_new_messages: 'Cameră de chat (mesaje noi)',
+        like_song_generic_name: 'Cineva',
+        like_song: '{name} a apreciat {song}'
       },
       video: {
         title: 'Player video'
@@ -123,6 +126,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Nu aveți piese salvate.',
       title: 'Piese salvate',
+    },
+    popular_songs: {
+      title: 'Piese populare'
     },
     streaming: {
       about: 'Despre radio',

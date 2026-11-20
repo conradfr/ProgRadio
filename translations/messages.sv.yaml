@@ -84,7 +84,7 @@ menu:
         dk: Danmark
         se: Sverige
 
-    songs: Sparade låtar
+    songs: 'Sparade låtar'
 
     home:
         enable: Välj som startsida
@@ -95,6 +95,7 @@ menu:
         dark: Mörkt läge
         light: Ljust läge
     now: Just nu
+    popular_songs: 'Populära låtar'
     params: Inställningar
     plus: Mer
     schedule: Programtablå
@@ -194,7 +195,7 @@ page:
         about: Om radiokanalen
         schedule: Program
         more_information: Mer information
-        listeners: Lyssnare
+        listeners: '{0} Inga lyssnare.|{1} En lyssnare.|]1,Inf[ %count% lyssnare.'
         play: 'Lyssna'
         playing: Låt
         playing_error: Uppspelningsfel
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Meddelande'
       name: 'Namn:'
       send: 'Skicka'
+      like_song_generic_name: 'Någon'
+      like_song: '%name% gillade %song%'
+
+    like:
+      icon: 'Jag gillar den här låten'
 
     top:
         page_title: De populäraste radiokanalerna i %country%

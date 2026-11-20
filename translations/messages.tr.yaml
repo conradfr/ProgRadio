@@ -84,7 +84,7 @@ menu:
         dk: Danimarka
         se: İsveç
 
-    songs: "Kaydedilmiş Başlıklar"
+    songs: 'Kaydedilmiş şarkılar'
 
     home:
         enable: "Ana sayfa olarak seç"
@@ -95,6 +95,7 @@ menu:
         dark: "Koyu Mod"
         light: "Açık Mod"
     now: "Şu an"
+    popular_songs: 'Popüler şarkılar'
     params: "Ayarlar"
     plus: "Daha fazla"
     schedule: "Program Çizelgesi"
@@ -194,7 +195,7 @@ page:
         about: 'Radyo hakkında'
         schedule: 'Yayın akışı'
         more_information: 'Daha fazla bilgi'
-        listeners: "Dinleyiciler"
+        listeners: '{0} Dinleyici yok.|{1} Bir dinleyici.|]1,Inf[ %count% dinleyici.'
         play: "Dinle"
         playing: "Başlık"
         playing_error: "Oynatma hatası"
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Mesaj'
       name: 'İsim:'
       send: 'Gönder'
+      like_song_generic_name: 'Birisi'
+      like_song: '%name%, %song% şarkısını beğendi'
+
+    like:
+      icon: 'Bu şarkıyı beğendim'
 
     top:
         page_title: "%country%'deki en popüler radyolar"

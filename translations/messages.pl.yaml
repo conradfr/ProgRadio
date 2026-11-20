@@ -84,7 +84,7 @@ menu:
         dk: Dania
         se: Szwecja
 
-    songs: Zapamiętane tytuły
+    songs: 'Zapisane utwory'
 
     home:
         enable: Ustaw jako stronę główną
@@ -95,6 +95,7 @@ menu:
         dark: Tryb ciemny
         light: Tryb jasny
     now: W tym momencie
+    popular_songs: 'Popularne utwory'
     params: Ustawienia
     plus: Więcej
     schedule: Siatka programów
@@ -194,7 +195,7 @@ page:
         about: 'O stacji radiowej'
         schedule: 'Ramówka'
         more_information: 'Więcej informacji'
-        listeners: Słuchacze
+        listeners: '{0} Brak słuchaczy.|{1} Jeden słuchacz.|]1,Inf[ %count% słuchaczy.'
         play: 'Słuchaj'
         playing: Tytuł
         playing_error: Błąd odtwarzania
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Wiadomość'
       name: 'Nazwa:'
       send: 'Wyślij'
+      like_song_generic_name: 'Ktoś'
+      like_song: '%name% lubi %song%'
+
+    like:
+      icon: 'Lubię ten utwór'
 
     top:
         page_title: Najpopularniejsze stacje radiowe w %country%

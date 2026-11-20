@@ -114,11 +114,16 @@ defmodule ProgRadioApiWeb.ChatChannel do
   # malformed payload (only possible from a client not using the web app)
   def handle_in("new:msg", _payload, socket), do: {:noreply, socket}
 
-  #  # sent by song server (if already exists) when user join channel
-  #  def handle_info({:push_song, event, song_data}, socket) do
-  #    push(socket, event, song_data)
-  #    {:noreply, socket}
-  #  end
+  @spec broadcast_song_like(String.t(), String.t(), String.t() | nil, Number.t()) :: :ok
+  def broadcast_song_like(stream_id, song, name, ctrl) do
+    ProgRadioApiWeb.Endpoint.broadcast("chat:" <> stream_id, "like:song", %{
+      id: Ecto.UUID.generate(),
+      name: name,
+      song: song,
+      datetime: DateTime.utc_now() |> DateTime.truncate(:second),
+      ctrl: ctrl
+    })
+  end
 
   # ----- Internal -----
 

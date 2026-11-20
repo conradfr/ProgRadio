@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Guardar esta canción (solo usuarios conectados)',
       save_song_no_title: 'Guardar esta canción (título no disponible)',
       song_saved: 'La canción ha sido guardada.',
+      song_liked: 'Crea una cuenta para guardar tus canciones favoritas.',
       favorites: {
         add: 'Añadir la radio a mis favoritos',
         remove: 'Eliminar de favoritos'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Enviar',
         title: 'Sala de chat {radio}',
-        title_new_messages: 'Sala de chat (mensajes nuevos)'
+        title_new_messages: 'Sala de chat (mensajes nuevos)',
+        like_song_generic_name: 'Alguien',
+        like_song: '{name} ha dado me gusta a {song}'
       },
       video: {
         title: 'Reproductor de video'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'No tienes canciones guardadas.',
       title: 'Canciones guardadas',
+    },
+    popular_songs: {
+      title: 'Canciones populares'
     },
     streaming: {
       about: 'Acerca de la radio',

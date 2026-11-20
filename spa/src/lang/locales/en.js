@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Save this song (logged users only)',
       save_song_no_title: 'Save this song (no title)',
       song_saved: 'The song has been saved.',
+      song_liked: 'Create an account to save your favorite songs.',
       favorites: {
         add: 'Add radio to my favorites',
         remove: 'Remove from favorites'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Send',
         title: 'Chatroom {radio}',
-        title_new_messages: 'Chatroom (new messages)'
+        title_new_messages: 'Chatroom (new messages)',
+        like_song_generic_name: 'Someone',
+        like_song: '{name} has liked {song}'
       },
       video: {
         title: 'Video player'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'You have no songs saved yet.',
       title: 'Saved songs',
+    },
+    popular_songs: {
+      title: 'Popular songs'
     },
     streaming: {
       about: 'About the radio',

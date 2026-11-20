@@ -84,7 +84,7 @@ menu:
         dk: Δανία
         se: Σουηδία
 
-    songs: Αποθηκευμένοι τίτλοι
+    songs: 'Αποθηκευμένα τραγούδια'
 
     home:
         enable: Επιλογή ως αρχική σελίδα
@@ -95,6 +95,7 @@ menu:
         dark: Σκοτεινή λειτουργία
         light: Φωτεινή λειτουργία
     now: Τώρα
+    popular_songs: 'Δημοφιλή τραγούδια'
     params: Ρυθμίσεις
     plus: Περισσότερα
     schedule: Πλέγμα προγραμμάτων
@@ -194,7 +195,7 @@ page:
         about: 'Σχετικά με τον σταθμό'
         schedule: 'Πρόγραμμα'
         more_information: 'Περισσότερες πληροφορίες'
-        listeners: Ακροατές
+        listeners: '{0} Κανένας ακροατής.|{1} Ένας ακροατής.|]1,Inf[ %count% ακροατές.'
         play: 'Ακούστε'
         playing: Τίτλος
         playing_error: Σφάλμα αναπαραγωγής
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Μήνυμα'
       name: 'Όνομα:'
       send: 'Αποστολή'
+      like_song_generic_name: 'Κάποιος'
+      like_song: '%name% έκανε like στο %song%'
+
+    like:
+      icon: 'Μου αρέσει αυτό το τραγούδι'
 
     top:
         page_title: Οι πιο δημοφιλείς ραδιοφωνικοί σταθμοί σε %country%

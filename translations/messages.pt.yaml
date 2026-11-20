@@ -84,7 +84,7 @@ menu:
         dk: Dinamarca
         se: Suécia
 
-    songs: Títulos Salvos
+    songs: 'Faixas guardadas'
 
     home:
         enable: Selecionar como página inicial
@@ -95,6 +95,7 @@ menu:
         dark: Modo escuro
         light: Modo claro
     now: Neste momento
+    popular_songs: 'Faixas populares'
     params: Configurações
     plus: Mais
     schedule: Grade de programas
@@ -194,7 +195,7 @@ page:
         about: 'Sobre a rádio'
         schedule: 'Programação'
         more_information: 'Mais informações'
-        listeners: Ouvintes
+        listeners: '{0} Nenhum ouvinte.|{1} Um ouvinte.|]1,Inf[ %count% ouvintes.'
         play: 'Ouvir'
         playing: Título
         playing_error: Erro de reprodução
@@ -274,6 +275,11 @@ page:
       message_placeholder: 'Mensagem'
       name: 'Nome:'
       send: 'Enviar'
+      like_song_generic_name: 'Alguém'
+      like_song: '%name% gostou de %song%'
+
+    like:
+      icon: 'Gosto desta faixa'
 
     top:
         page_title: As rádios mais populares em %country%

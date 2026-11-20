@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Αποθήκευση αυτού του τραγουδιού (μόνο για συνδεδεμένους χρήστες)',
       save_song_no_title: 'Αποθήκευση αυτού του τραγουδιού (τίτλος μη διαθέσιμος)',
       song_saved: 'Το τραγούδι αποθηκεύτηκε.',
+      song_liked: 'Δημιουργήστε λογαριασμό για να αποθηκεύετε τα αγαπημένα σας τραγούδια.',
       favorites: {
         add: 'Προσθήκη του ραδιοφώνου στα αγαπημένα μου',
         remove: 'Αφαίρεση από τα αγαπημένα'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Συνομιλία: {radio}',
         send: 'Αποστολή',
         title: 'Αίθουσα συνομιλίας {radio}',
-        title_new_messages: 'Αίθουσα συνομιλίας (νέα μηνύματα)'
+        title_new_messages: 'Αίθουσα συνομιλίας (νέα μηνύματα)',
+        like_song_generic_name: 'Κάποιος',
+        like_song: '{name} έκανε like στο {song}'
       },
       video: {
         title: 'Παίκτης βίντεο'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Δεν έχετε αποθηκευμένα τραγούδια.',
       title: 'Αποθηκευμένα τραγούδια',
+    },
+    popular_songs: {
+      title: 'Δημοφιλή τραγούδια'
     },
     streaming: {
       about: 'Σχετικά με τον σταθμό',

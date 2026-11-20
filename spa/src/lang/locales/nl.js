@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Dit nummer opslaan (alleen voor ingelogde gebruikers)',
       save_song_no_title: 'Dit nummer opslaan (titel niet beschikbaar)',
       song_saved: 'Het nummer is opgeslagen.',
+      song_liked: 'Maak een account aan om uw favoriete nummers op te slaan.',
       favorites: {
         add: 'De radio toevoegen aan mijn favorieten',
         remove: 'Verwijderen uit favorieten'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Chat: {radio}',
         send: 'Verzenden',
         title: 'Chatroom {radio}',
-        title_new_messages: 'Chatroom (nieuwe berichten)'
+        title_new_messages: 'Chatroom (nieuwe berichten)',
+        like_song_generic_name: 'Iemand',
+        like_song: '{name} vindt {song} leuk'
       },
       video: {
         title: 'Videospeler'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'YouTube',
       no_songs: 'U heeft geen opgeslagen nummers.',
       title: 'Opgeslagen nummers',
+    },
+    popular_songs: {
+      title: 'Populaire nummers'
     },
     streaming: {
       about: 'Over de radiozender',

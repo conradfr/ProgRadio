@@ -40,6 +40,7 @@ export default {
       save_song_not_logged: 'Zapisz ten utwór (tylko dla zalogowanych użytkowników)',
       save_song_no_title: 'Zapisz ten utwór (tytuł niedostępny)',
       song_saved: 'Utwór został zapisany.',
+      song_liked: 'Załóż konto, aby zapisywać ulubione utwory.',
       favorites: {
         add: 'Dodaj radio do moich ulubionych',
         remove: 'Usuń z ulubionych'
@@ -77,7 +78,9 @@ export default {
         page_title: 'Czat: {radio}',
         send: 'Wyślij',
         title: 'Pokój czatu {radio}',
-        title_new_messages: 'Pokój czatu (nowe wiadomości)'
+        title_new_messages: 'Pokój czatu (nowe wiadomości)',
+        like_song_generic_name: 'Ktoś',
+        like_song: '{name} lubi {song}'
       },
       video: {
         title: 'Odtwarzacz wideo'
@@ -122,6 +125,9 @@ export default {
       find_youtube: 'Youtube',
       no_songs: 'Nie masz zapisanych utworów.',
       title: 'Zapisane utwory',
+    },
+    popular_songs: {
+      title: 'Popularne utwory'
     },
     streaming: {
       about: 'O stacji radiowej',

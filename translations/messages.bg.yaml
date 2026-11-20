@@ -84,7 +84,7 @@ menu:
         dk: Дания
         se: Швеция
 
-    songs: Запазени песни
+    songs: 'Запазени песни'
 
     home:
         enable: Задай като начална страница
@@ -95,6 +95,7 @@ menu:
         dark: Тъмен режим
         light: Светъл режим
     now: Сега в ефир
+    popular_songs: 'Популярни песни'
     params: Настройки
     plus: Още
     schedule: Програма
@@ -194,7 +195,7 @@ page:
         about: За радиостанцията
         schedule: Програма
         more_information: Повече информация
-        listeners: Слушатели
+        listeners: '{0} Няма слушатели.|{1} Един слушател.|]1,Inf[ %count% слушатели.'
         play: 'Слушай'
         playing: Песен
         playing_error: Грешка при възпроизвеждане
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Съобщение'
       name: 'Име:'
       send: 'Изпрати'
+      like_song_generic_name: 'Някой'
+      like_song: '%name% хареса %song%'
+
+    like:
+      icon: 'Харесвам тази песен'
 
     top:
         page_title: 'Най-популярните радиостанции: %country%'

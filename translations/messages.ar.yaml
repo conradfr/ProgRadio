@@ -84,7 +84,7 @@ menu:
         dk: الدنمارك
         se: السويد
 
-    songs: العناوين المحفوظة
+    songs: 'الأغاني المحفوظة'
 
     home:
         enable: تحديد كصفحة رئيسية
@@ -95,6 +95,7 @@ menu:
         dark: الوضع المظلم
         light: الوضع المضيء
     now: الآن
+    popular_songs: 'الأغاني الشائعة'
     params: الإعدادات
     plus: المزيد
     schedule: جدول البرامج
@@ -194,7 +195,7 @@ page:
         about: 'حول الإذاعة'
         schedule: 'البرامج'
         more_information: 'مزيد من المعلومات'
-        listeners: المستمعون
+        listeners: '{0} لا يوجد مستمعون.|{1} مستمع واحد.|]1,Inf[ %count% مستمعين.'
         play: 'استمع'
         playing: العنوان
         playing_error: خطأ في التشغيل
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'رسالة'
       name: 'الاسم:'
       send: 'إرسال'
+      like_song_generic_name: 'شخص ما'
+      like_song: 'نال %song% إعجاب %name%'
+
+    like:
+      icon: 'أحب هذه الأغنية'
 
     top:
         page_title: المحطات الإذاعية الأكثر شعبية في %country%

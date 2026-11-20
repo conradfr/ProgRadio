@@ -84,7 +84,7 @@ menu:
         dk: Danemarca
         se: Suedia
 
-    songs: Titluri salvate
+    songs: 'Piese salvate'
 
     home:
         enable: Setează ca pagină de start
@@ -95,6 +95,7 @@ menu:
         dark: Mod întunecat
         light: Mod luminos
     now: În acest moment
+    popular_songs: 'Piese populare'
     params: Setări
     plus: Mai mult
     schedule: Grila programelor
@@ -194,7 +195,7 @@ page:
         about: 'Despre radio'
         schedule: 'Programe'
         more_information: 'Mai multe informații'
-        listeners: Ascultători
+        listeners: '{0} Niciun ascultător.|{1} Un ascultător.|]1,Inf[ %count% ascultători.'
         play: 'Ascultă'
         playing: Titlu
         playing_error: Eroare de redare
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Mesaj'
       name: 'Nume:'
       send: 'Trimite'
+      like_song_generic_name: 'Cineva'
+      like_song: '%name% a apreciat %song%'
+
+    like:
+      icon: 'Îmi place această piesă'
 
     top:
         page_title: Cele mai populare radiouri în %country%

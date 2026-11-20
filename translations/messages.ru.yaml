@@ -84,7 +84,7 @@ menu:
         dk: Дания
         se: Швеция
 
-    songs: Сохранённые треки
+    songs: 'Сохранённые треки'
 
     home:
         enable: Сделать главной страницей
@@ -95,6 +95,7 @@ menu:
         dark: Тёмная тема
         light: Светлая тема
     now: Сейчас в эфире
+    popular_songs: 'Популярные треки'
     params: Настройки
     plus: Ещё
     schedule: Сетка вещания
@@ -194,7 +195,7 @@ page:
         about: О радиостанции
         schedule: Программа передач
         more_information: Подробнее
-        listeners: Слушатели
+        listeners: '{0} Нет слушателей.|{1} Один слушатель.|]1,Inf[ Слушателей: %count%.'
         play: 'Слушать'
         playing: Трек
         playing_error: Ошибка воспроизведения
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Сообщение'
       name: 'Имя:'
       send: 'Отправить'
+      like_song_generic_name: 'Кто-то'
+      like_song: '%name% ставит лайк %song%'
+
+    like:
+      icon: 'Мне нравится этот трек'
 
     top:
         page_title: 'Самые популярные радиостанции: %country%'

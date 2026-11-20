@@ -9,6 +9,7 @@ import streamFavorite from './miniplayer/streamFavorite.js';
 
 import type { PlayOptions as SpaPlayOptions } from './types/play_options';
 import type { ChatMessage } from './types/chat_message';
+import type { ChatSong } from './types/chat_song';
 import type { ChatParticipant, ParticipantMeta } from './types/chat_participant';
 
 // from config
@@ -64,6 +65,7 @@ const win = window as MiniPlayerWindow;
 interface InitOptions {
   song?: SongData['song']
   topic?: string
+  chatTopic?: string
   radioOrStreamId?: string
   historyUrl?: string
 }
@@ -391,7 +393,7 @@ createApp({
   // presence key of the current user, sent by the server on join
   presenceKey: null as string | null,
   participants: [] as ChatParticipant[],
-  messages: [] as ChatMessage[],
+  messages: [] as (ChatMessage | ChatSong)[],
   // ctrls of the messages sent by this user (also used to know its own messages)
   msgCtrls: [] as number[],
   newMessage: '',
@@ -412,8 +414,10 @@ createApp({
         if (options.radioOrStreamId && options.radioOrStreamId.trim() !== '') {
           this.joinChannel(`listeners:${options.radioOrStreamId.trim()}`);
           // temp disable on radios
-          if (options.radioOrStreamId.trim().indexOf('-') > -1) {
-            this.joinChatChannel(`chat:${options.radioOrStreamId.trim()}`);
+          if ((options.chatTopic && options.chatTopic.trim() !== '') || options.radioOrStreamId.trim().indexOf('-') > -1) {
+            const chatTopic = (options.chatTopic && options.chatTopic.trim() !== '') ? options.chatTopic.trim()
+              : `chat:${options.radioOrStreamId.trim()}`;
+            this.joinChatChannel(chatTopic);
           }
         }
       }, 50);
@@ -1031,6 +1035,21 @@ createApp({
 
     this.listeners = listenersData.listeners;
   },
+  // sentences pre-rendered by twig (_partials/listeners_texts.html.twig), the count alone as fallback
+  listenersText(count: number | null) {
+    if (count === null) {
+      return '';
+    }
+
+    const { listenersOne, listenersOther } = document.getElementById('listenersTexts')?.dataset ?? {};
+
+    if (count === 1) {
+      return listenersOne ?? `${count}`;
+    }
+
+    // callback: no "$&" patterns interpreted
+    return listenersOther ? listenersOther.replace('%count%', () => `${count}`) : `${count}`;
+  },
   // chat
   openChat(topic: string) {
     const chatModal = document.getElementById('chatModal');
@@ -1117,6 +1136,10 @@ createApp({
     channel.on('new:msg', (msgData: ChatMessage) => {
       this.receiveMessage(msgData);
     });
+
+    channel.on('like:song', (song: ChatSong) => {
+      this.receiveLikeSong(song);
+    });
   },
   sendMessage() {
     if (!this.name || this.name === '' || !this.currentChatTopic || !this.chatChannels[this.currentChatTopic]) {
@@ -1154,6 +1177,34 @@ createApp({
 
     this.newMessage = '';
   },
+  // sent on the song channel, broadcast by the server to the chat of the stream
+  likeSong(streamId: string, songTitle: string) {
+    const topicName = `song:${streamId}`;
+
+    if (this.socket === null
+      || !Object.prototype.hasOwnProperty.call(this.channels, topicName)) {
+      return false;
+    }
+
+    // chat name only when the chat of this stream is joined (not for radios)
+    const chatAvailable = Object.prototype.hasOwnProperty.call(this.chatChannels, `chat:${streamId}`);
+    const name = chatAvailable ? this.name : null;
+    const ctrl = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+
+    if (chatAvailable) {
+      this.msgCtrls.push(ctrl);
+      keepLast(this.msgCtrls, CHAT_MAX_MESSAGES);
+    }
+
+    this.channels[topicName].push('like:song', {
+      song: songTitle,
+      stream_id: streamId,
+      name,
+      ctrl
+    });
+
+    return true;
+  },
   // follows the last message, after the list has been rendered
   scrollChatToBottom() {
     nextTick(() => {
@@ -1167,7 +1218,7 @@ createApp({
   // last messages of the chat, sent on join. Also on a rejoin after a reconnection:
   // merged with the displayed ones, to keep them and get the ones missed meanwhile
   receiveHistory(history: ChatMessage[]) {
-    const ids = new Set(this.messages.map((message: ChatMessage) => message.id));
+    const ids = new Set(this.messages.map((message: ChatMessage | ChatSong) => message.id));
     const missing = history.filter((message: ChatMessage) => !ids.has(message.id));
 
     if (missing.length === 0) {
@@ -1182,14 +1233,14 @@ createApp({
   },
   receiveMessage(message: ChatMessage) {
     // already received with the history of the join
-    if (this.messages.some((localMessage: ChatMessage) => localMessage.id === message.id)) {
+    if (this.messages.some((localMessage: ChatMessage | ChatSong) => localMessage.id === message.id)) {
       return;
     }
 
     // own message already displayed locally: replaced in place
     if (this.isOwnMessage(message)) {
       const localIndex = this.messages.findIndex(
-        (localMessage: ChatMessage) => localMessage.id === `${message.ctrl}`
+        (localMessage: ChatMessage | ChatSong) => localMessage.id === `${message.ctrl}`
       );
 
       if (localIndex !== -1) {
@@ -1205,9 +1256,31 @@ createApp({
     keepLast(this.messages, CHAT_MAX_MESSAGES);
     this.scrollChatToBottom();
   },
+  receiveLikeSong(likeSong: ChatSong) {
+    this.messages.push(likeSong);
+    if (!this.modalShown && !this.isOwnMessage(likeSong)) {
+      this.hasNewMessages = true;
+    }
+    keepLast(this.messages, CHAT_MAX_MESSAGES);
+    this.scrollChatToBottom();
+  },
+  // translation templates rendered by twig on the chat modal (chat_modal.html.twig)
+  likeSongText(likeSong: ChatSong) {
+    const { likeSong: template, likeSongGenericName: genericName } = document.getElementById('chatModal')?.dataset ?? {};
+
+    if (!template) {
+      return likeSong.song;
+    }
+
+    // one pass with a callback: no "$&" patterns interpreted, no placeholder replaced inside a name or song
+    return template.replace(
+      /%(name|song)%/g,
+      (_match: string, key: string) => (key === 'name' ? (likeSong.name || genericName || '') : likeSong.song)
+    );
+  },
   // exposed to the templates, which only see the app properties
   formatTime,
-  isOwnMessage(message: ChatMessage) {
+  isOwnMessage(message: ChatMessage | ChatSong) {
     return this.msgCtrls.includes(message.ctrl);
   },
   updateName() {

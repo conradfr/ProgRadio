@@ -2,7 +2,8 @@
   <div ref="root" class="toast text-white"
     :class="{
       'bg-danger': toast.type === 'error',
-      'bg-success': toast.type === 'success'
+      'bg-success': toast.type === 'success',
+      'bg-info': toast.type === 'info'
     }"
     role="alert" aria-live="assertive" aria-atomic="true">
     <div class="d-flex justify-content-center align-items-center p-3">
@@ -10,7 +11,8 @@
         <i class="bi"
           :class="{
             'bi-x-circle-fill': toast.type === 'error',
-            'bi-check-circle-fill': toast.type === 'success'
+            'bi-check-circle-fill': toast.type === 'success',
+            'bi-info-circle-fill': toast.type === 'info'
           }">
         </i>
       </div>

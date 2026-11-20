@@ -84,7 +84,7 @@ menu:
         dk: Dänemark
         se: Schweden
 
-    songs: Gespeicherte Titel
+    songs: 'Gespeicherte Titel'
 
     home:
         enable: Als Startseite auswählen
@@ -95,6 +95,7 @@ menu:
         dark: Dunkelmodus
         light: Hellmodus
     now: Jetzt
+    popular_songs: 'Beliebte Titel'
     params: Einstellungen
     plus: Mehr
     schedule: Programmübersicht
@@ -194,7 +195,7 @@ page:
         about: 'Über den Radiosender'
         schedule: 'Sendeplan'
         more_information: 'Weitere Informationen'
-        listeners: Hörer
+        listeners: '{0} Keine Hörer.|{1} Ein Hörer.|]1,Inf[ %count% Hörer.'
         play: 'Hören'
         playing: Titel
         playing_error: Wiedergabefehler
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Nachricht'
       name: 'Name:'
       send: 'Senden'
+      like_song_generic_name: 'Jemand'
+      like_song: '%name% mag %song%'
+
+    like:
+      icon: 'Mir gefällt dieser Titel'
 
     top:
         page_title: Die beliebtesten Radiosender in %country%

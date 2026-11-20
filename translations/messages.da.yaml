@@ -84,7 +84,7 @@ menu:
         dk: Danmark
         se: Sverige
 
-    songs: Gemte numre
+    songs: 'Gemte numre'
 
     home:
         enable: Vælg som startside
@@ -95,6 +95,7 @@ menu:
         dark: Mørk tilstand
         light: Lys tilstand
     now: Lige nu
+    popular_songs: 'Populære numre'
     params: Indstillinger
     plus: Mere
     schedule: Programoversigt
@@ -194,7 +195,7 @@ page:
         about: Om radiostationen
         schedule: Programmer
         more_information: Flere oplysninger
-        listeners: Lyttere
+        listeners: '{0} Ingen lyttere.|{1} Én lytter.|]1,Inf[ %count% lyttere.'
         play: 'Lyt'
         playing: Nummer
         playing_error: Afspilningsfejl
@@ -273,6 +274,11 @@ page:
       message_placeholder: 'Besked'
       name: 'Navn:'
       send: 'Send'
+      like_song_generic_name: 'Nogen'
+      like_song: '%name% kunne lide %song%'
+
+    like:
+      icon: 'Jeg kan lide dette nummer'
 
     top:
         page_title: De mest populære radiostationer i %country%

@@ -16,7 +16,7 @@
                   {{ song.stream_name }}
                 </a>
               </td>
-              <td style="width: 25%;">
+              <td style="min-width: 30%;">
                 <SongLinks :title="song.title" additional-class="d-flex justify-content-center streaming-services" />
               </td>
               <td class="text-end pe-3" style="width: 13%;">

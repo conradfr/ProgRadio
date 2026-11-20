@@ -80,7 +80,7 @@ menu:
         il: Israël
         dk: Denemarken
         se: Zweden
-    songs: Opgeslagen Titels
+    songs: 'Opgeslagen nummers'
     home:
         enable: Instellen als startpagina
         disable: Aangepaste startpagina verwijderen
@@ -90,6 +90,7 @@ menu:
         dark: Donkere modus
         light: Lichte modus
     now: Nu
+    popular_songs: 'Populaire nummers'
     params: Instellingen
     plus: Meer
     schedule: Programmarooster
@@ -182,7 +183,7 @@ page:
         about: 'Over de radiozender'
         schedule: "Programma's"
         more_information: 'Meer informatie'
-        listeners: Luisteraars
+        listeners: '{0} Geen luisteraars.|{1} Eén luisteraar.|]1,Inf[ %count% luisteraars.'
         play: 'Luisteren'
         playing: Titel
         playing_error: Afspeelfout
@@ -260,6 +261,11 @@ page:
       message_placeholder: 'Bericht'
       name: 'Naam:'
       send: 'Verzenden'
+      like_song_generic_name: 'Iemand'
+      like_song: '%name% vindt %song% leuk'
+
+    like:
+      icon: 'Ik vind dit nummer leuk'
 
     top:
         page_title: De populairste radiozenders in %country%

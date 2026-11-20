@@ -29,3 +29,7 @@ streaming_spa:
 radio_spa:
     path: /{_locale}/radio/{collection?}
     controller: App\Controller\DefaultController::index
+
+popular_songs_spa:
+  path: /{_locale}/popular-songs
+  controller: App\Controller\DefaultController::index

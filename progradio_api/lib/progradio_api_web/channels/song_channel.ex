@@ -3,14 +3,18 @@ defmodule ProgRadioApiWeb.SongChannel do
   use Phoenix.Channel, log_join: :debug
   use Nebulex.Caching
 
-  alias ProgRadioApiWeb.Presence
+  alias ProgRadioApiWeb.{ChatChannel, Presence}
   alias ProgRadioApi.Repo
+  alias ProgRadioApi.Utils.ChatUtils
   alias ProgRadioApi.Cache
-  alias ProgRadioApi.{StreamSong, Stream}
+  alias ProgRadioApi.{Songs, StreamSong, Stream}
 
   @cache_prefix_stream_song "channel_stream_song_"
   # 1h
   @cache_ttl_ms 3_600_000
+
+  # last songs liked by a socket, a song in it can't be liked (broadcast) again
+  @liked_songs_max 10
 
   def join("song:" <> stream_id, _params, socket) do
     case get_stream_data(stream_id) do
@@ -50,6 +54,39 @@ defmodule ProgRadioApiWeb.SongChannel do
     push(socket, event, song_data)
     {:noreply, socket}
   end
+
+  # The stream id is taken from the channel topic, not from the payload,
+  # so a client can only like songs into the chat of the stream it has joined
+  def handle_in("like:song", %{"song" => song, "name" => name, "ctrl" => ctrl}, socket)
+      when is_binary(song) and is_integer(ctrl) do
+    "song:" <> stream_id = socket.topic
+    song = String.trim(song)
+    liked_songs = Map.get(socket.assigns, :liked_songs, [])
+
+    # already liked checked before the rate limit, so a repeated like doesn't count in it
+    with true <- ChatUtils.valid_msg?(song),
+         false <- ChatUtils.contains_link?(song),
+         false <- song in liked_songs,
+         {:ok, like_times} <-
+           ChatUtils.check_rate_limit(Map.get(socket.assigns, :like_times, [])) do
+      ChatChannel.broadcast_song_like(stream_id, song, name, ctrl)
+      Songs.add_liked_song(song)
+
+      socket =
+        socket
+        |> assign(:like_times, like_times)
+        # newest first
+        |> assign(:liked_songs, Enum.take([song | liked_songs], @liked_songs_max))
+
+      {:reply, :ok, socket}
+    else
+      {:error, like_times} -> {:reply, :error, assign(socket, :like_times, like_times)}
+      _ -> {:reply, :error, socket}
+    end
+  end
+
+  # malformed payload
+  def handle_in("like:song", _payload, socket), do: {:reply, :error, socket}
 
   intercept ["presence_diff"]
 
