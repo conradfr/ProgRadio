@@ -1,5 +1,5 @@
 <template>
-  <div class="player-like-song d-none d-sm-block cursor-pointer ps-2" v-if="liveSongTitle"
+  <div v-if="liveSongTitle" class="player-like-song d-none d-sm-block cursor-pointer ps-2"
     :title="$t(!userLogged ? 'message.player.like_song' : 'message.player.save_song', { song: liveSongTitle })"
     @click="saveAndlikeSong"
     @mouseenter="hover = true"

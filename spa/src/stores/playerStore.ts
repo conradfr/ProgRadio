@@ -476,9 +476,11 @@ export const usePlayerStore = defineStore('player', {
           reconnectAfterMs: backoff.reconnectAfterMs
         };
 
+        // markRaw: phoenix.js compares its objects by identity (connection.isCurrent(), channel joins),
+        // a reactive proxy of them never equals the raw object and every received message is dropped
         // @ts-expect-error apiUrl is defined on the global scope
         // eslint-disable-next-line no-undef
-        this.socket = new Socket(`wss://${apiUrl}/socket`, opts);
+        this.socket = markRaw(new Socket(`wss://${apiUrl}/socket`, opts));
 
         this.socket.onOpen(() => {
           backoff.onOpen();
@@ -588,7 +590,7 @@ export const usePlayerStore = defineStore('player', {
             return;
           }
 
-          this.channels[topicName] = this.socket.channel(topicName);
+          this.channels[topicName] = markRaw(this.socket.channel(topicName));
 
           if (this.channels.hasOwnProperty(topicName)) {
             this.channels[topicName].on('playing', (songData: any) => {

@@ -117,6 +117,14 @@ interface ListeningSessionResponse {
 
 type Channel = ReturnType<Socket['channel']>;
 
+// same as vue's markRaw, which petite-vue doesn't export: its reactive() skips the objects flagged __v_skip.
+// Needed for the phoenix.js objects, compared by identity (connection.isCurrent(), channel joins):
+// a reactive proxy of them never equals the raw object and every received message is dropped
+const markRaw = <T extends object>(value: T): T => {
+  Object.defineProperty(value, '__v_skip', { configurable: true, enumerable: false, value: true });
+  return value;
+};
+
 const LISTENING_MIN_INTERVAL = LISTENING_SESSION_MIN_SECONDS * 1000;
 const LISTENING_INTERVAL = LISTENING_SESSION_INTERVAL_SECONDS * 1000;
 const YOUTUBE_START_TIMEOUT = YOUTUBE_START_TIMEOUT_SECONDS * 1000;
@@ -792,7 +800,7 @@ createApp({
         reconnectAfterMs: backoff.reconnectAfterMs
       };
 
-      this.socket = new Socket(`wss://${apiUrl}/socket`, opts);
+      this.socket = markRaw(new Socket(`wss://${apiUrl}/socket`, opts));
 
       this.socket.onOpen(() => {
         backoff.onOpen();
@@ -877,7 +885,7 @@ createApp({
       return;
     }
 
-    this.channels[channelTopic] = this.socket.channel(channelTopic, {});
+    this.channels[channelTopic] = markRaw(this.socket.channel(channelTopic, {}));
 
     this.channels[channelTopic].join()
       .receive('error', (_resp: unknown) => {
@@ -1107,7 +1115,7 @@ createApp({
     }
 
     // params as a function so a rejoin (after a reconnection) sends the current name
-    const channel = this.socket.channel(channelTopic, () => ({ name: this.name }));
+    const channel = markRaw(this.socket.channel(channelTopic, () => ({ name: this.name })));
     this.chatChannels[channelTopic] = channel;
 
     // listens to "presence_state" & "presence_diff" sent by the server

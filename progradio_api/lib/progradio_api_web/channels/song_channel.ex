@@ -23,11 +23,11 @@ defmodule ProgRadioApiWeb.SongChannel do
 
       data
       when not is_nil(data.stream_song_code_name) and
-           not is_nil(data.stream_song_stream_code_name) ->
+             not is_nil(data.stream_song_stream_code_name) ->
         send(
           self(),
           {:after_join, "song:#{data.stream_song_code_name}_#{data.stream_song_stream_code_name}",
-            data}
+           data}
         )
 
         {:ok, socket}

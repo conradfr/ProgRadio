@@ -429,7 +429,9 @@ export default defineComponent({
       }
 
       // stream
-      return this.streamFavorites && this.streamFavorites.length > 0 ? this.streamFavorites.indexOf(this.stream.code_name) !== -1 : false;
+      return this.streamFavorites && this.streamFavorites.length > 0
+        ? this.streamFavorites.indexOf(this.stream.code_name) !== -1
+        : false;
     },
     favoriteTitle(): string {
       return (this.stream !== null && this.isFavorite === true

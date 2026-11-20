@@ -51,7 +51,8 @@ defmodule ProgRadioApi.AutoUpdater.Streams do
       from(s in Stream,
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
-            (fragment("? ilike '%.radio12345.com%'", s.website) or fragment("? ilike '%.radio12345.com%'", s.update_url)),
+            (fragment("? ilike '%.radio12345.com%'", s.website) or
+               fragment("? ilike '%.radio12345.com%'", s.update_url)),
         preload: [:stream_auto_update]
       )
 
@@ -62,7 +63,8 @@ defmodule ProgRadioApi.AutoUpdater.Streams do
       from(s in Stream,
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
-            (fragment("? ilike '%zeno.fm/radio/%'", s.website) or fragment("? ilike '%zeno.fm/radio/%'", s.update_url)) and s.playing_error > 0,
+            (fragment("? ilike '%zeno.fm/radio/%'", s.website) or
+               fragment("? ilike '%zeno.fm/radio/%'", s.update_url)) and s.playing_error > 0,
         preload: [:stream_auto_update]
       )
 

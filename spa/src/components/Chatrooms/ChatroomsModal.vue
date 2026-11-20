@@ -41,7 +41,7 @@
                       {{ ' ' }}
                       <span class="chat-message-body">{{ message.msg }}</span>
                     </span>
-                    <span class="fst-italic" v-if="'song' in message">
+                    <span v-if="'song' in message" class="fst-italic">
                       <small>
                         {{ $t('message.player.chat.like_song', {
                             name: message.name || $t('message.player.chat.like_song_generic_name'),
