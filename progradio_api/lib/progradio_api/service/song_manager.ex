@@ -3,11 +3,12 @@ defmodule ProgRadioApi.SongManager do
   require Logger
 
   alias ProgRadioApi.Repo
-  alias ProgRadioApi.Cache
   alias ProgRadioApi.{Stream, StreamSong}
 
-  @most_popular_number_of_server 15_000
-  @persistent_topics_cache_key "song_manager_persistent_topics"
+  @most_popular_number_of_server 20_000
+  # :persistent_term, not the cache: a cache read copies the whole set (thousands of topics)
+  # into the heap of the caller, every song server at each refresh and presence check
+  @persistent_topics_key {__MODULE__, :persistent_topics}
 
   @spec join(String.t(), map(), pid() | nil) :: any()
   def join(song_topic, radio_stream_data, caller_pid \\ nil)
@@ -58,6 +59,14 @@ defmodule ProgRadioApi.SongManager do
   defp join_if_already_started({:error, {:already_started, pid}}, stream_data, caller_pid),
     do: join_existing_server(pid, stream_data, caller_pid)
 
+  # started for a channel: the server counts it as a listener right away (it keeps the count of
+  # its last presence check, see SongServer.handle_info(:presence, _))
+  defp join_if_already_started({:ok, pid} = result, _stream_data, caller_pid)
+       when is_pid(caller_pid) do
+    GenServer.cast(pid, :listener_joined)
+    result
+  end
+
   defp join_if_already_started(result, _stream_data, _caller_pid), do: result
 
   # stream data is nil for the old "url:" channel
@@ -86,7 +95,7 @@ defmodule ProgRadioApi.SongManager do
     topics_and_data
     |> Enum.map(fn {topic, _data} -> topic end)
     |> MapSet.new()
-    |> (&Cache.put(@persistent_topics_cache_key, &1)).()
+    |> (&:persistent_term.put(@persistent_topics_key, &1)).()
 
     Enum.each(topics_and_data, fn {topic, data} -> join(topic, data) end)
 
@@ -97,10 +106,9 @@ defmodule ProgRadioApi.SongManager do
 
   @spec persistent_topic?(String.t()) :: boolean()
   def persistent_topic?(song_topic) do
-    case Cache.get!(@persistent_topics_cache_key) do
-      %MapSet{} = topics -> MapSet.member?(topics, song_topic)
-      _ -> false
-    end
+    @persistent_topics_key
+    |> :persistent_term.get(MapSet.new())
+    |> MapSet.member?(song_topic)
   end
 
   @spec most_popular_streams() :: [map()]

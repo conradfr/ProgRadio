@@ -126,7 +126,13 @@ if config_env() == :prod do
 
   config :progradio_api, ProgRadioApi.PubSub,
     adapter: Phoenix.PubSub.PG2,
-    pool_size: String.to_integer(System.get_env("PUBSUB_POOL_SIZE") || "8")
+    pool_size: String.to_integer(System.get_env("PUBSUB_POOL_SIZE") || "2")
+
+  # Presence tracker shards (read by Phoenix.Presence from the otp_app config): topics are hashed
+  # across them and each Presence.list copies the whole state of its topic's shard, so more shards
+  # = smaller copies and the calls spread over several processes. Same value on every node.
+  config :progradio_api, ProgRadioApiWeb.Presence,
+    pool_size: String.to_integer(System.get_env("PRESENCE_POOL_SIZE") || "2")
 
   # Configure redis
   config :progradio_api,

@@ -1,4 +1,4 @@
-defmodule ProgRadioApi.SongProvider.Champagne do
+defmodule ProgRadioApi.SongProvider.Champagnefm do
   alias ProgRadioApi.SongProvider.GenericLesIndes3
 
   @behaviour ProgRadioApi.SongProvider

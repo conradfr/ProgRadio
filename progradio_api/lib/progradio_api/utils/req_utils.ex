@@ -17,8 +17,9 @@ defmodule ProgRadioApi.Utils.ReqUtils do
     # tls options are only valid for https, hence the two pools
     song_https: [name: ProgRadioApi.Finch.SongHttps, timeout: 5_000, tls_opts: true],
     song_http: [name: ProgRadioApi.Finch.SongHttp, timeout: 5_000, tls_opts: false],
-    # default tls verification
-    hls: [name: ProgRadioApi.Finch.Hls, timeout: 7_500, tls_opts: false],
+    # certificates verified (see verified_tls_transport_opts/0), only possible for https: two pools
+    hls_https: [name: ProgRadioApi.Finch.HlsHttps, timeout: 7_500, tls_opts: :verify],
+    hls_http: [name: ProgRadioApi.Finch.HlsHttp, timeout: 7_500, tls_opts: false],
     # metadata read from the streams themselves (icecast library): thousands of hosts and no connection reuse
     # as the stream is never read entirely, so the pool of a host is stopped when it is not used anymore
     icecast_https: [
@@ -38,8 +39,7 @@ defmodule ProgRadioApi.Utils.ReqUtils do
   # same pool options as the ones Req builds from connect_options
   def pool_child_specs() do
     for {_key, pool} <- @pools do
-      transport_opts =
-        [timeout: pool[:timeout]] ++ if(pool[:tls_opts], do: @tls_transport_opts, else: [])
+      transport_opts = [timeout: pool[:timeout]] ++ tls_transport_opts(pool[:tls_opts])
 
       pool_opts =
         [protocols: [:http1], conn_opts: [transport_opts: transport_opts]] ++
@@ -51,33 +51,68 @@ defmodule ProgRadioApi.Utils.ReqUtils do
     end
   end
 
-  # same as get_options_for/2 but with a pre-started pool instead of connect_options
-  def get_song_options_for(url, opts \\ []) do
-    pool =
-      case URI.parse(url) do
-        %URI{scheme: "https"} -> @pools.song_https
-        _ -> @pools.song_http
-      end
-
+  # same as get_options/1 but for a pre-started pool instead of connect_options: the pool itself is
+  # set by put_pools/2 (Req.new(...) |> ReqUtils.put_pools(:song))
+  def get_song_options(opts \\ []) do
     [
       headers: [{"Cache-Control", "no-cache"}, {"Pragma", "no-cache"}],
       redirect: true,
-      max_redirects: @max_redirects,
-      finch: [name: pool[:name]]
+      max_redirects: @max_redirects
     ]
     |> Keyword.merge(opts)
   end
 
-  # value of the :finch option of Req
-  def get_hls_finch(), do: [name: @pools.hls[:name]]
+  @pool_pairs %{
+    song: {@pools.song_https[:name], @pools.song_http[:name]},
+    hls: {@pools.hls_https[:name], @pools.hls_http[:name]},
+    icecast: {@pools.icecast_https[:name], @pools.icecast_http[:name]}
+  }
 
-  # value of the :finch option of the Req adapter of the icecast library
+  # Pool picked per request by a step, not by the :finch option: Req runs the request steps
+  # again for each redirect (Req.Steps.redirect/1 -> Req.Request.run_request/1), so a redirect to
+  # the other scheme lands in the pool of that scheme (instead of :gen_tcp badarg for https -> http,
+  # or a pool with Mint default options in the http instance for http -> https)
+  def put_pools(%Req.Request{} = request, kind) when is_map_key(@pool_pairs, kind) do
+    Req.Request.append_request_steps(request, named_pool: &put_pool(&1, kind))
+  end
+
+  defp put_pool(%Req.Request{url: url} = request, kind) do
+    {https, http} = Map.fetch!(@pool_pairs, kind)
+    name = if url.scheme == "https", do: https, else: http
+    # other :finch options (pool_tag...) kept
+    finch = request.options |> Map.get(:finch, []) |> Keyword.put(:name, name)
+    Req.Request.put_option(request, :finch, finch)
+  end
+
+  # value of the :finch option of the Req adapter of the icecast library: the library calls Req.get/2
+  # itself, no step can be added, a redirect to the other scheme stays in this pool
   def get_icecast_finch_for(url) do
     case URI.parse(url) do
       %URI{scheme: "https"} -> [name: @pools.icecast_https[:name]]
       _ -> [name: @pools.icecast_http[:name]]
     end
   end
+
+  defp tls_transport_opts(true), do: @tls_transport_opts
+  defp tls_transport_opts(:verify), do: verified_tls_transport_opts()
+  defp tls_transport_opts(_), do: []
+
+  # Certificates verified, from the castore file instead of Mint's defaults (cacerts list + partial_chain
+  # closure holding the decoded certificates): each tls connection process then kept its own decoded
+  # copy of all the CA certificates (~200 KB), the file is loaded once in the ssl cache.
+  # Runtime: the file path is the one of the release.
+  def verified_tls_transport_opts() do
+    [
+      verify: :verify_peer,
+      cacertfile: CAStore.file_path(),
+      # given so Mint doesn't add its own (closure over the decoded certificates). No partial chain:
+      # the default of :ssl, the chain has to end with one of the CA certificates
+      partial_chain: &__MODULE__.no_partial_chain/1
+    ]
+  end
+
+  @doc false
+  def no_partial_chain(_certs), do: :unknown_ca
 
   # ----- Pool started by Req at each request -----
 

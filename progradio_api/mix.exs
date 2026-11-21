@@ -83,6 +83,7 @@ defmodule ProgRadioApi.MixProject do
       {:ex_cldr_territories, "~> 2.12.0"},
       {:ex_cldr_collation, "~> 1.1.0"},
       {:req, "~> 0.7.0"},
+      {:castore, "~> 1.0"},
       {:phoenix_live_dashboard, "~> 0.8"},
       {:ecto_psql_extras, "~> 0.8"},
       {:hls, "~> 0.1.0"},

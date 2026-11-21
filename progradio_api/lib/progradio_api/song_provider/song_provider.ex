@@ -65,8 +65,7 @@ defmodule ProgRadioApi.SongProvider do
   # redirected to it for example), which would be downloaded endlessly as the receive timeout is per chunk
   def get_response(url) do
     request =
-      url
-      |> ReqUtils.get_song_options_for(
+      ReqUtils.get_song_options(
         retry: false,
         decode_body: false,
         compressed: true,
@@ -76,6 +75,7 @@ defmodule ProgRadioApi.SongProvider do
       |> Keyword.put(:url, url)
       # connect timeout: the one of the pool
       |> Req.new()
+      |> ReqUtils.put_pools(:song)
       # the compressed option has no effect with into: header set and body decompressed by us
       |> Req.Request.put_new_header("accept-encoding", "gzip")
 
@@ -192,14 +192,14 @@ defmodule ProgRadioApi.SongProvider do
   end
 
   # for when we have url that may be audio streams and won't return on a normal get
+  # icecast pools (same kind of hosts, the stream servers): Req's default pool has no idle timeout,
+  # each host kept its connection forever, with Mint's default certificate verification (~290 KB)
+  # connect timeout: the one of the pool
   def get_maybe_stream(url) do
-    Req.get!(
-      url,
-      retry: false,
-      redirect: true,
-      max_redirects: 2,
-      into: :self
-    )
+    [url: url, retry: false, redirect: true, max_redirects: 2, into: :self]
+    |> Req.new()
+    |> ReqUtils.put_pools(:icecast)
+    |> Req.get!()
   end
 
   def post(url, body) do

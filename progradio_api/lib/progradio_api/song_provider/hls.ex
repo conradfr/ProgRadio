@@ -20,7 +20,9 @@ defmodule ProgRadioApi.SongProvider.Hls do
     url = SongProvider.get_stream_code_name_from_channel(name)
 
     try do
-      get_hls_data(url)
+      url
+      |> get_hls_data()
+      |> keep_song_line_only()
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (hls): data error rescue")
@@ -37,40 +39,7 @@ defmodule ProgRadioApi.SongProvider.Hls do
     try do
       data
       |> Map.get(:lines, %{})
-      |> Enum.filter(fn line ->
-        line.tag_name == "EXTINF"
-      end)
-      |> Enum.find_value(%{}, fn line ->
-        case extract_info(line.value) do
-          %{} = artist_title when map_size(artist_title) > 0 ->
-            artist =
-              artist_title
-              |> Map.get("artist")
-              |> then(fn val -> if is_binary(val), do: String.trim(val), else: val end)
-              |> then(fn t ->
-                if t == nil or t in SongProvider.get_forbidden_titles(), do: nil, else: t
-              end)
-
-            title =
-              artist_title
-              |> Map.get("title")
-              |> then(fn val -> if is_binary(val), do: String.trim(val), else: val end)
-              |> then(fn t ->
-                if t == nil or t in SongProvider.get_forbidden_titles(), do: nil, else: t
-              end)
-
-            case artist do
-              nil when not is_nil(title) -> %{artist: title}
-              nil -> false
-              "" when not is_nil(title) -> %{artist: title}
-              "" -> false
-              _ -> artist_title
-            end
-
-          _ ->
-            false
-        end
-      end)
+      |> Enum.find_value(%{}, &line_song/1)
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (hls): error fetching song data or empty")
@@ -79,6 +48,52 @@ defmodule ProgRadioApi.SongProvider.Hls do
   end
 
   # ---------- INTERNAL ----------
+
+  # song of a playlist line, false if none (EXTINF lines only)
+  defp line_song(%{tag_name: "EXTINF"} = line) do
+    case extract_info(line.value) do
+      %{} = artist_title when map_size(artist_title) > 0 ->
+        artist =
+          artist_title
+          |> Map.get("artist")
+          |> then(fn val -> if is_binary(val), do: String.trim(val), else: val end)
+          |> then(fn t ->
+            if t == nil or t in SongProvider.get_forbidden_titles(), do: nil, else: t
+          end)
+
+        title =
+          artist_title
+          |> Map.get("title")
+          |> then(fn val -> if is_binary(val), do: String.trim(val), else: val end)
+          |> then(fn t ->
+            if t == nil or t in SongProvider.get_forbidden_titles(), do: nil, else: t
+          end)
+
+        case artist do
+          nil when not is_nil(title) -> %{artist: title}
+          nil -> false
+          "" when not is_nil(title) -> %{artist: title}
+          "" -> false
+          _ -> artist_title
+        end
+
+      _ ->
+        false
+    end
+  end
+
+  defp line_song(_line), do: false
+
+  # The data is kept by the song server (last_data) and some live playlists have hours of segments
+  # (several MB parsed, lines + segments): only the line get_song/3 uses is kept, in a plain map.
+  # Then deep copied: the parsed strings are parts of the response body and would keep it in memory
+  defp keep_song_line_only(%{lines: lines} = data) when is_list(lines) do
+    %{type: Map.get(data, :type), lines: lines |> Enum.find(&line_song/1) |> List.wrap()}
+    |> :erlang.term_to_binary()
+    |> :erlang.binary_to_term()
+  end
+
+  defp keep_song_line_only(data), do: data
 
   defp extract_info(value) do
     patterns = [
@@ -105,13 +120,11 @@ defmodule ProgRadioApi.SongProvider.Hls do
 
   defp get_hls_data(url, original_url \\ nil, iteration \\ 0) do
     data =
-      url
-      |> Req.get!(
-        receive_timeout: @req_timeout,
-        # connect timeout: the one of the pool
-        finch: ReqUtils.get_hls_finch(),
-        retry: false
-      )
+      # connect timeout: the one of the pool
+      [url: url, receive_timeout: @req_timeout, retry: false]
+      |> Req.new()
+      |> ReqUtils.put_pools(:hls)
+      |> Req.get!()
       |> Map.get(:body)
       |> HLS.parse()
 

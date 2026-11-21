@@ -23,7 +23,8 @@ defmodule ProgRadioApi.SongServer do
 
   @refresh_song_interval 10000
   @refresh_song_interval_long 20000
-  @refresh_song_interval_persistent_no_connected 60000
+  @refresh_song_interval_persistent_no_connected 120_000
+  @refresh_song_interval_persistent_no_connected_delta 45000
   @refresh_song_retries_increment 10000
 
   @refresh_song_retries_max 10
@@ -45,13 +46,18 @@ defmodule ProgRadioApi.SongServer do
         module: get_url_module(song_topic),
         name: song_topic,
         song: %{},
-        song_history: restore_history(song_topic),
+        # restored in handle_continue(:setup, _), not here: start_link runs in the supervisor process
+        song_history: [],
         last_data: nil,
         retries: 0,
         db_data: db_data,
         last_timestamp: SongProvider.now_unix(),
         tasks: %{},
-        push_pid: nil
+        push_pid: nil,
+        # song-end refreshes (:scheduled) paused, see schedule_custom_refresh/3
+        scheduled_paused: false,
+        # listeners count, see handle_info(:presence, _) and listener_joined/1
+        listeners: 0
       },
       name: name
     )
@@ -72,13 +78,18 @@ defmodule ProgRadioApi.SongServer do
         module: module_name,
         name: song_topic,
         song: %{},
-        song_history: restore_history(song_topic),
+        # restored in handle_continue(:setup, _), not here: start_link runs in the supervisor process
+        song_history: [],
         last_data: nil,
         retries: 0,
         db_data: db_data,
         last_timestamp: SongProvider.now_unix(),
         tasks: %{},
-        push_pid: nil
+        push_pid: nil,
+        # song-end refreshes (:scheduled) paused, see schedule_custom_refresh/3
+        scheduled_paused: false,
+        # listeners count, see handle_info(:presence, _) and listener_joined/1
+        listeners: 0
       },
       name: name
     )
@@ -86,29 +97,67 @@ defmodule ProgRadioApi.SongServer do
 
   # ----- Server callbacks -----
 
+  # Nothing slow in start_link/init: the DynamicSupervisor (one process for all the song servers)
+  # runs start_link and waits for init before the next start_child. With the redis read and the
+  # push client connection (tls handshake) done there, its queue reached 17k messages (channels
+  # blocked in after_join). Done in handle_continue, which runs before any other message.
   @impl true
-  def init(state) do
+  def init(state), do: {:ok, state, {:continue, :setup}}
+
+  @impl true
+  def handle_continue(:setup, state) do
     Logger.info("Data provider - #{state.name}: starting ...")
 
-    # There is two types of module, one supporting push events and the other retrieving the data itself w/ refreshes
-    updated_state =
-      case Code.ensure_loaded?(state.module) and
-             Kernel.function_exported?(state.module, :get_push_client_pid, 1) do
-        true ->
-          {:ok, pid} = apply(state.module, :get_push_client_pid, [state.name])
-          %{state | push_pid: pid}
-
-        false ->
-          if apply(state.module, :has_custom_refresh, [state.name]) == true,
-            do: Process.send_after(self(), {:refresh, :one_off}, 1000)
-
-          Process.send_after(self(), {:refresh, :auto}, 250)
-          state
-      end
-
+    state = %{state | song_history: restore_history(state.name)}
     Process.send_after(self(), :presence, @refresh_presence_interval)
 
-    {:ok, updated_state}
+    # There is two types of module, one supporting push events and the other retrieving the data itself w/ refreshes
+    case Code.ensure_loaded?(state.module) and
+           Kernel.function_exported?(state.module, :get_push_client_pid, 1) do
+      true ->
+        case start_push_client(state) do
+          {:ok, pid} ->
+            {:noreply, %{state | push_pid: pid}}
+
+          error ->
+            Logger.error("Data provider - #{state.name}: push client error #{inspect(error)}")
+            # :normal, not a crash: the server is already started now, a crash would make the
+            # supervisor restart it (transient for the "song:" topics) and a few failing push apis
+            # would reach its max restarts, stopping all the song servers
+            {:stop, :normal, state}
+        end
+
+      false ->
+        if apply(state.module, :has_custom_refresh, [state.name]) == true,
+          do: Process.send_after(self(), {:refresh, :one_off}, 1000)
+
+        Process.send_after(self(), {:refresh, :auto}, 250)
+        {:noreply, state}
+    end
+  end
+
+  # The push client (EventsourceEx) is linked and its init does the connection: when it fails, its
+  # exit would kill this server (abnormal exit, so a restart). Exits trapped only during its start,
+  # the start then returns an error instead.
+  defp start_push_client(state) do
+    Process.flag(:trap_exit, true)
+
+    result =
+      try do
+        apply(state.module, :get_push_client_pid, [state.name])
+      catch
+        kind, reason -> {kind, reason}
+      end
+
+    # no other linked process at this point: any exit message is the one of a failed client
+    receive do
+      {:EXIT, _pid, _reason} -> :ok
+    after
+      0 -> :ok
+    end
+
+    Process.flag(:trap_exit, false)
+    result
   end
 
   @impl true
@@ -133,8 +182,12 @@ defmodule ProgRadioApi.SongServer do
 
     send(pid, {:push_song, "song_history", data})
 
-    {:noreply, state}
+    {:noreply, listener_joined(state)}
   end
+
+  # sent by SongManager.join/3 when the server was just started for a channel (no send_last_song_to)
+  @impl true
+  def handle_cast(:listener_joined, state), do: {:noreply, listener_joined(state)}
 
   @impl true
   def handle_cast({:add_stream_id, stream_id}, state) do
@@ -223,15 +276,19 @@ defmodule ProgRadioApi.SongServer do
 
       update_status(song, db_data)
 
-      how_many_connected =
-        name
-        |> Presence.list()
-        |> map_size()
+      # count of the last presence check (or the joins since): no Presence.list here, see
+      # handle_info(:presence, _)
+      how_many_connected = state.listeners
 
       next_refresh =
         cond do
-          SongManager.persistent_topic?(name) == true and how_many_connected == 0 ->
-            @refresh_song_interval_persistent_no_connected
+          # spread over a wide range so the persistent servers (most popular) without listeners
+          # don't all refresh at the same time
+          how_many_connected == 0 and SongManager.persistent_topic?(name) == true ->
+            @refresh_song_interval_persistent_no_connected +
+              Enum.random(
+                -@refresh_song_interval_persistent_no_connected_delta..@refresh_song_interval_persistent_no_connected_delta
+              )
 
           Kernel.function_exported?(module, :get_auto_refresh, 0) == true ->
             apply(module, :get_auto_refresh, [])
@@ -251,6 +308,20 @@ defmodule ProgRadioApi.SongServer do
       )
 
       Process.send_after(self(), {:refresh, :auto}, next_refresh)
+
+      # song-end refreshes paused while there was no listener: resumed from the data just fetched
+      scheduled_paused =
+        if state.scheduled_paused and how_many_connected > 0 do
+          Process.send_after(
+            self(),
+            {:refresh, :scheduled},
+            custom_refresh_interval(module, name, data)
+          )
+
+          false
+        else
+          state.scheduled_paused
+        end
 
       # special case: when icecast is indecisive (not sure what metadata pick if multiple)
       # we switch it to default (reading stream metadata)
@@ -277,7 +348,8 @@ defmodule ProgRadioApi.SongServer do
            song_history: updated_song_history,
            retries: updated_retries,
            last_timestamp: SongProvider.now_unix(),
-           db_data: db_data
+           db_data: db_data,
+           scheduled_paused: scheduled_paused
        }, :hibernate}
     else
       _ ->
@@ -331,18 +403,18 @@ defmodule ProgRadioApi.SongServer do
       update_status(song, db_data)
 
       # the if is for :indecisive special case that triggers one refresh
-      if apply(state.module, :has_custom_refresh, [state.name]) == true do
-        next_refresh =
-          apply(module, :get_refresh, [name, data, @refresh_song_interval]) ||
-            @refresh_song_interval
-            |> Kernel.+(Enum.random(-5..5))
+      scheduled_paused =
+        if apply(state.module, :has_custom_refresh, [state.name]) == true do
+          next_refresh = custom_refresh_interval(module, name, data)
 
-        Logger.debug(
-          "Data provider - #{name}: song updated, next update in #{trunc(next_refresh / 1000)} seconds"
-        )
+          Logger.debug(
+            "Data provider - #{name}: song updated, next update in #{trunc(next_refresh / 1000)} seconds"
+          )
 
-        Process.send_after(self(), {:refresh, :scheduled}, next_refresh)
-      end
+          schedule_custom_refresh(name, state.listeners, next_refresh)
+        else
+          updated_state.scheduled_paused
+        end
 
       {:noreply,
        %{
@@ -351,20 +423,39 @@ defmodule ProgRadioApi.SongServer do
            last_data: data,
            song_history: updated_song_history,
            retries: updated_retries,
-           last_timestamp: SongProvider.now_unix()
+           last_timestamp: SongProvider.now_unix(),
+           scheduled_paused: scheduled_paused
        }, :hibernate}
     else
       _ ->
-        next_refresh =
-          apply(module, :get_refresh, [name, nil, @refresh_song_interval]) ||
-            @refresh_song_interval
-            |> Kernel.+(Enum.random(-5..5))
+        next_refresh = custom_refresh_interval(module, name, nil)
 
         Logger.info("Data provider - #{state.name}: fetching error")
 
-        Process.send_after(self(), {:refresh, :scheduled}, next_refresh)
+        scheduled_paused = schedule_custom_refresh(name, state.listeners, next_refresh)
+        {:noreply, %{updated_state | scheduled_paused: scheduled_paused}}
+    end
+  end
 
-        {:noreply, updated_state}
+  # next song-end refresh, the jitter applies to the provider value too (was only on the fallback)
+  defp custom_refresh_interval(module, name, data) do
+    (apply(module, :get_refresh, [name, data, @refresh_song_interval]) || @refresh_song_interval)
+    |> Kernel.+(Enum.random(-50..50))
+    |> max(0)
+  end
+
+  # Song-end refreshes are not scheduled for a persistent server without listener (they ignored
+  # presence: laut.fm servers refreshed at each song end, or every 10s when its end time was past)
+  # the :auto refresh with its spread no-listener interval is enough. Resumed by the :auto refresh
+  # or a join (listener_joined/1). Returns the new scheduled_paused value.
+  # listeners: the cached count (state.listeners), not a Presence.list call
+  defp schedule_custom_refresh(name, listeners, next_refresh) do
+    if listeners == 0 and SongManager.persistent_topic?(name) do
+      Logger.debug("Data provider - #{name}: no listener, song-end refreshes paused")
+      true
+    else
+      Process.send_after(self(), {:refresh, :scheduled}, next_refresh)
+      false
     end
   end
 
@@ -425,8 +516,14 @@ defmodule ProgRadioApi.SongServer do
           uniq: true,
           do: stream_id
 
+    # the only Presence.list of the server: the count is kept for the refresh decisions (the :auto
+    # interval, the song-end refresh pause), each call copies the whole tracker state into this
+    # process (several MB right after a burst of joins/leaves, a deploy for example). Up to one
+    # interval old when listeners leave, a join updates it right away (listener_joined/1)
     state =
-      put_in(state, [:db_data], Map.put(state.db_data || %{}, :stream_ids, active_stream_ids))
+      state
+      |> put_in([:db_data], Map.put(state.db_data || %{}, :stream_ids, active_stream_ids))
+      |> Map.put(:listeners, map_size(presences))
 
     case map_size(presences) do
       0 ->
@@ -442,7 +539,7 @@ defmodule ProgRadioApi.SongServer do
             @refresh_presence_interval + Enum.random(-3000..3000)
           )
 
-          {:noreply, state}
+          {:noreply, state, :hibernate}
         else
           broadcast_song(name, nil, Map.get(state.db_data || %{}, :stream_ids))
           Logger.info("Data provider - #{name}: no client connected, exiting")
@@ -459,7 +556,7 @@ defmodule ProgRadioApi.SongServer do
           @refresh_presence_interval + Enum.random(-3000..3000)
         )
 
-        {:noreply, state}
+        {:noreply, state, :hibernate}
     end
   end
 
@@ -470,6 +567,14 @@ defmodule ProgRadioApi.SongServer do
   end
 
   # ----- Internal -----
+
+  # A channel joined (its presence is already tracked): at least one listener without waiting for
+  # the next presence check. Song-end refreshes resumed right away if they were paused, the last
+  # song may be up to one no-listener :auto interval old.
+  defp listener_joined(state) do
+    if state.scheduled_paused, do: send(self(), {:refresh, :scheduled})
+    %{state | scheduled_paused: false, listeners: max(state.listeners, 1)}
+  end
 
   # never push internal markers (:indecisive, :error) to clients
   defp broadcast_song_if_needed(_name, song, _last_song, _stream_ids)

@@ -10,3 +10,9 @@
 ## Enable deployment without epmd
 ## (requires changing both vm.args and remote.vm.args)
 # -start_epmd false -erl_epmd_port 6689
+
+## No scheduler busy-wait: the many short wake-ups (song server timers) made the idle
+## schedulers spin, seen as cpu usage ("other" in :msacc) while doing no work
++sbwt none
++sbwtdcpu none
++sbwtdio none

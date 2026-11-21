@@ -43,8 +43,10 @@ defmodule ProgRadioApi.Application do
           # Broadway
           {ProgRadioApi.Importer.ScheduleImporter, []},
 
-          # Start the PubSub system
-          {Phoenix.PubSub, name: ProgRadioApi.PubSub},
+          # Start the PubSub system (options from config :progradio_api, ProgRadioApi.PubSub in runtime.exs)
+          {Phoenix.PubSub,
+           [name: ProgRadioApi.PubSub] ++
+             Application.get_env(:progradio_api, ProgRadioApi.PubSub, [])},
           ProgRadioApiWeb.Presence,
           {Registry, [keys: :unique, name: SongProviderRegistry]},
           {DynamicSupervisor,

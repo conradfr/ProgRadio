@@ -9,7 +9,12 @@ defmodule ProgRadioApi.SongProvider.Zeno do
       regex = ~r/\.(?:zeno\.fm|zenolive\.com|surfernetwork\.com)\/([a-z0-9]+)/
       [_, id] = Regex.run(regex, name)
 
-      EventsourceEx.new("https://api.zeno.fm/mounts/metadata/subscribe/" <> id, stream_to: self())
+      # cacertfile: the CA certificates are then loaded once in the ssl cache. With hackney's default
+      # (cacerts: certifi:cacerts()) every connection decodes and keeps its own copy (~1.5 MB each)
+      EventsourceEx.new("https://api.zeno.fm/mounts/metadata/subscribe/" <> id,
+        stream_to: self(),
+        ssl: [cacertfile: CAStore.file_path()]
+      )
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (zeno): create sse client error")
