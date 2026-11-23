@@ -19,12 +19,36 @@
 </template>
 
 <script lang="ts">
-/* distasteful code */
-
 import { defineComponent } from 'vue';
 import type { PropType } from 'vue';
 
 import { IOS_APP_USER_AGENT } from '@/config/config';
+
+const ADSENSE_SCRIPT_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+
+type AdsByGoogle = Array<object> & { requestNonPersonalizedAds?: number };
+
+function adsByGoogle(): AdsByGoogle {
+  const w = window as unknown as { adsbygoogle?: AdsByGoogle };
+  w.adsbygoogle = w.adsbygoogle || [];
+  return w.adsbygoogle;
+}
+
+// adsbygoogle.js is loaded once per page: the component is mounted again at each navigation
+// between the views that show an ad, and each mount used to add another copy of the script
+function loadAdsenseScriptOnce(client: string): void {
+  if (document.querySelector(`script[src^="${ADSENSE_SCRIPT_SRC}"]`) !== null) {
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.src = `${ADSENSE_SCRIPT_SRC}?client=${client}`;
+  document.head.appendChild(script);
+
+  adsByGoogle().requestNonPersonalizedAds = 0;
+}
 
 export default defineComponent({
   props: {
@@ -40,6 +64,7 @@ export default defineComponent({
     adsense_tag_horiz_fix_key: string,
     tagRef: HTMLElement|null,
     disabled: boolean,
+    pushTimer: number|null,
   } {
     return {
       // no ads in ios app
@@ -54,6 +79,7 @@ export default defineComponent({
       // eslint-disable-next-line no-undef
       adsense_tag_horiz_fix_key,
       tagRef: null,
+      pushTimer: null,
     };
   },
   mounted() {
@@ -63,30 +89,31 @@ export default defineComponent({
       return;
     }
 
-    const adScriptExt = document.createElement('script');
-    adScriptExt.setAttribute('async', '');
-    adScriptExt.setAttribute('crossorigin', 'anonymous');
-    // @ts-expect-error defined on global scope
-    // eslint-disable-next-line no-undef
-    adScriptExt.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense_key}`;
+    loadAdsenseScriptOnce(this.adsense_key);
 
-    if (this.tagRef !== null) {
-      this.tagRef.appendChild(adScriptExt);
-    }
+    // one push per mounted slot (the <ins> is new at each mount)
+    this.pushTimer = window.setTimeout(() => {
+      this.pushTimer = null;
+      const ins = (this.tagRef?.querySelector('ins.adsbygoogle') ?? null) as HTMLElement | null;
 
-    window.setTimeout(() => {
-      const adScript = document.createElement('script');
-      let text = '';
-      text += '(adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=0;';
-      text += '(adsbygoogle=window.adsbygoogle || []).pauseAdRequests=0;';
-      text += '(adsbygoogle=window.adsbygoogle || []).push({});';
-
-      adScript.text = text;
-
-      if (this.tagRef !== null) {
-        this.tagRef.appendChild(adScript);
+      // hidden on this device (display:none parent) or already processed: no push, so no unfillable request
+      if (ins === null || ins.offsetWidth === 0 || ins.hasAttribute('data-adsbygoogle-status')) {
+        return;
       }
-    }, 2000);
+
+      try {
+        adsByGoogle().push({});
+      } catch (error) {
+        console.warn(error);
+      }
+    }, 500);
+  },
+  beforeUnmount() {
+    // left the view before the push: it would fill another slot, or fail
+    if (this.pushTimer !== null) {
+      window.clearTimeout(this.pushTimer);
+      this.pushTimer = null;
+    }
   },
   methods: {
     setRef(el: HTMLElement) {

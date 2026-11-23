@@ -3,23 +3,35 @@
 {% if app.environment == 'prod' and 'Mobile/15E148 radioaddict' not in user_agent %}
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_key }}"
             crossorigin="anonymous"></script>
-    <script type="text/javascript">(adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;</script>
+{#    <script type="text/javascript">(adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;</script>#}
     <script type="text/javascript">
+      window.adsbygoogle = window.adsbygoogle || [];
+      adsbygoogle.requestNonPersonalizedAds = 0;
+
       window.addEventListener('load', () => {
         // ensure this loads as there is conflict w/ the responsive grid
         window.setTimeout(() => {
-          // one push per empty slot, a hidden slot (mobile/desktop) throws and must not prevent the next one
-          document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(() => {
+          // the <ins> of a slot (_partials/adsense_tag.html.twig) is only created when the slot is visible
+          // on this device: offsetWidth is 0 when the slot or one of its parents is display:none (d-none...)
+          document.querySelectorAll('.adsense-slot').forEach((slot) => {
+            const template = slot.querySelector('template');
+            if (!template || slot.offsetWidth === 0 || slot.querySelector('ins.adsbygoogle')) {
+              return;
+            }
+
+            slot.appendChild(template.content.cloneNode(true));
+
+            // one push per created slot, an error must not prevent the next one
             try {
               (adsbygoogle = window.adsbygoogle || []).push({});
             } catch (error) {
               console.warn(error);
             }
           });
-        }, 2000);
+        }, 500);
 
-        (adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 0;
-        (adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 0;
+        // (adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 0;
+        // (adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 0;
       })
     </script>
 {% endif %}

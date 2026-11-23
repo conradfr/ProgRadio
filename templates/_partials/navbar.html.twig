@@ -94,23 +94,23 @@
 
                         <li><a class="dropdown-item" href="{{ getField('play_store', app.request) }}"><div class="menu-appstore-icon"><img src="{{ asset('img/icon-googleplay.png') }}" alt="{{ 'menu.app'|trans }}"></div>{{ 'menu.app'|trans }}</a></li>
 
-                        {% if isProgRadioRequest == true %}
-                            <li><hr class="dropdown-divider"></li>
+{#                        {% if isProgRadioRequest == true %}#}
+{#                            <li><hr class="dropdown-divider"></li>#}
 
-                            {% for locale in locales %}
-                                {% if app.request.locale != locale %}
-                                    {% set redirect_url = url(app.current_route, app.current_route_parameters|merge({'_locale': locale}))|url_encode %}
-                                    <li>
-                                        <a class="dropdown-item" href="{{ path('locale_switch', {'locale': locale}) }}?redirect={{ redirect_url }}">
-                                            <div class="menu-flag-icon">
-                                                <img class="gb-flag gb-flag--micro" loading="lazy" src="{{ asset('img/flags/' ~ flags[locale] ~ '.svg') }}" alt="{{ "footer.#{locale}"|trans }}">
-                                            </div>
-                                            {{ "footer.#{locale}"|trans }}
-                                        </a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-                        {% endif %}
+{#                            {% for locale in locales %}#}
+{#                                {% if app.request.locale != locale %}#}
+{#                                    {% set redirect_url = url(app.current_route, app.current_route_parameters|merge({'_locale': locale}))|url_encode %}#}
+{#                                    <li>#}
+{#                                        <a class="dropdown-item" href="{{ path('locale_switch', {'locale': locale}) }}?redirect={{ redirect_url }}">#}
+{#                                            <div class="menu-flag-icon">#}
+{#                                                <img class="gb-flag gb-flag--micro" loading="lazy" src="{{ asset('img/flags/' ~ flags[locale] ~ '.svg') }}" alt="{{ "footer.#{locale}"|trans }}">#}
+{#                                            </div>#}
+{#                                            {{ "footer.#{locale}"|trans }}#}
+{#                                        </a>#}
+{#                                    </li>#}
+{#                                {% endif %}#}
+{#                            {% endfor %}#}
+{#                        {% endif %}#}
                     </ul>
                 </li>
 
@@ -124,7 +124,7 @@
                 </li>
 
                 {# Locale #}
-                {% if isProgRadioRequest == false %}
+{#                {% if isProgRadioRequest == false %}#}
                 <li class="nav-item dropdown ms-1 pe-2 d-none d-sm-block">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <img style="margin-top: -2px; margin-right: 2px;" class="gb-flag gb-flag--micro" src="{{ asset('img/flags/' ~ flags[app.request.locale] ~ '.svg') }}" alt="{{ "footer.#{app.request.locale}"|trans }}">
@@ -145,7 +145,7 @@
                         {% endfor %}
                     </ul>
                 </li>
-                {% endif %}
+{#                {% endif %}#}
 
                 {# User #}
                 <li class="nav-item dropdown pe-0">

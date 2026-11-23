@@ -4,13 +4,17 @@
 {% if style == 'horizontal' %}{{ adsense_tag_radio_horiz_key }}{% elseif style == 'vertical' %}{{ adsense_tag_radio_vert_key }}{% elseif style == 'vertical2' %}{{  adsense_tag_radio_vert2_key }}{% endif %}
 {% endmacro %}
 
-<ins class="adsbygoogle {{ class|default('') }}"
-     role="complementary"
-     style="display:block;margin:auto;"
-     data-ad-client="{{ adsense_key }}"
-     data-ad-slot="{{ self.adslot(style) }}"
-     data-ad-format="{{ (style == 'vertical2') ? 'autorelaxed' : 'auto' }}"
-     data-full-width-responsive="{{ (style == 'horizontal') ? 'false' : 'true' }}"></ins>
-{#<script>#}
-{#  (adsbygoogle = window.adsbygoogle || []).push({});#}
-{#</script>#}
+{# The <ins> stays in an inert <template>: _partials/adsense.html.twig only adds it to the page (and pushes it)
+   when this block is visible on the device (class: d-block d-sm-none, d-none d-sm-block...),
+   so a hidden mobile / desktop slot never makes an ad request. #}
+<div class="adsense-slot {{ class|default('') }}">
+  <template>
+    <ins class="adsbygoogle"
+         role="complementary"
+         style="display:block;margin:auto;"
+         data-ad-client="{{ adsense_key }}"
+         data-ad-slot="{{ self.adslot(style) }}"
+         data-ad-format="{{ (style == 'vertical2') ? 'autorelaxed' : 'auto' }}"
+         data-full-width-responsive="{{ (style == 'horizontal') ? 'false' : 'true' }}"></ins>
+  </template>
+</div>
