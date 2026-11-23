@@ -64,7 +64,10 @@ defmodule ProgRadioDiag do
       ["ets tables", length(:ets.all())],
       ["schedulers online", :erlang.system_info(:schedulers_online)],
       ["dirty cpu schedulers online", :erlang.system_info(:dirty_cpu_schedulers_online)],
-      ["logical processors available", inspect(:erlang.system_info(:logical_processors_available))]
+      [
+        "logical processors available",
+        inspect(:erlang.system_info(:logical_processors_available))
+      ]
     ])
   end
 
@@ -112,7 +115,9 @@ defmodule ProgRadioDiag do
         [inspect(pid), info[:message_queue_len], mb(info[:memory]), name(info), tree(info)]
       end)
 
-    if rows == [], do: IO.puts("(no message waiting)"), else: table(["pid", "mailbox", "MB", "name / type", "tree"], rows)
+    if rows == [],
+      do: IO.puts("(no message waiting)"),
+      else: table(["pid", "mailbox", "MB", "name / type", "tree"], rows)
   end
 
   # refc binaries referenced by the processes (not part of their own memory)
@@ -138,7 +143,9 @@ defmodule ProgRadioDiag do
         [
           inspect(name),
           safe(fn -> Registry.count(name) end),
-          safe(fn -> name |> Registry.select([{{:"$1", :_, :_}, [], [:"$1"]}]) |> Enum.uniq() |> length() end),
+          safe(fn ->
+            name |> Registry.select([{{:"$1", :_, :_}, [], [:"$1"]}]) |> Enum.uniq() |> length()
+          end),
           safe(fn -> DynamicSupervisor.count_children(sup).active end),
           safe(fn -> sup |> Process.whereis() |> Process.info(:memory) |> elem(1) |> mb() end)
         ]
@@ -148,7 +155,7 @@ defmodule ProgRadioDiag do
 
     IO.puts(
       "Req.FinchSupervisor children (finch instances started by Req for connect_options): " <>
-      safe(fn -> DynamicSupervisor.count_children(Req.FinchSupervisor).active end)
+        safe(fn -> DynamicSupervisor.count_children(Req.FinchSupervisor).active end)
     )
   end
 
@@ -178,7 +185,9 @@ defmodule ProgRadioDiag do
       ])
 
       persistent =
-        case safe_value(fn -> :persistent_term.get({ProgRadioApi.SongManager, :persistent_topics}, nil) end) ||
+        case safe_value(fn ->
+               :persistent_term.get({ProgRadioApi.SongManager, :persistent_topics}, nil)
+             end) ||
                safe_value(fn -> ProgRadioApi.Cache.get!(@persistent_topics_cache_key) end) do
           %MapSet{} = topics -> topics
           _ -> MapSet.new()
@@ -187,9 +196,17 @@ defmodule ProgRadioDiag do
       IO.puts("")
 
       servers
-      |> Enum.group_by(fn {_pid, _mem, topic} -> MapSet.member?(persistent, topic) end, &elem(&1, 1))
+      |> Enum.group_by(
+        fn {_pid, _mem, topic} -> MapSet.member?(persistent, topic) end,
+        &elem(&1, 1)
+      )
       |> Enum.map(fn {persistent?, ms} ->
-        [if(persistent?, do: "persistent", else: "not persistent"), length(ms), mb(Enum.sum(ms)), kb(div(Enum.sum(ms), length(ms)))]
+        [
+          if(persistent?, do: "persistent", else: "not persistent"),
+          length(ms),
+          mb(Enum.sum(ms)),
+          kb(div(Enum.sum(ms), length(ms)))
+        ]
       end)
       |> then(&table(["kind", "count", "MB", "avg KB"], &1))
 
@@ -217,7 +234,9 @@ defmodule ProgRadioDiag do
         fields =
           state
           |> Map.to_list()
-          |> Enum.map(fn {k, v} -> {k, :erts_debug.flat_size(v) * :erlang.system_info(:wordsize)} end)
+          |> Enum.map(fn {k, v} ->
+            {k, :erts_debug.flat_size(v) * :erlang.system_info(:wordsize)}
+          end)
           |> Enum.sort_by(&elem(&1, 1), :desc)
           |> Enum.take(6)
           |> Enum.map_join(", ", fn {k, bytes} -> "#{k}=#{kb(bytes)}" end)
@@ -235,10 +254,19 @@ defmodule ProgRadioDiag do
     header("zeno song servers")
     ws = :erlang.system_info(:wordsize)
 
-    keys = [:memory, :heap_size, :total_heap_size, :message_queue_len, :current_function, :binary, :garbage_collection]
+    keys = [
+      :memory,
+      :heap_size,
+      :total_heap_size,
+      :message_queue_len,
+      :current_function,
+      :binary,
+      :garbage_collection
+    ]
 
     servers =
-      for {topic, pid} <- Registry.select(SongProviderRegistry, [{{:"$1", :"$2", :_}, [], [{{:"$1", :"$2"}}]}]),
+      for {topic, pid} <-
+            Registry.select(SongProviderRegistry, [{{:"$1", :"$2", :_}, [], [{{:"$1", :"$2"}}]}]),
           String.contains?(topic, ["zeno.fm", "zenolive.com"]),
           info when info != nil <- [Process.info(pid, keys)],
           do: {topic, pid, Map.new(info)}
@@ -263,10 +291,18 @@ defmodule ProgRadioDiag do
       IO.puts("")
 
       servers
-      |> Enum.group_by(fn {_, _, i} -> {zeno_status(i), i.message_queue_len > 0} end, fn {_, _, i} -> i.memory end)
+      |> Enum.group_by(fn {_, _, i} -> {zeno_status(i), i.message_queue_len > 0} end, fn {_, _, i} ->
+        i.memory
+      end)
       |> Enum.sort_by(fn {_, ms} -> -Enum.sum(ms) end)
       |> Enum.map(fn {{status, mailbox?}, ms} ->
-        [status, if(mailbox?, do: "yes", else: "no"), length(ms), mb(Enum.sum(ms)), kb(div(Enum.sum(ms), length(ms)))]
+        [
+          status,
+          if(mailbox?, do: "yes", else: "no"),
+          length(ms),
+          mb(Enum.sum(ms)),
+          kb(div(Enum.sum(ms), length(ms)))
+        ]
       end)
       |> then(&table(["status", "mailbox not empty", "count", "MB", "avg KB"], &1))
 
@@ -288,7 +324,22 @@ defmodule ProgRadioDiag do
           topic
         ]
       end)
-      |> then(&table(["pid", "memory KB", "heap KB", "old heap KB", "mailbox", "binaries KB", "minor gcs", "status", "topic"], &1))
+      |> then(
+        &table(
+          [
+            "pid",
+            "memory KB",
+            "heap KB",
+            "old heap KB",
+            "mailbox",
+            "binaries KB",
+            "minor gcs",
+            "status",
+            "topic"
+          ],
+          &1
+        )
+      )
 
       if opts[:gc] do
         IO.puts("\nafter a forced gc:")
@@ -329,7 +380,9 @@ defmodule ProgRadioDiag do
 
             case safe_value(fn -> :sys.get_state(shard, 5_000).presences end) do
               %{} = presences ->
-                fields = Enum.map(@tracker_fields, &(:erts_debug.flat_size(Map.get(presences, &1)) * ws))
+                fields =
+                  Enum.map(@tracker_fields, &(:erts_debug.flat_size(Map.get(presences, &1)) * ws))
+
                 count = safe_value(fn -> :ets.info(presences.values, :size) end)
                 {n, count, fields, :erts_debug.flat_size(presences) * ws}
 
@@ -342,8 +395,11 @@ defmodule ProgRadioDiag do
 
         rows =
           Enum.map(sizes, fn
-            {n, count, nil, nil} -> [n, count || "-"] ++ blanks ++ ["n/a"]
-            {n, count, fields, total} -> [n, count || "-"] ++ Enum.map(fields, &kb/1) ++ [kb(total)]
+            {n, count, nil, nil} ->
+              [n, count || "-"] ++ blanks ++ ["n/a"]
+
+            {n, count, fields, total} ->
+              [n, count || "-"] ++ Enum.map(fields, &kb/1) ++ [kb(total)]
           end)
 
         totals = for {_, _, _, t} <- sizes, is_integer(t), do: t
@@ -378,12 +434,12 @@ defmodule ProgRadioDiag do
 
     rows =
       for({:total, v, _} <- util, do: ["total", pct(v), "", ""]) ++
-      for({:weighted, v, _} <- util, do: ["weighted", pct(v), "", ""]) ++
-      for type <- [:normal, :cpu, :io],
-          values <- [for({^type, _id, v, _} <- util, do: v)],
-          values != [] do
-        [type, pct(Enum.sum(values) / length(values)), pct(Enum.max(values)), length(values)]
-      end
+        for({:weighted, v, _} <- util, do: ["weighted", pct(v), "", ""]) ++
+        for type <- [:normal, :cpu, :io],
+            values <- [for({^type, _id, v, _} <- util, do: v)],
+            values != [] do
+          [type, pct(Enum.sum(values) / length(values)), pct(Enum.max(values)), length(values)]
+        end
 
     table(["schedulers", "avg", "max", "count"], rows)
   end
@@ -399,7 +455,9 @@ defmodule ProgRadioDiag do
     now = infos([:reductions, :dictionary, :initial_call])
     {gc_count2, gc_words2, _} = :erlang.statistics(:garbage_collection)
 
-    deltas = for {pid, info} <- now, do: {label(info), info[:reductions] - Map.get(before, pid, 0)}
+    deltas =
+      for {pid, info} <- now, do: {label(info), info[:reductions] - Map.get(before, pid, 0)}
+
     total = deltas |> Enum.map(&elem(&1, 1)) |> Enum.sum() |> max(1)
 
     rows =
@@ -441,7 +499,11 @@ defmodule ProgRadioDiag do
       rows =
         for thread <- per_type do
           total = thread.counters |> Map.values() |> Enum.sum() |> max(1)
-          [Map.get(thread, :type) | for(state <- states, do: pct(Map.get(thread.counters, state, 0) / total))]
+
+          [
+            Map.get(thread, :type)
+            | for(state <- states, do: pct(Map.get(thread.counters, state, 0) / total))
+          ]
         end
 
       table(["thread" | states], rows)
@@ -475,7 +537,12 @@ defmodule ProgRadioDiag do
             []
 
           info ->
-            owner = Enum.find_value(info[:monitors], fn {:process, p} when is_pid(p) -> p; _ -> nil end)
+            owner =
+              Enum.find_value(info[:monitors], fn
+                {:process, p} when is_pid(p) -> p
+                _ -> nil
+              end)
+
             {owner_name, owner_tree, host} = owner_info(owner)
 
             [
@@ -498,14 +565,38 @@ defmodule ProgRadioDiag do
     conns
     |> Enum.group_by(&{&1.owner, &1.tree})
     |> Enum.map(fn {{owner, tree}, cs} ->
-      {owner, tree, length(cs), Enum.sum(Enum.map(cs, & &1.memory)), Enum.sum(Enum.map(cs, & &1.rate)),
-        Enum.sum(Enum.map(cs, & &1.reductions)), Enum.count(cs, &(&1.rate > 1024))}
+      {owner, tree, length(cs), Enum.sum(Enum.map(cs, & &1.memory)),
+       Enum.sum(Enum.map(cs, & &1.rate)), Enum.sum(Enum.map(cs, & &1.reductions)),
+       Enum.count(cs, &(&1.rate > 1024))}
     end)
     |> Enum.sort_by(&elem(&1, 3), :desc)
     |> Enum.map(fn {owner, tree, count, mem, rate, reds, receiving} ->
-      [owner, tree, count, mb(mem), kb(div(mem, count)), kb(round(rate)), receiving, pct(reds / total_reductions)]
+      [
+        owner,
+        tree,
+        count,
+        mb(mem),
+        kb(div(mem, count)),
+        kb(round(rate)),
+        receiving,
+        pct(reds / total_reductions)
+      ]
     end)
-    |> then(&table(["owner", "owner tree", "count", "MB", "avg KB", "KB/s in", "receiving >1KB/s", "reductions"], &1))
+    |> then(
+      &table(
+        [
+          "owner",
+          "owner tree",
+          "count",
+          "MB",
+          "avg KB",
+          "KB/s in",
+          "receiving >1KB/s",
+          "reductions"
+        ],
+        &1
+      )
+    )
 
     IO.puts("\nclosed during the window: #{map_size(before) - length(conns)}")
     IO.puts("\nreceiving the most (top #{n}):")
@@ -513,7 +604,9 @@ defmodule ProgRadioDiag do
     conns
     |> Enum.sort_by(& &1.rate, :desc)
     |> Enum.take(n)
-    |> Enum.map(fn c -> [inspect(c.pid), mb(c.memory), kb(round(c.rate)), c.owner, c.tree, c.host, c.peer] end)
+    |> Enum.map(fn c ->
+      [inspect(c.pid), mb(c.memory), kb(round(c.rate)), c.owner, c.tree, c.host, c.peer]
+    end)
     |> then(&table(["pid", "MB", "KB/s in", "owner", "owner tree", "finch pool", "peer"], &1))
 
     IO.puts("\nlargest (top #{n}):")
@@ -521,7 +614,9 @@ defmodule ProgRadioDiag do
     conns
     |> Enum.sort_by(& &1.memory, :desc)
     |> Enum.take(n)
-    |> Enum.map(fn c -> [inspect(c.pid), mb(c.memory), kb(round(c.rate)), c.owner, c.tree, c.host, c.peer] end)
+    |> Enum.map(fn c ->
+      [inspect(c.pid), mb(c.memory), kb(round(c.rate)), c.owner, c.tree, c.host, c.peer]
+    end)
     |> then(&table(["pid", "MB", "KB/s in", "owner", "owner tree", "finch pool", "peer"], &1))
 
     :ok
@@ -612,7 +707,9 @@ defmodule ProgRadioDiag do
       |> Enum.map(fn {key, ms} -> {key, Enum.sum(ms), length(ms), Enum.max(ms)} end)
       |> Enum.sort_by(&elem(&1, 1), :desc)
       |> Enum.take(n)
-      |> Enum.map(fn {key, sum, count, max} -> [key, mb(sum), count, kb(div(sum, count)), kb(max)] end)
+      |> Enum.map(fn {key, sum, count, max} ->
+        [key, mb(sum), count, kb(div(sum, count)), kb(max)]
+      end)
 
     table([title, "MB", "count", "avg KB", "max KB"], rows)
   end
@@ -633,7 +730,8 @@ defmodule ProgRadioDiag do
     _, _ -> nil
   end
 
-  defp percentile(sorted, p), do: Enum.at(sorted, min(length(sorted) - 1, trunc(p * length(sorted))))
+  defp percentile(sorted, p),
+    do: Enum.at(sorted, min(length(sorted) - 1, trunc(p * length(sorted))))
 
   defp mb(bytes), do: :erlang.float_to_binary(bytes / @mb, decimals: 1)
   defp kb(bytes), do: :erlang.float_to_binary(bytes / 1024, decimals: 1)

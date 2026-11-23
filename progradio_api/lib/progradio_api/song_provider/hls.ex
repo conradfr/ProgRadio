@@ -119,8 +119,8 @@ defmodule ProgRadioApi.SongProvider.Hls do
   end
 
   defp get_hls_data(url, original_url \\ nil, iteration \\ 0) do
+    # connect timeout: the one of the pool
     data =
-      # connect timeout: the one of the pool
       [url: url, receive_timeout: @req_timeout, retry: false]
       |> Req.new()
       |> ReqUtils.put_pools(:hls)
