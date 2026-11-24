@@ -139,22 +139,43 @@
 
         <!-- TOP LOGO & PLAYER -->
 
+        {% set prefLanguage = app.request.preferredLanguage|slice(0, 2) %}
+        {% if prefLanguage in locales and app.request.locale != app.request.preferredLanguage|slice(0, 2) %}
+          {% set redirect_url = url(app.current_route, app.current_route_parameters|merge({'_locale': prefLanguage}))|url_encode %}
+        {% endif %}
+
+        {% if redirect_url is defined %}
+        <div class="position-absolute text-center d-sm-none" style="top: 62px; left: 12px; max-width: 45px;">
+          <a class="nav-link" href="{{ path('locale_switch', {'locale': prefLanguage }) }}?redirect={{ redirect_url }}">
+            <img style="width: 16px" class="gb-flag gb-flag--micro" src="{{ asset('img/flags/' ~ flags[prefLanguage] ~ '.svg') }}" alt="{{ "footer.#{prefLanguage}"|trans }}">
+            <span class="small-9">{{ "global.switch.#{prefLanguage}"|trans }}</span>
+          </a>
+        </div>
+        {% endif %}
+
         <div class="stream-block d-flex mt-2 mt-sm-3 mb-2 mb-sm-3 p-3 pt-2 pt-sm-3 pb-2 pb-sm-3 rounded border">
           <div class="d-none d-sm-block me-4">
             <img class="radio-page-logo" alt="{{ stream.name }}" fetchpriority="high" src="{{ logo_url }}">
           </div>
-          <div class="flex-grow-1">
+          <div class="flex-grow-1 clearfix">
             <div class="d-none d-sm-block float-end text-end">
+              {% if redirect_url is defined %}
+                <a class="nav-link d-inline me-4" href="{{ path('locale_switch', {'locale': prefLanguage }) }}?redirect={{ redirect_url }}">
+                  <img style="width: 16px" class="gb-flag gb-flag--micro" src="{{ asset('img/flags/' ~ flags[prefLanguage] ~ '.svg') }}" alt="{{ "footer.#{prefLanguage}"|trans }}">
+                  <small>{{ "global.switch.#{prefLanguage}"|trans }}</small>
+                </a>
+              {% endif %}
+
               {% if is_granted('ROLE_ADMIN') %}
                 <a target="_blank" href="{{ path('admin_overloading', {streamId: stream.id}) }}">
                   <i class="bi bi-pencil-square"></i>
                   {{ 'admin.stream_errors.edit'|trans }}
                 </a>
               {% else %}
-                <span class="d-none d-sm-block">
+                <span class="d-none d-sm-inline-block">
                 <a target="_blank" class="link-no-to-bold"
                    href="{{ path('streams_suggestion', {id: stream.id}) }}">{{ 'page.stream.modification.suggest'|trans }}</a>
-              </span>
+                </span>
               {% endif %}
             </div>
 
