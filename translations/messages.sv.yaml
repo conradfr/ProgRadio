@@ -195,7 +195,7 @@ page:
         about: Om radiokanalen
         schedule: Program
         more_information: Mer information
-        listeners: '{0} Inga lyssnare.|{1} En lyssnare.|]1,Inf[ %count% lyssnare.'
+        listeners: '{0} Inga lyssnare|{1} En lyssnare|]1,Inf[ %count% lyssnare'
         play: 'Lyssna'
         playing: Låt
         playing_error: Uppspelningsfel

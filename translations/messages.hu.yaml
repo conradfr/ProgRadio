@@ -195,7 +195,7 @@ page:
         about: 'A rádióról'
         schedule: 'Műsor'
         more_information: 'További információk'
-        listeners: '{0} Nincs hallgató.|{1} Egy hallgató.|]1,Inf[ %count% hallgató.'
+        listeners: '{0} Nincs hallgató|{1} Egy hallgató|]1,Inf[ %count% hallgató'
         play: 'Hallgatás'
         playing: Cím
         playing_error: Lejátszási hiba

@@ -195,7 +195,7 @@ page:
         about: 'Despre radio'
         schedule: 'Programe'
         more_information: 'Mai multe informații'
-        listeners: '{0} Niciun ascultător.|{1} Un ascultător.|]1,Inf[ %count% ascultători.'
+        listeners: '{0} Niciun ascultător|{1} Un ascultător|]1,Inf[ %count% ascultători'
         play: 'Ascultă'
         playing: Titlu
         playing_error: Eroare de redare

@@ -195,7 +195,7 @@ page:
         about: Om radiostationen
         schedule: Programmer
         more_information: Flere oplysninger
-        listeners: '{0} Ingen lyttere.|{1} Én lytter.|]1,Inf[ %count% lyttere.'
+        listeners: '{0} Ingen lyttere|{1} Én lytter|]1,Inf[ %count% lyttere'
         play: 'Lyt'
         playing: Nummer
         playing_error: Afspilningsfejl

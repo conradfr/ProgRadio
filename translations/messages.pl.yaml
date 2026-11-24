@@ -195,7 +195,7 @@ page:
         about: 'O stacji radiowej'
         schedule: 'Ramówka'
         more_information: 'Więcej informacji'
-        listeners: '{0} Brak słuchaczy.|{1} Jeden słuchacz.|]1,Inf[ %count% słuchaczy.'
+        listeners: '{0} Brak słuchaczy|{1} Jeden słuchacz|]1,Inf[ %count% słuchaczy'
         play: 'Słuchaj'
         playing: Tytuł
         playing_error: Błąd odtwarzania

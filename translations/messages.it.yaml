@@ -195,7 +195,7 @@ page:
         about: 'Informazioni sulla radio'
         schedule: 'Palinsesto'
         more_information: 'Maggiori informazioni'
-        listeners: '{0} Nessun ascoltatore.|{1} Un ascoltatore.|]1,Inf[ %count% ascoltatori.'
+        listeners: '{0} Nessun ascoltatore|{1} Un ascoltatore|]1,Inf[ %count% ascoltatori'
         play: 'Ascolta'
         playing: Titolo
         playing_error: Errore di riproduzione

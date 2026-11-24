@@ -195,7 +195,7 @@ page:
         about: À propos de la radio
         schedule: Programmes
         more_information: Plus d'informations
-        listeners: '{0} Aucun auditeur.|{1} Un auditeur.|]1,Inf[ %count% auditeurs.'
+        listeners: '{0} Aucun auditeur|{1} Un auditeur|]1,Inf[ %count% auditeurs'
         play: 'Écouter'
         playing: Titre
         playing_error: Erreur de lecture

@@ -195,7 +195,7 @@ page:
         about: About the radio
         schedule: Schedule
         more_information: More information
-        listeners: '{0} No listener.|{1} One listener.|]1,Inf[ %count% listeners.'
+        listeners: '{0} No listener|{1} One listener|]1,Inf[ %count% listeners'
         play: 'Listen'
         playing: Playing
         playing_error: Playing error (radio streaming may be unavailable)

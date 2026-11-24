@@ -183,7 +183,7 @@ page:
         about: 'Over de radiozender'
         schedule: "Programma's"
         more_information: 'Meer informatie'
-        listeners: '{0} Geen luisteraars.|{1} Eén luisteraar.|]1,Inf[ %count% luisteraars.'
+        listeners: '{0} Geen luisteraars|{1} Eén luisteraar|]1,Inf[ %count% luisteraars'
         play: 'Luisteren'
         playing: Titel
         playing_error: Afspeelfout

@@ -1,5 +1,5 @@
-{% macro isBeforeClass(date_end) %}
-  {% if date(date_end) <= date() %}
+{% macro isBeforeClass(date_end, hide_previous) %}
+  {% if hide_previous and date(date_end) <= date() %}
     media-before d-none
   {% endif %}
 {% endmacro %}
@@ -10,10 +10,16 @@
   {% endif %}
 {% endmacro %}
 
+{# The shows already over are hidden behind the "see previous" link, which is shown above the current
+   show: only on today's schedule, and only when a show is on now. Another day (or no show on now)
+   shows everything, there would be no link to show them. #}
+{% set is_today = (date ?? 'now')|date("mdY") == "now"|date("mdY") %}
+{% set hide_previous = is_today and schedule|filter(s => date(s.start_at) < date() and date(s.end_at) > date())|length > 0 %}
+
 <div class="radio-page-shows mb-4">
 {% for show in schedule %}
   {#  Current show? #}
-  {% if (date ?? 'now')|date("mdY") == "now"|date("mdY") and date(show.start_at) < date() and date(show.end_at) > date() %}
+  {% if is_today and date(show.start_at) < date() and date(show.end_at) > date() %}
     {% if loop.first == false %}
     <div class="see-previous-shows d-flex align-items-stretch mb-3">
       <div class="flex-shrink-0 text-center" style="width: 50px">
@@ -28,7 +34,7 @@
     {% endif %}
     <a class="anchor" id="media-current"></a>
   {% endif %}
-  <div class="d-flex align-items-stretch{{ _self.isCurrentClass(show.start_at, show.end_at) }}{{ _self.isBeforeClass(show.end_at) }}">
+  <div class="d-flex align-items-stretch{{ _self.isCurrentClass(show.start_at, show.end_at) }}{{ _self.isBeforeClass(show.end_at, hide_previous) }}">
     <div class="flex-shrink-0 media-timeline">
       .
     </div>

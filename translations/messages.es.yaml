@@ -195,7 +195,7 @@ page:
         about: 'Acerca de la radio'
         schedule: 'Programación'
         more_information: 'Más información'
-        listeners: '{0} Ningún oyente.|{1} Un oyente.|]1,Inf[ %count% oyentes.'
+        listeners: '{0} Ningún oyente|{1} Un oyente|]1,Inf[ %count% oyentes'
         play: 'Escuchar'
         playing: Título
         playing_error: Error de reproducción

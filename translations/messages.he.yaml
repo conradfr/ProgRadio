@@ -195,7 +195,7 @@ page:
         about: על תחנת הרדיו
         schedule: לוח שידורים
         more_information: מידע נוסף
-        listeners: '{0} אין מאזינים.|{1} מאזין אחד.|]1,Inf[ %count% מאזינים.'
+        listeners: '{0} אין מאזינים|{1} מאזין אחד|]1,Inf[ %count% מאזינים'
         play: 'האזנה'
         playing: שיר
         playing_error: שגיאת השמעה

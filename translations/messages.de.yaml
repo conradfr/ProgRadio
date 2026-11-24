@@ -195,7 +195,7 @@ page:
         about: 'Über den Radiosender'
         schedule: 'Sendeplan'
         more_information: 'Weitere Informationen'
-        listeners: '{0} Keine Hörer.|{1} Ein Hörer.|]1,Inf[ %count% Hörer.'
+        listeners: '{0} Keine Hörer|{1} Ein Hörer|]1,Inf[ %count% Hörer'
         play: 'Hören'
         playing: Titel
         playing_error: Wiedergabefehler

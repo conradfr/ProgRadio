@@ -195,7 +195,7 @@ page:
         about: 'حول الإذاعة'
         schedule: 'البرامج'
         more_information: 'مزيد من المعلومات'
-        listeners: '{0} لا يوجد مستمعون.|{1} مستمع واحد.|]1,Inf[ %count% مستمعين.'
+        listeners: '{0} لا يوجد مستمعون|{1} مستمع واحد|]1,Inf[ %count% مستمعين'
         play: 'استمع'
         playing: العنوان
         playing_error: خطأ في التشغيل

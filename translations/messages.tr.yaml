@@ -195,7 +195,7 @@ page:
         about: 'Radyo hakkında'
         schedule: 'Yayın akışı'
         more_information: 'Daha fazla bilgi'
-        listeners: '{0} Dinleyici yok.|{1} Bir dinleyici.|]1,Inf[ %count% dinleyici.'
+        listeners: '{0} Dinleyici yok|{1} Bir dinleyici|]1,Inf[ %count% dinleyici'
         play: "Dinle"
         playing: "Başlık"
         playing_error: "Oynatma hatası"
