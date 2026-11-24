@@ -17,7 +17,11 @@ defmodule ProgRadioApi.SongProvider.Streamtheworld do
     try do
       regex = ~r/api\/livestream-redirect\/([a-zA-Z0-9_]+)(?:\.)?/
 
-      [_, id] = Regex.run(regex, name)
+      [_, mount] = Regex.run(regex, name)
+
+      # the "_SC" mount (shoutcast protocol) of a station has no now playing data, the mount
+      # without it has: "883JIA_SC" -> "883JIA", "883JIAAAC_SC" -> "883JIAAAC"
+      id = String.replace(mount, ~r/_SC$/i, "")
 
       case id do
         nil ->
