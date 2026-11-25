@@ -1,5 +1,6 @@
 <template>
-  <div v-if="!disabled" :ref="setRef" style="margin:auto;" class="mb-3 w-100">
+  <div v-if="!disabled" :ref="setRef" class="mb-3 w-100"
+    :style="{ margin: 'auto', overflow: mode === 'horizontal_fix' ? 'hidden' : undefined }">
     <ins v-if="mode === 'auto'" class="adsbygoogle"
       style="display:block; margin:auto;width: 195px;"
       :data-ad-client="adsense_key"
@@ -9,7 +10,7 @@
     </ins>
 
     <ins v-if="mode === 'horizontal_fix'" class="adsbygoogle mt-2"
-      style="display:block;min-width:360px;max-width:728px;height:100px;margin:auto;"
+      style="display:block;width:100%;max-width:728px;height:100px;margin:auto;"
       :data-ad-client="adsense_key"
       :data-ad-slot="adsense_tag_horiz_fix_key"
       data-ad-format="auto"
