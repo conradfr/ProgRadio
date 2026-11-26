@@ -15,6 +15,17 @@ const dayFrInv = {
 
 let scrapedData = {};
 
+// "12" "am" => 0, "7" "pm" => 19, "18" undefined => 18
+const to24Hour = (hour, ampm) => {
+  hour = parseInt(hour, 10);
+
+  if (!ampm) {
+    return hour;
+  }
+
+  return (hour % 12) + (ampm.toLowerCase() === 'pm' ? 12 : 0);
+};
+
 const format = async (dateObj, name, subRadio) => {
   dateObj.tz('Europe/Paris');
   dateObj.locale('fr');
@@ -25,7 +36,8 @@ const format = async (dateObj, name, subRadio) => {
       return prev;
     }
 
-    const regexp = new RegExp(/([0-9]{1,2})[:]([0-9]{2})\s-\s([0-9]{1,2})[:]([0-9]{2})/);
+    // 24h "06:00 - 09:00" or 12h "7:15 am - 12:00 am" depending on the site settings
+    const regexp = new RegExp(/([0-9]{1,2}):([0-9]{2})\s*([ap]m)?\s*-\s*([0-9]{1,2}):([0-9]{2})\s*([ap]m)?/i);
     const match = entry.datetime_raw.match(regexp);
 
     if (!match) {
@@ -33,17 +45,17 @@ const format = async (dateObj, name, subRadio) => {
     }
 
     const startDateTime = moment(dateObj);
-    startDateTime.hour(match[1]);
-    startDateTime.minute(match[2]);
+    startDateTime.hour(to24Hour(match[1], match[3]));
+    startDateTime.minute(parseInt(match[2], 10));
     startDateTime.second(0);
 
     const endDateTime = moment(dateObj);
-    endDateTime.hour(match[3]);
-    endDateTime.minute(match[4]);
+    endDateTime.hour(to24Hour(match[4], match[6]));
+    endDateTime.minute(parseInt(match[5], 10));
     endDateTime.second(0);
 
     // end at midnight etc
-    if (match[3] < match[1]) {
+    if (endDateTime.isSameOrBefore(startDateTime)) {
       endDateTime.add(1, 'days');
     }
 
