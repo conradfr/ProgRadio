@@ -437,28 +437,6 @@ defmodule ProgRadioApi.SongServer do
     end
   end
 
-  # next song-end refresh, the jitter applies to the provider value too (was only on the fallback)
-  defp custom_refresh_interval(module, name, data) do
-    (apply(module, :get_refresh, [name, data, @refresh_song_interval]) || @refresh_song_interval)
-    |> Kernel.+(Enum.random(-50..50))
-    |> max(0)
-  end
-
-  # Song-end refreshes are not scheduled for a persistent server without listener (they ignored
-  # presence: laut.fm servers refreshed at each song end, or every 10s when its end time was past)
-  # the :auto refresh with its spread no-listener interval is enough. Resumed by the :auto refresh
-  # or a join (listener_joined/1). Returns the new scheduled_paused value.
-  # listeners: the cached count (state.listeners), not a Presence.list call
-  defp schedule_custom_refresh(name, listeners, next_refresh) do
-    if listeners == 0 and SongManager.persistent_topic?(name) do
-      Logger.debug("Data provider - #{name}: no listener, song-end refreshes paused")
-      true
-    else
-      Process.send_after(self(), {:refresh, :scheduled}, next_refresh)
-      false
-    end
-  end
-
   #  %EventsourceEx.Message{
   #    id: "1749399737229",
   #    event: "message",
@@ -564,6 +542,28 @@ defmodule ProgRadioApi.SongServer do
     Logger.error("Task failed #{inspect(reason)}")
     kill_push_process_if_any(state.push_pid)
     {:noreply, %{state | tasks: Map.delete(state.tasks, ref)}}
+  end
+
+  # next song-end refresh, the jitter applies to the provider value too (was only on the fallback)
+  defp custom_refresh_interval(module, name, data) do
+    (apply(module, :get_refresh, [name, data, @refresh_song_interval]) || @refresh_song_interval)
+    |> Kernel.+(Enum.random(-50..50))
+    |> max(0)
+  end
+
+  # Song-end refreshes are not scheduled for a persistent server without listener (they ignored
+  # presence: laut.fm servers refreshed at each song end, or every 10s when its end time was past)
+  # the :auto refresh with its spread no-listener interval is enough. Resumed by the :auto refresh
+  # or a join (listener_joined/1). Returns the new scheduled_paused value.
+  # listeners: the cached count (state.listeners), not a Presence.list call
+  defp schedule_custom_refresh(name, listeners, next_refresh) do
+    if listeners == 0 and SongManager.persistent_topic?(name) do
+      Logger.debug("Data provider - #{name}: no listener, song-end refreshes paused")
+      true
+    else
+      Process.send_after(self(), {:refresh, :scheduled}, next_refresh)
+      false
+    end
   end
 
   # ----- Internal -----
