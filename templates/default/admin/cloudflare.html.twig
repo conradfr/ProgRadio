@@ -1,0 +1,45 @@
+{% extends 'default/admin/admin_base.html.twig' %}
+
+{% block title %}Cloudflare country header{% endblock %}
+
+{% block body %}
+    <div class="container mt-4 mb-4">
+        <h3 class="mb-4">Cloudflare country header</h3>
+
+        {# CF-IPCountry: ISO 3166-1 alpha-2 code, "XX" when unknown, "T1" for Tor #}
+        {% if country is null %}
+            <div class="alert alert-danger" role="alert">
+                No <code>CF-IPCountry</code> header: this request did not go through Cloudflare
+                (or the header was dropped on the way to PHP).
+            </div>
+        {% elseif country == 'XX' %}
+            <div class="alert alert-warning" role="alert">
+                <code>CF-IPCountry</code> is present but the country is unknown (<code>XX</code>).
+            </div>
+        {% else %}
+            <div class="alert alert-success" role="alert">
+                <code>CF-IPCountry</code> is present: <strong>{{ country }}</strong>
+                {% if country == 'T1' %}(Tor){% endif %}
+            </div>
+        {% endif %}
+
+        <table class="table table-sm table-bordered">
+            <tbody>
+            {% for name, value in headers %}
+                <tr>
+                    <th scope="row" class="w-25"><code>{{ name }}</code></th>
+                    <td>{{ value ?? '—' }}</td>
+                </tr>
+            {% endfor %}
+            <tr>
+                <th scope="row"><code>REMOTE_ADDR</code></th>
+                <td>{{ remote_addr ?? '—' }}</td>
+            </tr>
+            <tr>
+                <th scope="row">Symfony <code>getClientIp()</code></th>
+                <td>{{ client_ip ?? '—' }}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

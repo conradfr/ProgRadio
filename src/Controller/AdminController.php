@@ -654,6 +654,28 @@ class AdminController extends AbstractBaseController
         return $this->redirectToRoute('admin_overloading', ['streamId' => $stream->getId()], 301);
     }
 
+    #[Route('/{_locale}/admin/cloudflare', name: 'admin_cloudflare')]
+    public function cloudflare(Request $request): Response
+    {
+        $headers = [];
+        foreach (['CF-IPCountry', 'CF-Connecting-IP', 'CF-Ray', 'CF-Visitor', 'X-Forwarded-For', 'X-Real-IP'] as $name) {
+            $headers[$name] = $request->headers->get($name);
+        }
+
+        $response = $this->render('default/admin/cloudflare.html.twig', [
+            'headers' => $headers,
+            'country' => $request->headers->get('CF-IPCountry'),
+            'remote_addr' => $request->server->get('REMOTE_ADDR'),
+            'client_ip' => $request->getClientIp(),
+        ]);
+
+        // the result must reflect this exact request, never a cached one
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
+    }
+
     #[Route('/{_locale}/admin/search', name: 'admin_search')]
     public function search(): Response
     {
