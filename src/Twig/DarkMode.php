@@ -31,7 +31,6 @@ class DarkMode extends AbstractExtension
             return $_COOKIE[self::COOKIE_NAME] === '1';
         }
 
-        return false;
         $timezone = $this->ip2Country->getTimeZone($request);
 
         $now = $timezone ? new \DateTime('now', new \DateTimeZone($timezone)) : new \DateTime();

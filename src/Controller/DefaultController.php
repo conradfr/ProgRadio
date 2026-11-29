@@ -514,7 +514,7 @@ class DefaultController extends AbstractBaseController
             ]
         )
     ]
-    #[Cache(maxage: 60, public: true, mustRevalidate: true)]
+    #[Cache(maxage: 60, public: true, mustRevalidate: true, vary: ['CF-IPCountry'])]
     public function oneShort(
         string                 $shortId,
         string                 $codename,
@@ -701,7 +701,7 @@ class DefaultController extends AbstractBaseController
         ]
     )
     ]
-    #[Cache(maxage: ScheduleManager::CACHE_SCHEDULE_TTL, public: true, mustRevalidate: true)]
+    #[Cache(maxage: ScheduleManager::CACHE_SCHEDULE_TTL, public: true, mustRevalidate: true, vary: ['CF-IPCountry'])]
     public function top(string $countryCode, Host $host, RouterInterface $router, EntityManagerInterface $em, Request $request): Response
     {
         // redirect non-fr stream seo pages to new host
@@ -745,7 +745,7 @@ class DefaultController extends AbstractBaseController
         ]
     )
     ]
-    #[Cache(maxage: 60, public: true, mustRevalidate: true)]
+    #[Cache(maxage: 60, public: true, mustRevalidate: true, vary: ['CF-IPCountry'])]
     public function last(string $countryCode, Host $host, RouterInterface $router, EntityManagerInterface $em, Request $request): Response
     {
         // redirect non-fr stream seo pages to new host
@@ -789,7 +789,7 @@ class DefaultController extends AbstractBaseController
         ]
     )
     ]
-    #[Cache(maxage: ScheduleManager::CACHE_SCHEDULE_TTL, public: true, mustRevalidate: true)]
+    #[Cache(maxage: ScheduleManager::CACHE_SCHEDULE_TTL, public: true, mustRevalidate: true, vary: ['CF-IPCountry'])]
     public function topGenre(string $genre, Host $host, RouterInterface $router, EntityManagerInterface $em, Request $request): Response
     {
         // redirect non-fr stream seo pages to new host

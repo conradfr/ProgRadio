@@ -15,6 +15,12 @@ class Ip2Country
 
     protected const string API_URL = 'http://www.geoplugin.net/json.gp?ip=%s';
 
+    protected const array DEFAULT_RESULT = [
+        'country_code' => null,
+        'region_code' => null,
+        'timezone' => null,
+    ];
+
     public function __construct(protected CacheItemPoolInterface $cache) { }
 
     public function getTimeZone(Request $request): ?string
@@ -26,30 +32,33 @@ class Ip2Country
 
     protected function getIpData(Request $request): array
     {
-        $ip = $request->getClientIp();
+        // behind Cloudflare: real visitor IP (IPv4 or IPv6), getClientIp() only sees the proxies in front of us
+        $ip = $request->headers->get('CF-Connecting-IP') ?: $request->getClientIp();
 
-        return $this->cache->get(self::CACHE_IP_PREFIX . $ip, function (ItemInterface $item) use ($ip) {
+        // no usable ip: the lookup api would answer with the location of our own server
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return self::DEFAULT_RESULT;
+        }
+
+        // ":" (IPv6) is a reserved character in cache keys
+        $cacheKey = self::CACHE_IP_PREFIX . str_replace(':', '-', $ip);
+
+        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($ip) {
             $item->expiresAfter(self::CACHE_IP_TTL);
             return $this->getData($ip);
         });
     }
 
-    protected function getData(?string $ip): array
+    protected function getData(string $ip): array
     {
-        $ip = '197.27.127.47';
-        $url = sprintf(self::API_URL, $ip);
+        $url = sprintf(self::API_URL, rawurlencode($ip));
         $result = null;
-        $defaultResult = [
-            'country_code' => null,
-            'region_code' => null,
-            'timezone' => null
-        ];
 
         try {
             $fp = fopen($url, 'r');
 
             if ($fp === false) {
-                return $defaultResult;
+                return self::DEFAULT_RESULT;
             }
 
             $content = '';
@@ -62,7 +71,7 @@ class Ip2Country
             $result = json_decode($content, true);
         }
         catch (\Exception $e) {
-            return $defaultResult;
+            return self::DEFAULT_RESULT;
         }
 
         return [
