@@ -1,9 +1,7 @@
 <template>
   <div v-once class="d-flex align-items-stretch" :class="{ 'media-current': isCurrent }">
     <a v-if="isCurrent" id="media-current" class="anchor"></a>
-    <div class="flex-shrink-0 media-timeline">
-      .
-    </div>
+    <div class="flex-shrink-0 media-timeline"></div>
     <div v-if="show.picture_url" class="flex-shrink-0">
       <img v-once alt="" class="img-fluid img-show mb-2" :src="picture">
     </div>

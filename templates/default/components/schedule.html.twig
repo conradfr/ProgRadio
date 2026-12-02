@@ -35,9 +35,7 @@
     <a class="anchor" id="media-current"></a>
   {% endif %}
   <div class="d-flex align-items-stretch{{ _self.isCurrentClass(show.start_at, show.end_at) }}{{ _self.isBeforeClass(show.end_at, hide_previous) }}">
-    <div class="flex-shrink-0 media-timeline">
-      .
-    </div>
+    <div class="flex-shrink-0 media-timeline"></div>
     {% if show.picture_url %}
       <div class="flex-shrink-0">
         <img alt="" class="img-fluid img-show mb-2"

@@ -47,12 +47,19 @@
     width: 50px;
     position: relative;
 
-    text-align: center;
     color: $timeline-line-color;
-    font-size: 79px;
-    line-height: 5px;
-    vertical-align: top;
-    padding-left: 2px;
+
+    &:before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: currentColor;
+      transform: translate(-50%);
+    }
 
     &:after {
       content: "";
