@@ -7,6 +7,8 @@ let scrapedData = {};
 let cleanedData = {};
 
 const format = (dateObj, subRadio) => {
+  dateObj.tz('Europe/Paris');
+
   // we use reduce instead of map to act as a map+filter in one pass
   cleanedData[subRadio] = scrapedData[subRadio].reduce(function (prev, curr) {
     // TIME
