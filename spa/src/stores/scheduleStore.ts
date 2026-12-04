@@ -316,7 +316,7 @@ export const useScheduleStore = defineStore('schedule', {
 
       if (player.playing === PlayerStatus.Playing && player.radio !== null
         && typeUtils.isRadio(player.radio)) {
-        player.updateShow();
+        // player.updateShow();
       }
 
       this.updateCursor(now);

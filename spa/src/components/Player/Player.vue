@@ -21,7 +21,7 @@
           <PlayerListenersXL v-if="stream && hover" :stream="stream" :radio="radio" />
           <PlayerImageXL v-if="stream" :stream="stream" :radio="radio" />
           <PlayerPlayPause :stream="stream" :playing="playing" @togglePlay="() => togglePlay()" />
-          <PlayerInfoXL v-if="stream" :stream="stream" :radio="radio" :show="show" />
+          <PlayerInfoXL v-if="stream" :stream="stream" />
           <PlayerInfoRolling v-if="stream" :stream="stream" :radio="radio" :show="show" />
           <div v-if="!stream" class="player-name player-name-help">
             {{ $t('message.player.placeholder') }}

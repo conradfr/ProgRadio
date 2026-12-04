@@ -8,11 +8,12 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import type { PropType } from 'vue';
+import { mapState, mapActions } from 'pinia';
 import { DateTime } from 'luxon';
 
+import { usePlayerStore } from '@/stores/playerStore';
+
 import type { Stream } from '@/types/stream';
-import type { Radio } from '@/types/radio';
-import type { Show } from '@/types/show';
 
 import { TIMEZONE } from '@/config/config';
 
@@ -22,18 +23,35 @@ export default defineComponent({
       type: Object as PropType<Stream>,
       required: true
     },
-    radio: {
-      type: Object as PropType<Radio>,
-      required: false,
-      default: null
-    },
-    show: {
-      type: Object as PropType<Show>,
-      required: false,
-      default: null
-    },
+  },
+  mounted() {
+    if (this.scheduleChannelCodeName) {
+      this.joinScheduleChannel(this.scheduleChannelCodeName);
+    }
+  },
+  beforeUnmount() {
+    if (this.scheduleChannelCodeName) {
+      this.leaveScheduleChannel(this.scheduleChannelCodeName);
+    }
+  },
+  watch: {
+    // only fires when the sub radio changes, not when the same stream object is replaced
+    scheduleChannelCodeName(newCodeName: string|null, oldCodeName: string|null) {
+      if (oldCodeName) {
+        this.leaveScheduleChannel(oldCodeName);
+      }
+
+      if (newCodeName) {
+        this.joinScheduleChannel(newCodeName);
+      }
+    }
   },
   computed: {
+    ...mapState(usePlayerStore, ['show']),
+    // stream has a sub_radio (so probably a schedule)
+    scheduleChannelCodeName(): string|null {
+      return this.stream?.radio_stream_code_name || null;
+    },
     streamName(): string {
       if (!this.stream) {
         return '';
@@ -53,6 +71,7 @@ export default defineComponent({
     },
   },
   methods: {
+    ...mapActions(usePlayerStore, ['joinScheduleChannel', 'leaveScheduleChannel']),
     gotoRadio() {
       if (!this.stream) {
         return;

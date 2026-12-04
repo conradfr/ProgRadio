@@ -13,25 +13,24 @@ defmodule ProgRadioApi.SongManager do
   @spec join(String.t(), map(), pid() | nil) :: any()
   def join(song_topic, radio_stream_data, caller_pid \\ nil)
 
-  def join("url:" <> song_topic, stream_data, caller_pid) do
+  def join("url:" <> url = song_topic, stream_data, caller_pid) do
     # check if process already exist
-    case Registry.lookup(SongProviderRegistry, "url:" <> song_topic) do
+    case Registry.lookup(SongProviderRegistry, song_topic) do
       [] ->
-        Logger.debug("server for url #{song_topic} created")
+        Logger.debug("server for url #{url} created")
 
         DynamicSupervisor.start_child(
           ProgRadioApi.SongDynamicSupervisor,
           %{
             id: song_topic,
-            start:
-              {ProgRadioApi.SongServer, :start_link, [{"url:" <> song_topic, nil, stream_data}]},
+            start: {ProgRadioApi.SongServer, :start_link, [{song_topic, nil, stream_data}]},
             restart: :temporary
           }
         )
         |> join_if_already_started(stream_data, caller_pid)
 
       [{pid, _value}] ->
-        Logger.debug("server for url #{song_topic} already exists")
+        Logger.debug("server for url #{url} already exists")
         join_existing_server(pid, stream_data, caller_pid)
     end
   end

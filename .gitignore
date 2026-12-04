@@ -26,8 +26,7 @@
 ###< symfony/phpunit-bridge ###
 
 # Parameters
-/Scraper/scraper_parameters.yml
-/scraper2/scraper_parameters.yml
+/scraper/scraper_parameters.yml
 
 # Managed by Composer
 /var/bootstrap.php.cache
@@ -86,11 +85,10 @@
 # Node components
 /node_modules/
 /spa/node_modules/
-/Scraper/node_modules/
-/scraper2/node_modules/
+/scraper/node_modules/
 /streams-proxy/node_modules/
 
-/spa/sr/utils/petite-vue.es.js
+/spa/src/utils/petite-vue.es.js
 /spa/public/build/*
 # bootstrap icons subset, generated at dev server start and build (spa/scripts/icons-subset.mjs)
 /spa/sass/icons/

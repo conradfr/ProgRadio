@@ -1,5 +1,14 @@
 import type { Section } from './section.ts';
 
+export interface Programs {
+  [key: string]: ProgramContainer
+}
+
+export interface ProgramContainer {
+  topic: string,
+  program: Program
+}
+
 export interface Program {
   description?: string|null
   duration: number

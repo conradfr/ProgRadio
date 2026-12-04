@@ -20,7 +20,7 @@ Dependencies
 
 Run
 --------------
-**Scraper**: cd Scraper && node index.js
+**Scraper**: cd scraper && node index.js
 
 **Api / Importer**: cd progradio_api && iex -S mix phx.server (dev)
 

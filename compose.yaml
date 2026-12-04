@@ -64,29 +64,16 @@ services:
       DATABASE_URL: database
       REDIS_HOST: redis
 
-#  scraper:
-#    build:
-#      context: ./Scraper
-#      dockerfile: ../tools/dev/Dockerfile_scraper
-#    container_name: scraper
-#    working_dir: /usr/app
-##    depends_on:
-##      - api
-#    volumes:
-#      - ./Scraper:/usr/app
-#    links:
-#      - api
-
-  scraper2:
+  scraper:
     build:
-      context: ./scraper2
-      dockerfile: ../tools/dev/Dockerfile_scraper2
-    container_name: scraper2
+      context: ./scraper
+      dockerfile: ../tools/dev/Dockerfile_scraper
+    container_name: scraper
     working_dir: /usr/app
     #    depends_on:
     #      - api
     volumes:
-      - ./scraper2:/usr/app
+      - ./scraper:/usr/app
     links:
       - api
 

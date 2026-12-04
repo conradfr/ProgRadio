@@ -3,4 +3,3 @@ sudo docker exec -i $(sudo docker ps -a --format '{{.Image}} {{.Names}}' | grep 
 
 sudo docker exec -i $(sudo docker ps -a --format '{{.Image}} {{.Names}}' | grep '^img-captain-progradio-scraper-prod:' | head -1 | awk '{print $2}') node index.js -r
 
-sudo docker exec -i $(sudo docker ps -a --format '{{.Image}} {{.Names}}' | grep '^img-captain-progradio-scraper2-prod:' | head -1 | awk '{print $2}') node index.js -r

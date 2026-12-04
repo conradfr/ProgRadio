@@ -5,7 +5,7 @@ import { values } from '@/utils/collectionUtils';
 
 import type { Radio } from '@/types/radio';
 import type { Stream } from '@/types/stream';
-import type { Program } from '@/types/program';
+import type { Programs, Program } from '@/types/program';
 import type { SongContainer, SongHistory, Songs } from '@/types/song';
 import type { Listeners } from '@/types/listeners';
 import type { ListeningSession } from '@/types/listening_session';
@@ -40,7 +40,7 @@ interface Focus {
 interface State {
   socket: any
   socketTimer: number|null
-  channels:any
+  channels: any
   channelsRefCount: ChannelsRefCount
   playing: PlayerStatus
   externalPlayer: boolean
@@ -53,6 +53,7 @@ interface State {
   song: Songs
   songHistory: SongHistory
   listeners: Listeners
+  shows: Programs,
   flux: any
   volume: number
   muted: boolean
@@ -181,9 +182,9 @@ export const usePlayerStore = defineStore('player', {
         });
       }
 
-      nextTick(() => {
-        this.updateShow();
-      });
+      // nextTick(() => {
+      //   this.updateShow();
+      // });
     },
     async playStream(stream: Stream) {
       const streamsStore = useStreamsStore();
@@ -452,17 +453,21 @@ export const usePlayerStore = defineStore('player', {
     async setStreamPlayingError(streamId: string, errorText?: string) {
       await StreamsApi.addStreamPlayingError(streamId, errorText);
     },
-    updateShow() {
-      const scheduleStore = useScheduleStore();
-
-      if (!this.stream || !this.stream.is_sub_radio) {
-        return;
-      }
-
+    updateShow({ show, sub_radio_code_name }: { show: Program|null, sub_radio_code_name: string }) {
       // secondary streams have no schedule
-      this.show = this.stream && this.stream.is_sub_radio
-        ? scheduleStore.currentShowOnRadio(this.radio.code_name) : null;
+      this.show = show;
     },
+    // updateShow() {
+    //   const scheduleStore = useScheduleStore();
+    //
+    //   if (!this.stream || !this.stream.is_sub_radio) {
+    //     return;
+    //   }
+    //
+    //   // secondary streams have no schedule
+    //   this.show = this.stream && this.stream.is_sub_radio
+    //     ? scheduleStore.currentShowOnRadio(this.radio.code_name) : null;
+    // },
     connectSocket() {
       if (!this.socket) {
         const backoff = SocketUtils.createReconnectBackoff(() => {
@@ -544,6 +549,12 @@ export const usePlayerStore = defineStore('player', {
     leaveSongChannel(streamId: string) {
       this.leaveChannel(`song:${streamId}`);
     },
+    joinScheduleChannel(subRadioCodeName: string) {
+      this.joinChannel(`schedule:${subRadioCodeName}`);
+    },
+    leaveScheduleChannel(subRadioCodeName: string) {
+      this.leaveChannel(`schedule:${subRadioCodeName}`);
+    },
     joinChannel(topicName: string, innerName: string|null = null) {
       // should not happen but...
       if (!topicName || topicName === 'url:null') {
@@ -605,8 +616,19 @@ export const usePlayerStore = defineStore('player', {
               this.setListeners(counterData);
             });
 
+            this.channels[topicName].on('current_show', (showData: any) => {
+              this.updateShow(showData);
+            });
+
             this.channels[topicName].on('quit', () => {
-              this.setSong({ name: topicName, song: null });
+              if (topicName.startsWith('listeners:')) {
+                this.setListeners({ name: innerName, listeners: 0 });
+              } else if (topicName.startsWith('schedule:')) {
+
+              } else {
+                this.setSong({ name: topicName, song: null });
+              }
+
               this.leaveChannel(topicName);
             });
 
@@ -615,6 +637,8 @@ export const usePlayerStore = defineStore('player', {
               .receive('error', () => {
                 if (topicName.startsWith('listeners:')) {
                   this.setListeners({ name: innerName, listeners: 0 });
+                } else if (topicName.startsWith('schedule:')) {
+
                 } else {
                   this.setSong({ name: topicName, song: null });
                 }
@@ -670,7 +694,11 @@ export const usePlayerStore = defineStore('player', {
             }
           }
         );
-      } else {
+      }
+      else if (!topicName.startsWith('schedule:')) {
+
+      }
+      else {
         Object.entries(this.listeners).forEach(
           ([key, _value]) => {
             if (key === innerName) {
@@ -921,9 +949,9 @@ export const usePlayerStore = defineStore('player', {
         this.radio = radio;
         // state.show = show;
 
-        nextTick(() => {
-          this.updateShow();
-        });
+        // nextTick(() => {
+        //   this.updateShow();
+        // });
       }
     }
   }

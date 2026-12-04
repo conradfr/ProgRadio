@@ -78,7 +78,7 @@ export default defineComponent({
       );
     },
     currentSubRadioCodeName() {
-      if (!this.radio) {
+      if (!this.radio || !this.getSubRadio(this.radio.code_name)) {
         return null;
       }
 

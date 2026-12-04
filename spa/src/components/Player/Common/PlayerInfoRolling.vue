@@ -16,7 +16,7 @@ import { DateTime } from 'luxon';
 
 import type { Stream } from '@/types/stream';
 import type { Radio } from '@/types/radio';
-import type { Show } from '@/types/show';
+import type { Program } from '@/types/program';
 
 import { TIMEZONE } from '@/config/config';
 
@@ -39,7 +39,7 @@ export default defineComponent({
       required: false
     },
     show: {
-      type: Object as PropType<Show>,
+      type: Object as PropType<Program>,
       default: null,
       required: false
     },

@@ -13,7 +13,7 @@ defmodule ProgRadioApi.SongProvider.M40 do
   @impl true
   def get_data(_name, _last_data, _db_song_data) do
     try do
-      "https://m40radio.fr/wp-json/pmr/v1/now-playing"
+      "https://m40radio.fr/api/nowplaying/m40"
       |> SongProvider.get_json()
     rescue
       _ ->
@@ -27,7 +27,7 @@ defmodule ProgRadioApi.SongProvider.M40 do
       %{
         artist: SongProvider.recase(Map.get(data, "artist")),
         title: SongProvider.recase(Map.get(data, "title")),
-        cover_url: Map.get(data, "cover")
+        cover_url: Map.get(data, "art")
       }
     rescue
       _ ->
