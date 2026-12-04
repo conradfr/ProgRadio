@@ -64,6 +64,12 @@ db-import:
 	@$(DB_CONT) psql -d postgres -U postgres -c "DROP DATABASE IF EXISTS progradio;"
 	@$(DB_CONT) psql -d postgres -U postgres -c "CREATE DATABASE progradio;"
 	@$(DB_CONT) sh -c 'cat /var/tmp/sql/* | psql -d progradio -U postgres'
+	@$(DB_CONT) psql -d progradio -U postgres \
+		-c "DELETE FROM schedule_entry WHERE date_time_start < '2026-11-01 00:00:00';" \
+		-c "DELETE FROM listening_session WHERE date_time_start < '2026-11-01 00:00:00';" \
+		-c "VACUUM FULL schedule_entry;" \
+		-c "VACUUM FULL section_entry;" \
+		-c "VACUUM FULL listening_session;"
 
 ## —— API ———————————————————————————————————————————————————————————————
 

@@ -5,7 +5,7 @@ defmodule ProgRadioApi.SongManager do
   alias ProgRadioApi.Repo
   alias ProgRadioApi.{Stream, StreamSong}
 
-  @most_popular_number_of_server 20_000
+  @most_popular_number_of_server 25_000
   # :persistent_term, not the cache: a cache read copies the whole set (thousands of topics)
   # into the heap of the caller, every song server at each refresh and presence check
   @persistent_topics_key {__MODULE__, :persistent_topics}
