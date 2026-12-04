@@ -28,7 +28,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
     query =
       from s in ProgRadioStream,
-        select: s,
+        select: s.id,
         #            fragment("? not ilike '%.m3u8%'", s.stream_url) and
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
@@ -37,18 +37,7 @@ defmodule ProgRadioApi.Importer.Ai do
         offset: ^offset,
         limit: ^limit
 
-    Repo.transaction(
-      fn ->
-        query
-        |> Repo.stream(max_rows: 100)
-        |> Stream.chunk_every(batch_size)
-        |> Stream.each(fn batch ->
-          process_description_batch(batch, openai)
-        end)
-        |> Stream.run()
-      end,
-      timeout: :infinity
-    )
+    each_batch(query, batch_size, &process_description_batch(&1, openai))
   end
 
   def update_tags(limit \\ 1, offset \\ 0, batch_size \\ @default_batch_size) do
@@ -62,7 +51,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
     query =
       from s in ProgRadioStream,
-        select: s,
+        select: s.id,
         #            fragment("? not ilike '%.m3u8%'", s.stream_url) and
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
@@ -71,18 +60,7 @@ defmodule ProgRadioApi.Importer.Ai do
         offset: ^offset,
         limit: ^limit
 
-    Repo.transaction(
-      fn ->
-        query
-        |> Repo.stream(max_rows: 100)
-        |> Stream.chunk_every(batch_size)
-        |> Stream.each(fn batch ->
-          process_tags_batch(batch, openai)
-        end)
-        |> Stream.run()
-      end,
-      timeout: :infinity
-    )
+    each_batch(query, batch_size, &process_tags_batch(&1, openai))
   end
 
   def update_genres(limit \\ 1, offset \\ 0, batch_size \\ @default_batch_size) do
@@ -96,7 +74,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
     query =
       from s in ProgRadioStream,
-        select: s,
+        select: s.id,
         #            fragment("? not ilike '%.m3u8%'", s.stream_url) and
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
@@ -105,18 +83,7 @@ defmodule ProgRadioApi.Importer.Ai do
         offset: ^offset,
         limit: ^limit
 
-    Repo.transaction(
-      fn ->
-        query
-        |> Repo.stream(max_rows: 100)
-        |> Stream.chunk_every(batch_size)
-        |> Stream.each(fn batch ->
-          process_genres_batch(batch, openai)
-        end)
-        |> Stream.run()
-      end,
-      timeout: :infinity
-    )
+    each_batch(query, batch_size, &process_genres_batch(&1, openai))
   end
 
   def update_country_code(limit \\ 1, offset \\ 0, batch_size \\ @default_batch_size) do
@@ -130,7 +97,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
     query =
       from s in ProgRadioStream,
-        select: s,
+        select: s.id,
         where:
           s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to) and
             (is_nil(s.country_code) or s.country_code == ""),
@@ -138,18 +105,7 @@ defmodule ProgRadioApi.Importer.Ai do
         offset: ^offset,
         limit: ^limit
 
-    Repo.transaction(
-      fn ->
-        query
-        |> Repo.stream(max_rows: 100)
-        |> Stream.chunk_every(batch_size)
-        |> Stream.each(fn batch ->
-          process_country_code_batch(batch, openai)
-        end)
-        |> Stream.run()
-      end,
-      timeout: :infinity
-    )
+    each_batch(query, batch_size, &process_country_code_batch(&1, openai))
   end
 
   # ---------- PRIVATE ----------
@@ -176,7 +132,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
   defp fetch_description(e, openai) do
     prompt =
-      "Describe in three sentences maximum the radio whose name is given by the chat input. If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find information (and absolutely not that you didn't find information). Your answer must be in the most appropriate language for the country code given in the chat input, taking also into account the language given in the input chat (if any), Translate it if you need."
+      "Describe in three sentences maximum the radio whose name is given by the chat input. If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use and fetch its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find information (and absolutely not that you didn't find information). Your answer must be in the most appropriate language for the country code given in the chat input, taking also into account the language given in the input chat (if any), Translate it if you need."
 
     params = """
     radio: #{e.name}
@@ -229,7 +185,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
   defp fetch_tags(e, openai) do
     prompt =
-      "Find three tags maximum that resume the radio whose name is given by the chat input. Focus on the type of radio (music, news, talk etc...), DO NOT use music genres (it's stored in a separate field). If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find something. Tags must be in English. Return them as one line, each tag in lowercase and separated by a comma, no blank space around the commas."
+      "Find three tags maximum that resume the radio whose name is given by the chat input. Focus on the type of radio (music, news, talk etc...), DO NOT use music genres (it's stored in a separate field). If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use and fetch its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find something. Tags must be in English. Return them as one line, each tag in lowercase and separated by a comma, no blank space around the commas."
 
     params = """
     radio: #{e.name}
@@ -283,7 +239,7 @@ defmodule ProgRadioApi.Importer.Ai do
 
   defp fetch_genres(e, openai) do
     prompt =
-      "Find three music genres maximum (but if you find only one or two it's absolutely fine, don't invent to fill the three limit) that are mainly played by the radio whose name is given by the chat input. Only use music genres (rock, jazz, pop etc...), DO NOT use the type of radio (music, news, talk etc...) as it's stored in a separate field. If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find something or if the radio does not play music. Genres must be in English. Return them as one line, each genre in lowercase and separated by a comma, no blank space around the commas."
+      "Find three music genres maximum (but if you find only one or two it's absolutely fine, don't invent to fill the three limit) that are mainly played by the radio whose name is given by the chat input. Only use music genres (rock, jazz, pop etc...), DO NOT use the type of radio (music, news, talk etc...) as it's stored in a separate field. If not sure about the correct radio, use the country code given in the chat input to select the correct one. You can use and fetch its website if it's given in the chat input, Wikipedia and then web search if needed (prioritized in that order). Answer an empty string if you don't find something or if the radio does not play music. Genres must be in English. Return them as one line, each genre in lowercase and separated by a comma, no blank space around the commas."
 
     params = """
     radio: #{e.name}
@@ -413,6 +369,17 @@ defmodule ProgRadioApi.Importer.Ai do
   end
 
   defp domain_extension(_website), do: nil
+
+  defp each_batch(ids_query, batch_size, fun) do
+    ids_query
+    |> Repo.all()
+    |> Enum.chunk_every(batch_size)
+    |> Enum.each(fn ids ->
+      from(s in ProgRadioStream, where: s.id in ^ids, order_by: [desc: s.score])
+      |> Repo.all()
+      |> fun.()
+    end)
+  end
 
   defp update_batch(changesets) when changesets == [], do: {:ok, 0}
 
