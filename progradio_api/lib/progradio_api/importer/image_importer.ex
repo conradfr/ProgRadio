@@ -16,6 +16,9 @@ defmodule ProgRadioApi.Importer.ImageImporter do
   @ls_cache_key "streams_ls"
   @ls_cache_ttl 21_600_000
 
+  # name part of imported files: "<code_name or uuid (36)>_<md5 (32)>_<name>" + ".png" must fit in 255 bytes
+  @max_name_bytes 150
+
   @stream_size 125
   # seconds
   @rsvg_timeout 10
@@ -123,6 +126,19 @@ defmodule ProgRadioApi.Importer.ImageImporter do
     case svg?(filename) do
       true -> import_stream_svg(url, filename)
       false -> import_stream_raster(url, filename)
+    end
+  end
+
+  @doc """
+  Name of the file import_stream/2 saves the image of an url (not base64) as.
+  """
+  @spec stream_filename(String.t(), struct) :: String.t()
+  def stream_filename(url, radio) do
+    filename = get_name(url, radio)
+
+    case svg?(filename) do
+      true -> Path.rootname(filename) <> ".png"
+      false -> web_filename(filename)
     end
   end
 
@@ -452,11 +468,41 @@ defmodule ProgRadioApi.Importer.ImageImporter do
       |> Map.fetch!(:path)
       |> URI.decode()
       |> Path.basename()
+      |> truncate_name()
 
     hash =
       :erlang.md5(url)
       |> Base.encode16()
 
     "#{radio.code_name}_#{hash}_#{name}"
+  end
+
+  # file names are limited to 255 bytes, some urls have a very long last segment
+  # (blogger: /img/a/AVvXsE...=s100, ~200 chars), the hash keeps the name unique
+  def max_name_bytes(), do: @max_name_bytes
+
+  @spec truncate_name(String.t()) :: String.t()
+  def truncate_name(name) when byte_size(name) <= @max_name_bytes, do: name
+
+  def truncate_name(name) do
+    extension = Path.extname(name)
+
+    {root, extension} =
+      if byte_size(extension) <= 10,
+        do: {Path.rootname(name), extension},
+        else: {name, ""}
+
+    truncate_bytes(root, @max_name_bytes - byte_size(extension)) <> extension
+  end
+
+  # cut on codepoints so a multi-byte character is not split
+  defp truncate_bytes(string, max_bytes) do
+    string
+    |> String.codepoints()
+    |> Enum.reduce_while("", fn c, acc ->
+      if byte_size(acc) + byte_size(c) <= max_bytes,
+        do: {:cont, acc <> c},
+        else: {:halt, acc}
+    end)
   end
 end

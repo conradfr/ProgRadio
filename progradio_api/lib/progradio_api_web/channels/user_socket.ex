@@ -14,7 +14,7 @@ defmodule ProgRadioApiWeb.UserSocket do
 
   channel "listeners:*", ListenersChannel
 
-  channel "schedule:*", ScheduleChannel
+#  channel "schedule:*", ScheduleChannel
 
   channel "chat:*", ChatChannel
 

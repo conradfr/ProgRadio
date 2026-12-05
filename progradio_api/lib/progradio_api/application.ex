@@ -56,10 +56,10 @@ defmodule ProgRadioApi.Application do
            max_seconds: 1,
            name: ProgRadioApi.SongDynamicSupervisor},
           {DynamicSupervisor,
-            strategy: :one_for_one,
-            max_restarts: 20,
-            max_seconds: 1,
-            name: ProgRadioApi.ScheduleDynamicSupervisor},
+           strategy: :one_for_one,
+           max_restarts: 20,
+           max_seconds: 1,
+           name: ProgRadioApi.ScheduleDynamicSupervisor},
           ProgRadioApi.ListenersCounter,
           {Meilisearch,
            name: :search,
@@ -73,7 +73,10 @@ defmodule ProgRadioApi.Application do
           # cron tasks
           ProgRadioApi.Scheduler,
           {Oban, Application.fetch_env!(:progradio_api, Oban)},
-          {Task, &ProgRadioApi.ScheduleManager.launch_schedule_servers/0},
+#          Supervisor.child_spec(
+#            {Task, &ProgRadioApi.ScheduleManager.launch_schedule_servers/0},
+#            id: :launch_schedule_servers
+#          ),
           ProgRadioApi.Checker.CheckerSupervisor,
           ProgRadioApi.AutoUpdater.AutoUpdaterSupervisor,
           ProgRadioApiWeb.Endpoint
@@ -83,7 +86,12 @@ defmodule ProgRadioApi.Application do
       children ++
         if Application.get_env(:progradio_api, :env) == :prod do
           # pre-warm the song servers of the most popular streams (prod only)
-          [{Task, &ProgRadioApi.SongManager.launch_most_popular_streams_song_server/0}]
+          [
+            Supervisor.child_spec(
+              {Task, &ProgRadioApi.SongManager.launch_most_popular_streams_song_server/0},
+              id: :launch_most_popular_streams_song_server
+            )
+          ]
         else
           []
         end
