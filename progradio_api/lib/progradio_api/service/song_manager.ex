@@ -1,11 +1,13 @@
 defmodule ProgRadioApi.SongManager do
-  import Ecto.Query, only: [from: 2]
+  import Ecto.Query, only: [from: 2, subquery: 1]
   require Logger
 
   alias ProgRadioApi.Repo
   alias ProgRadioApi.{Stream, StreamSong}
 
   @most_popular_number_of_server 25_000
+  @most_popular_number_of_server_per_country 96
+
   # :persistent_term, not the cache: a cache read copies the whole set (thousands of topics)
   # into the heap of the caller, every song server at each refresh and presence check
   @persistent_topics_key {__MODULE__, :persistent_topics}
@@ -112,14 +114,29 @@ defmodule ProgRadioApi.SongManager do
 
   @spec most_popular_streams() :: [map()]
   defp most_popular_streams() do
+    # global rank and rank within the country, a stream in both tops is selected once
+    ranked =
+      from(s in Stream,
+        where:
+          s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to),
+        select: %{
+          id: s.id,
+          global_rank: over(row_number(), order_by: [desc: s.score]),
+          country_rank:
+            over(row_number(), partition_by: s.country_code, order_by: [desc: s.score])
+        }
+      )
+
     query =
       from(s in Stream,
+        join: r in subquery(ranked),
+        on: r.id == s.id,
         left_join: ss in StreamSong,
         on: ss.id == s.stream_song_id,
         where:
-          s.enabled == true and s.banned == false and s.closed == false and is_nil(s.redirect_to),
+          r.global_rank <= ^@most_popular_number_of_server or
+            r.country_rank <= ^@most_popular_number_of_server_per_country,
         order_by: [desc: s.score],
-        limit: @most_popular_number_of_server,
         select: %{
           stream_ids: [s.id],
           stream_url: s.stream_url,
