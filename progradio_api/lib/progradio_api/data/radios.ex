@@ -202,7 +202,7 @@ defmodule ProgRadioApi.Radios do
     |> Repo.all()
   end
 
-  def list_radios_per_api_key(api_key) do
+  def list_radios_per_api_key(api_key, country_code \\ nil) do
     query =
       from r in Radio,
         join: s in Stream,
@@ -223,6 +223,7 @@ defmodule ProgRadioApi.Radios do
         order_by: [asc: c.priority]
 
     query
+    |> filter_country_code(country_code)
     |> Repo.all()
     |> Enum.group_by(& &1.collection, &{&1.radios, &1.sub_radios})
     |> Enum.into(%{}, fn {k, v} ->
@@ -233,5 +234,17 @@ defmodule ProgRadioApi.Radios do
 
       {k, radios}
     end)
+  end
+
+  # country_code: ISO 3166-1 alpha-2 (FR, US ...), any case; nil or "" for all countries
+  defp filter_country_code(query, country_code) when country_code in [nil, ""], do: query
+
+  defp filter_country_code(query, country_code) when is_binary(country_code) do
+    country_code =
+      country_code
+      |> String.trim()
+      |> String.upcase()
+
+    from [r] in query, where: r.country_code == ^country_code
   end
 end

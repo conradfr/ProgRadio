@@ -15,7 +15,7 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Builder do
     items
     |> cast_schedule()
     |> sort()
-    |> build_schedule_end()
+    |> build_schedule_end(radio.timezone)
     |> build_picture(radio)
   end
 
@@ -80,21 +80,23 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Builder do
 
   # Filling schedule_end
 
-  @spec build_schedule_end(list(map), list) :: list | fun
-  defp build_schedule_end(items, acc \\ [])
+  @spec build_schedule_end(list(map), String.t(), list) :: list | fun
+  defp build_schedule_end(items, timezone, acc \\ [])
 
-  defp build_schedule_end(items, acc) when length(items) === 1 do
+  defp build_schedule_end([], _timezone, acc), do: acc
+
+  defp build_schedule_end(items, timezone, acc) when length(items) === 1 do
     [head | _tail] = items
 
-    # If last item with not end datetime, set 23:00 in UTC
-    # TODO: improve
+    # last item without end datetime: it ends at the next midnight in the radio timezone
     item =
       case head["date_time_end"] do
         nil ->
           head["date_time_start"]
-          |> DateTime.shift_zone!("Europe/Paris")
-          |> DateTime.shift(day: 1)
-          |> beginning_of_day()
+          |> DateTime.shift_zone!(timezone)
+          |> DateTime.to_date()
+          |> Date.add(1)
+          |> beginning_of_day(timezone)
           |> DateTime.shift_zone!("Etc/UTC")
           |> (&Map.put(head, "date_time_end", &1)).()
 
@@ -105,7 +107,7 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Builder do
     acc ++ [item]
   end
 
-  defp build_schedule_end(items, acc) do
+  defp build_schedule_end(items, timezone, acc) do
     [head | tail] = items
 
     item =
@@ -119,12 +121,17 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Builder do
       end
 
     acc = acc ++ [item]
-    build_schedule_end(tail, acc)
+    build_schedule_end(tail, timezone, acc)
   end
 
-  @spec beginning_of_day(DateTime.t()) :: DateTime.t()
-  defp beginning_of_day(%DateTime{} = date_time) do
-    DateTime.new!(DateTime.to_date(date_time), ~T[00:00:00], date_time.time_zone)
+  # some zones skip or repeat midnight on DST change: take the first instant of the day
+  @spec beginning_of_day(Date.t(), String.t()) :: DateTime.t()
+  defp beginning_of_day(%Date{} = date, timezone) do
+    case DateTime.new(date, ~T[00:00:00], timezone) do
+      {:ok, date_time} -> date_time
+      {:gap, _just_before, just_after} -> just_after
+      {:ambiguous, first, _second} -> first
+    end
   end
 
   # Importing image

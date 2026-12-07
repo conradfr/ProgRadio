@@ -6,7 +6,7 @@ const name = 'trace_guyane';
 const getScrap = dateObj => {
   const dateWantedObj = moment(dateObj);
 
-  dateObj.tz('America/Guyana');
+  dateObj.tz('America/Cayenne');
 
   const url = 'http://gy.trace.fm/program/';
   return scrapAbstract.getScrap(dateObj, dateWantedObj, name, url);

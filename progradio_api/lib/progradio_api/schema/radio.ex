@@ -6,6 +6,7 @@ defmodule ProgRadioApi.Radio do
     field(:code_name, :string)
     field(:name, :string)
     field(:active, :boolean)
+    field(:timezone, :string)
     field(:share, :decimal)
     field(:country_code, :string)
     field(:has_preroll, :boolean)

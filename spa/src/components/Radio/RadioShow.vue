@@ -6,9 +6,9 @@
       <img v-once alt="" class="img-fluid img-show mb-2" :src="picture">
     </div>
     <div class="flex-fill ps-3 mb-3">
-      <h5 class="fw-bold mb-0">
+      <h6 class="fw-bold mb-0">
         {{ scheduleDisplay }} - {{ show.title }}
-      </h5>
+      </h6>
       <div v-if="show.host" v-once>{{ show.host }}</div>
       <p v-if="show.description" v-once class="fw-light mt-2">{{ show.description }}</p>
       <div v-if="show.sections && show.sections.length > 0" class="mt-3">
@@ -41,6 +41,11 @@ export default defineComponent({
     show: {
       type: Object as PropType<Program>,
       required: true
+    },
+    // highlight (and anchor) the show on air, based on the schedule store cursor
+    currentIndicator: {
+      type: Boolean,
+      default: true
     }
   },
   computed: {
@@ -64,6 +69,10 @@ export default defineComponent({
       });
     },
     isCurrent(): boolean {
+      if (!this.currentIndicator) {
+        return false;
+      }
+
       return Interval.fromDateTimes(DateTime.fromISO(this.show.start_at).setZone(TIMEZONE),
         DateTime.fromISO(this.show.end_at).setZone(TIMEZONE)).contains(this.cursorTime);
     },

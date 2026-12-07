@@ -33,6 +33,9 @@
 
 .radio-page-shows {
   padding-top: 5px;
+  // own stacking context: the timeline line (z-index: -1) stays above the background of a parent
+  // block (.stream-block on the stream page) instead of going behind it
+  isolation: isolate;
 
   a.anchor {
     display: block;

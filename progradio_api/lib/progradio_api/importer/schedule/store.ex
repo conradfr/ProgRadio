@@ -18,6 +18,7 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Store do
     Repo.transaction(multi_combine)
   end
 
+  # date is the day of the schedule in the radio timezone: midnight -> midnight there
   @spec delete_schedule(Multi.t(), list(integer), struct, struct, Date.t()) :: any
   defp delete_schedule(multi, to_not_delete, %Radio{} = radio, %Stream{} = stream, date) do
     q =
@@ -26,7 +27,11 @@ defmodule ProgRadioApi.Importer.ScheduleImporter.Store do
         where:
           se.radio_id == type(^radio.id, :integer) and
             se.stream_id == type(^stream.id, Ecto.UUID) and
-            fragment("DATE(? at time zone 'UTC' at time zone 'Europe/Paris')", se.date_time_start) ==
+            fragment(
+              "DATE(? at time zone 'UTC' at time zone ?)",
+              se.date_time_start,
+              ^radio.timezone
+            ) ==
               ^date and se.id not in ^to_not_delete
       )
 

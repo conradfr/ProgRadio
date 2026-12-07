@@ -29,6 +29,7 @@ const optionDefinitions = [
   {name: 'radios', alias: 'r', type: String, multiple: true},
   {name: 'collection', alias: 'c', type: String, multiple: true},
   {name: 'tomorrow', alias: 't', type: Boolean},
+  {name: 'country_code', alias: 'p', type: String, multiple: false},
   // Exclude radios who support tomorrow
   {name: 'no_tomorrow', alias: 'n', type: Boolean},
   // Only radios who support tomorrow
@@ -140,7 +141,12 @@ const getTasks = async (radios) => {
   return tasks;
 };
 
-const radiosList = await radiosModule.radiosList(config, logger);
+const radiosParams = {}
+if (options['country_code']) {
+  radiosParams.country_code = options['country_code'];
+}
+
+const radiosList = await radiosModule.radiosList(config, radiosParams, logger);
 
 if (radiosList === null || radiosList.length === 0) {
   logger.log('warn', `Listing radios: no radios returned`);

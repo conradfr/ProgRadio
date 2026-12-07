@@ -7,8 +7,8 @@
             <img class="radio-page-logo" :alt="stream.name" :src="img">
           </div>
           <div class="text-center cursor-pointer mb-4"
-               :title="$t('message.streaming.close')"
-               @click="quit">
+            :title="$t('message.streaming.close')"
+            @click="quit">
             <i class="bi bi-arrow-left"></i> {{ $t('message.streaming.close') }}
           </div>
         </div>
@@ -16,13 +16,13 @@
       <div class="col-sm-8 col-12 pb-3 stream-next">
         <div class="stream-block mb-2 mb-sm-3 p-3 rounded border">
           <div class="d-none d-md-block float-end cursor-pointer"
-               :title="$t('message.streaming.close')"
-               @click="quit">
+             :title="$t('message.streaming.close')"
+             @click="quit">
             <i class="bi bi-x-lg"></i>
           </div>
           <div class="d-none d-md-block float-end me-4">
             <a v-if="!userLogged || !userIsAdmin" target="_blank" class="link-no-to-bold"
-               :href="`/${locale}/streams/suggestion/${stream.code_name}`">
+              :href="`/${locale}/streams/suggestion/${stream.code_name}`">
               {{ $t('message.streaming.suggest') }}
             </a>
             <div v-if="userLogged && userIsAdmin" class="text-end">
@@ -87,6 +87,16 @@
           <adsense mode="horizontal_fix"></adsense>
         </div>
 
+        <div v-if="scheduleKey" class="stream-block mb-2 mb-sm-3 p-3 rounded border">
+          <div class="radio-page-shows">
+            <radio-show v-for="entry in programs" :key="entry.hash" :show="entry" :current-indicator="false">
+            </radio-show>
+            <div v-if="!scheduleLoading && programs.length === 0" class="alert alert-warning mb-0" role="alert">
+              {{ $t('message.radio_page.no_schedule') }}
+            </div>
+          </div>
+        </div>
+
         <div class="stream-block mb-2 mb-sm-3 p-3 pb-2 pb-sm-3 rounded border">
           <p><strong>{{ $t('message.streaming.about') }}</strong></p>
 
@@ -134,6 +144,7 @@
 <script lang="ts">
 import { defineComponent, nextTick } from 'vue';
 import { mapState, mapActions } from 'pinia';
+import { DateTime } from 'luxon';
 
 import { useStreamsStore } from '@/stores/streamsStore';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -142,8 +153,11 @@ import { useGlobalStore } from '@/stores/globalStore';
 
 import PlayerStatus from '@/types/player_status';
 import type { Stream } from '@/types/stream';
+import type { Program } from '@/types/program';
+import type { ScheduleOfSubRadio } from '@/types/schedule';
 
 import StreamsUtils from '@/utils/StreamsUtils';
+import ScheduleApi from '@/api/ScheduleApi';
 import { canonicalHeadTags, setHeadTags } from '@/utils/headTags';
 import * as config from '@/config/config';
 
@@ -151,13 +165,15 @@ import Adsense from '../Utils/Adsense.vue';
 import LiveSong from '../Live/LiveSong.vue';
 import LiveSongHistory from '../Live/LiveSongHistory.vue';
 import LiveListeners from '../Live/LiveListeners.vue';
+import RadioShow from '../Radio/RadioShow.vue';
 
 export default defineComponent({
   components: {
     Adsense,
     LiveSong,
     LiveSongHistory,
-    LiveListeners
+    LiveListeners,
+    RadioShow
   },
   props: {
     codeName: {
@@ -170,9 +186,17 @@ export default defineComponent({
     locale: any
     isProgRadio: boolean
     headCleanup: (() => void)|null
+    // today's schedule of the stream sub radio (stream.radio_stream_code_name), from the api
+    schedule: ScheduleOfSubRadio|null
+    // responses of a previous stream (component reused) are dropped
+    scheduleRequestKey: string|null
+    scheduleLoading: boolean
   } {
     return {
       headCleanup: null,
+      schedule: null,
+      scheduleRequestKey: null,
+      scheduleLoading: false,
       PlayerStatus,
       locale: this.$i18n.locale,
       // @ts-expect-error defined on global scope
@@ -210,6 +234,13 @@ export default defineComponent({
         this.headCleanup = setHeadTags(tags);
       },
       immediate: true
+    },
+    // the stream object can be replaced (store refresh) without its sub radio changing
+    scheduleKey: {
+      handler(key: string|null) {
+        this.fetchSchedule(key);
+      },
+      immediate: true
     }
   },
   computed: {
@@ -221,10 +252,28 @@ export default defineComponent({
       'externalPlayer'
     ]),
     stream() {
+      console.log(this.getOneStream(this.codeName));
       return this.getOneStream(this.codeName);
     },
     img() {
       return StreamsUtils.getPictureUrl(this.stream);
+    },
+    // "<radio>|<sub radio>" when the stream is a radio sub radio, null otherwise
+    scheduleKey(): string|null {
+      if (!this.stream || !this.stream.radio_code_name || !this.stream.radio_stream_code_name) {
+        return null;
+      }
+
+      return `${this.stream.radio_code_name}|${this.stream.radio_stream_code_name}`;
+    },
+    // schedule sorted by start
+    programs(): Program[] {
+      if (!this.schedule) {
+        return [];
+      }
+
+      return Object.values(this.schedule as ScheduleOfSubRadio)
+        .sort((a: Program, b: Program) => a.start_at.localeCompare(b.start_at));
     },
     country() {
       return this.getCountryName(this.stream!.country_code);
@@ -310,6 +359,37 @@ export default defineComponent({
         name: 'streaming',
         params: { countryOrCategoryOrUuid: this.selectedCountry.toLowerCase(), page: this.page }
       });
+    },
+    // the api day is the day in config.TIMEZONE, as for the schedule page
+    async fetchSchedule(key: string|null) {
+      this.scheduleRequestKey = key;
+      this.schedule = null;
+      this.scheduleLoading = key !== null;
+
+      if (key === null) {
+        return;
+      }
+
+      const [radioCodeName, subRadioCodeName] = key.split('|');
+      const dateStr = DateTime.local().setZone(config.TIMEZONE).toISODate()!;
+
+      try {
+        const schedule = await ScheduleApi.getSchedule(dateStr, { radio: radioCodeName });
+
+        if (this.scheduleRequestKey !== key) {
+          return;
+        }
+
+        this.schedule = schedule?.[radioCodeName]?.[subRadioCodeName] ?? null;
+      } catch (_e) {
+        if (this.scheduleRequestKey === key) {
+          this.schedule = null;
+        }
+      } finally {
+        if (this.scheduleRequestKey === key) {
+          this.scheduleLoading = false;
+        }
+      }
     },
     copyIdToClipboard() {
       if (!this.stream) {

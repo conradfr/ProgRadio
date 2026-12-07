@@ -4,8 +4,21 @@ import utils from '../lib/utils.js';
 const maxTries = 3;
 const retryDelayMs = 1000;
 
-const fetchRadios = async (config, logger) => {
+// query params supported by the api /radios/list
+const allowedParams = ['country_code'];
+
+const buildQueryParams = (params = {}) => {
+  return Object.fromEntries(
+    Object.entries(params || {})
+      .filter(([key, value]) => allowedParams.includes(key) && value !== undefined && value !== null && value !== '')
+      .map(([key, value]) => [key, String(value)])
+  );
+};
+
+const fetchRadios = async (config, params, logger) => {
+  // axios turns params into the query string (?country_code=us)
   return await axios.get(process.env.API_RADIOS_URL || config.api_radios_url, {
+    params: buildQueryParams(params),
     headers: {
       'X-Api-Key': process.env.API_KEY || config.api_key
     }})
@@ -18,9 +31,9 @@ const fetchRadios = async (config, logger) => {
     });
 }
 
-const radiosList = async (config, logger) => {
+const radiosList = async (config, params, logger) => {
   for (let i=0;i<maxTries;i++) {
-    const data = await fetchRadios(config, logger);
+    const data = await fetchRadios(config, params, logger);
     if (data !== false) {
       return data || [];
     }
