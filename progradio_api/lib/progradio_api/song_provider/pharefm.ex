@@ -14,7 +14,7 @@ defmodule ProgRadioApi.SongProvider.Pharefm do
     "pharefm_nordalsace" => "pharefm",
     "pharefm_worship" => "worship",
     "pharefm_louange" => "louange",
-    "pharefm_event" => "event",
+    "pharefm_event" => "event"
   }
 
   def has_custom_refresh(_name), do: false

@@ -21,8 +21,8 @@
           <PlayerListenersXL v-if="stream && hover" :stream="stream" :radio="radio" />
           <PlayerImageXL v-if="stream" :stream="stream" :radio="radio" />
           <PlayerPlayPause :stream="stream" :playing="playing" @togglePlay="() => togglePlay()" />
-          <PlayerInfoXL v-if="stream" :stream="stream" :radio="radio" :show="show" />
-          <PlayerInfoRolling v-if="stream" :stream="stream" :radio="radio" :show="show" />
+          <PlayerInfoXL v-if="stream" :stream="stream" />
+          <PlayerInfoRolling v-if="stream" :stream="stream" />
           <div v-if="!stream" class="player-name player-name-help">
             {{ $t('message.player.placeholder') }}
           </div>
@@ -74,7 +74,7 @@
         <PlayerOutputSelector v-if="!isSafari && !externalPlayer" :selectedDeviceId="deviceId"
           @changeOutput="(newDeviceId: string, stopIfPlaying: boolean) => changeDevice(newDeviceId, stopIfPlaying)"
         />
-        <PlayerInfoRolling v-if="stream" :stream="stream" :radio="radio" :show="show" />
+        <PlayerInfoRolling v-if="stream" :stream="stream" />
         <Transition name="timer-fade" mode="out-in">
           <PlayerSaveSong v-if="userLogged && currentSong && currentSong[0]" :stream="stream" />
         </Transition>
@@ -214,6 +214,7 @@ export default defineComponent({
     reducedPlayer: boolean,
     isSafari: boolean,
     deviceId: string,
+    joinedScheduleChannel: string|null,
   } {
     return {
       PlayerStatus,
@@ -256,6 +257,8 @@ export default defineComponent({
       isSafari: /^((?!chrome|android).)*safari/i.test(navigator.userAgent),
       // this is the default value for Chrome. Firefox is empty string but won't assign to the select anyway
       deviceId: 'default',
+      // sub radio code name of the schedule channel joined for the current show
+      joinedScheduleChannel: null,
     };
   },
   created() {
@@ -293,7 +296,24 @@ export default defineComponent({
       }
     }
   },
+  beforeUnmount() {
+    this.leaveCurrentScheduleChannel();
+  },
   watch: {
+    // the schedule channel pushes the current show (playerStore.updateShow), joined here once
+    // for the player: PlayerInfoXL and PlayerInfoRolling (desktop / mobile) are both rendered.
+    // Only fires when the sub radio changes, not when the same stream object is replaced
+    scheduleChannelCodeName: {
+      immediate: true,
+      handler(codeName: string|null) {
+        this.leaveCurrentScheduleChannel();
+
+        if (codeName) {
+          this.joinScheduleChannel(codeName);
+          this.joinedScheduleChannel = codeName;
+        }
+      }
+    },
     playing(val: PlayerStatus) {
       if (this.stream === null) {
         return;
@@ -440,6 +460,10 @@ export default defineComponent({
     },
     /* used to watch multiple properties at once (will not be necessary in Vue3) */
     /* todo revisit now that we use Vue 3 */
+    // stream has a sub_radio (so probably a schedule)
+    scheduleChannelCodeName(): string|null {
+      return this.stream?.radio_stream_code_name || null;
+    },
     radioShowWatching(): string {
       const radio = this.radio !== null ? this.radio.code_name : 'null';
       const show = this.show !== null ? this.show.hash : 'null';
@@ -462,8 +486,16 @@ export default defineComponent({
       playError: 'playError',
       setPlayerStatus: 'setPlayerStatus',
       setStreamPlayingError: 'setStreamPlayingError',
-      setVideoModalUrl: 'setVideoModalUrl'
+      setVideoModalUrl: 'setVideoModalUrl',
+      joinScheduleChannel: 'joinScheduleChannel',
+      leaveScheduleChannel: 'leaveScheduleChannel'
     }),
+    leaveCurrentScheduleChannel() {
+      if (this.joinedScheduleChannel) {
+        this.leaveScheduleChannel(this.joinedScheduleChannel);
+        this.joinedScheduleChannel = null;
+      }
+    },
     beforeWindowUnload() {
       if (this.externalPlayer === false && this.playing !== PlayerStatus.Stopped) {
         this.stop();

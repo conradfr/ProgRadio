@@ -8,11 +8,12 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import type { PropType } from 'vue';
+import { mapState } from 'pinia';
 import { DateTime } from 'luxon';
 
+import { usePlayerStore } from '@/stores/playerStore';
+
 import type { Stream } from '@/types/stream';
-import type { Radio } from '@/types/radio';
-import type { Show } from '@/types/show';
 
 import { TIMEZONE } from '@/config/config';
 
@@ -22,18 +23,9 @@ export default defineComponent({
       type: Object as PropType<Stream>,
       required: true
     },
-    radio: {
-      type: Object as PropType<Radio>,
-      required: false,
-      default: null
-    },
-    show: {
-      type: Object as PropType<Show>,
-      required: false,
-      default: null
-    },
   },
   computed: {
+    ...mapState(usePlayerStore, ['show']),
     streamName(): string {
       if (!this.stream) {
         return '';

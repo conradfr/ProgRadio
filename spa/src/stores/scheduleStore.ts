@@ -11,12 +11,8 @@ import type { ScheduleDisplay } from '@/types/schedule_display';
 import type { Program } from '@/types/program';
 
 import { useGlobalStore } from '@/stores/globalStore';
-import { usePlayerStore } from '@/stores/playerStore';
 import { useUserStore } from '@/stores/userStore';
 
-import PlayerStatus from '@/types/player_status';
-
-import typeUtils from '@/utils/typeUtils';
 import * as config from '@/config/config';
 import cache from '@/utils/cache';
 import cookies from '@/utils/cookies';
@@ -307,17 +303,13 @@ export const useScheduleStore = defineStore('schedule', {
       });
     },
     tick() {
-      const player = usePlayerStore();
       const now = DateTime.local().setZone(config.TIMEZONE);
 
       if ((now.hour === 0 && now.minute < 2) || !now.hasSame(this.cursorTime, 'day')) {
         this.getSchedule();
       }
 
-      if (player.playing === PlayerStatus.Playing && player.radio !== null
-        && typeUtils.isRadio(player.radio)) {
-        player.updateShow();
-      }
+      // the show of the player is pushed by the schedule channel (playerStore.updateShow)
 
       this.updateCursor(now);
     },

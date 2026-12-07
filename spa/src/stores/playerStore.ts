@@ -5,7 +5,7 @@ import { values } from '@/utils/collectionUtils';
 
 import type { Radio } from '@/types/radio';
 import type { Stream } from '@/types/stream';
-import type { Program } from '@/types/program';
+import type { Program, LiveShow } from '@/types/program';
 import type { SongContainer, SongHistory, Songs } from '@/types/song';
 import type { Listeners } from '@/types/listeners';
 import type { ListeningSession } from '@/types/listening_session';
@@ -40,7 +40,7 @@ interface Focus {
 interface State {
   socket: any
   socketTimer: number|null
-  channels:any
+  channels: any
   channelsRefCount: ChannelsRefCount
   playing: PlayerStatus
   externalPlayer: boolean
@@ -180,10 +180,7 @@ export const usePlayerStore = defineStore('player', {
           this.startListeningSession();
         });
       }
-
-      nextTick(() => {
-        this.updateShow();
-      });
+      // the show comes from the schedule channel (joined by the player, see updateShow)
     },
     async playStream(stream: Stream) {
       const streamsStore = useStreamsStore();
@@ -268,8 +265,13 @@ export const usePlayerStore = defineStore('player', {
       }
     },
     play({ stream, radio = null }: { stream: Stream, radio: Radio|null }) {
+      // same sub radio again (stop / play): its channel is not joined again, so the show is
+      // not pushed again: keep it
+      if (!this.stream || this.stream.radio_stream_code_name !== stream.radio_stream_code_name) {
+        this.show = null;
+      }
+
       this.radio = radio;
-      this.show = null;
       this.stream = stream;
       this.playing = PlayerStatus.Loading;
       // state.song = {};
@@ -391,7 +393,6 @@ export const usePlayerStore = defineStore('player', {
       if (this.prevRadio) {
         const prevRadio = toRaw(this.prevRadio);
 
-
         this.playRadio({
           stream: prevStream,
           radio: prevRadio
@@ -452,16 +453,41 @@ export const usePlayerStore = defineStore('player', {
     async setStreamPlayingError(streamId: string, errorText?: string) {
       await StreamsApi.addStreamPlayingError(streamId, errorText);
     },
-    updateShow() {
-      const scheduleStore = useScheduleStore();
+    resetShow() {
+      this.show = null;
+    },
+    // showData is pushed on the schedule:<sub radio code name> channel (api ScheduleServer),
+    // on join then each time the show changes. show is null when nothing is on air.
+    updateShow(topicName: string, showData: { show: LiveShow|null }|null) {
+      const subRadioCodeName = topicName.replace(/^schedule:/, '');
 
-      if (!this.stream || !this.stream.is_sub_radio) {
+      // the channel of a previous stream (late message, or not left yet): not for this stream
+      if (!this.stream || this.stream.radio_stream_code_name !== subRadioCodeName) {
         return;
       }
 
-      // secondary streams have no schedule
-      this.show = this.stream && this.stream.is_sub_radio
-        ? scheduleStore.currentShowOnRadio(this.radio.code_name) : null;
+      const show = showData?.show;
+
+      if (!show) {
+        this.show = null;
+        return;
+      }
+
+      const start = DateTime.fromISO(show.start_at);
+      const end = DateTime.fromISO(show.end_at);
+
+      this.show = {
+        title: show.title,
+        host: show.host,
+        picture_url: show.picture_url,
+        start_at: show.start_at,
+        end_at: show.end_at,
+        duration: Math.round(end.diff(start, 'minutes').minutes),
+        hash: `${subRadioCodeName}_${show.id}`,
+        start_overflow: 0,
+        end_overflow: 0,
+        unknown: false
+      };
     },
     connectSocket() {
       if (!this.socket) {
@@ -502,6 +528,8 @@ export const usePlayerStore = defineStore('player', {
           // this.channels = {};
           this.song = {};
           this.listeners = {};
+          // pushed again by the schedule channel on rejoin (ScheduleChannel after_join)
+          this.show = null;
           this.clearSocketTimer();
         });
 
@@ -543,6 +571,12 @@ export const usePlayerStore = defineStore('player', {
     },
     leaveSongChannel(streamId: string) {
       this.leaveChannel(`song:${streamId}`);
+    },
+    joinScheduleChannel(subRadioCodeName: string) {
+      this.joinChannel(`schedule:${subRadioCodeName}`);
+    },
+    leaveScheduleChannel(subRadioCodeName: string) {
+      this.leaveChannel(`schedule:${subRadioCodeName}`);
     },
     joinChannel(topicName: string, innerName: string|null = null) {
       // should not happen but...
@@ -605,8 +639,20 @@ export const usePlayerStore = defineStore('player', {
               this.setListeners(counterData);
             });
 
+            this.channels[topicName].on('current_show', (showData: { show: LiveShow|null }) => {
+              this.updateShow(topicName, showData);
+            });
+
             this.channels[topicName].on('quit', () => {
-              this.setSong({ name: topicName, song: null });
+              if (topicName.startsWith('listeners:')) {
+                this.setListeners({ name: innerName, listeners: 0 });
+              } else if (topicName.startsWith('schedule:')) {
+                // the schedule server stopped: its show is not updated anymore
+                this.updateShow(topicName, null);
+              } else {
+                this.setSong({ name: topicName, song: null });
+              }
+
               this.leaveChannel(topicName);
             });
 
@@ -615,6 +661,8 @@ export const usePlayerStore = defineStore('player', {
               .receive('error', () => {
                 if (topicName.startsWith('listeners:')) {
                   this.setListeners({ name: innerName, listeners: 0 });
+                } else if (topicName.startsWith('schedule:')) {
+                  this.updateShow(topicName, null);
                 } else {
                   this.setSong({ name: topicName, song: null });
                 }
@@ -661,20 +709,23 @@ export const usePlayerStore = defineStore('player', {
       this.channels[topicName].leave();
       delete this.channels[topicName];
 
-      // remove songs when they came from this channel
-      if (!topicName.startsWith('listeners:')) {
-        Object.entries(this.song).forEach(
-          ([key, value]) => {
-            if ((value as SongContainer).topic === topicName) {
-              delete this.song[key];
-            }
-          }
-        );
-      } else {
+      if (topicName.startsWith('listeners:')) {
         Object.entries(this.listeners).forEach(
           ([key, _value]) => {
             if (key === innerName) {
               delete this.listeners[key];
+            }
+          }
+        );
+      } else if (topicName.startsWith('schedule:')) {
+        // without the channel the show would not be updated anymore (only if it is the playing one)
+        this.updateShow(topicName, null);
+      } else {
+        // remove songs when they came from this channel
+        Object.entries(this.song).forEach(
+          ([key, value]) => {
+            if ((value as SongContainer).topic === topicName) {
+              delete this.song[key];
             }
           }
         );
@@ -921,9 +972,9 @@ export const usePlayerStore = defineStore('player', {
         this.radio = radio;
         // state.show = show;
 
-        nextTick(() => {
-          this.updateShow();
-        });
+        // nextTick(() => {
+        //   this.updateShow();
+        // });
       }
     }
   }

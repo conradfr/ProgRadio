@@ -39,7 +39,7 @@ const options = commandLineArgs(optionDefinitions);
 logger.log('info', 'Starting ...');
 
 // no timeout by default in axios: a site that never answers would block a task (and its slot) forever
-axios.defaults.timeout = parseInt(process.env.SCRAPER_HTTP_TIMEOUT_MS, 10) || 30000;
+axios.defaults.timeout = parseInt(process.env.SCRAPER_HTTP_TIMEOUT_MS, 10) || 120000;
 
 // how many radio / sub radio scrapings run at the same time,
 // running them all at once makes the process run out of memory

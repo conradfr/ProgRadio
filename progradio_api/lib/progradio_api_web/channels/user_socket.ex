@@ -4,17 +4,22 @@ defmodule ProgRadioApiWeb.UserSocket do
   # channel joins too (log_join option of each channel)
   use Phoenix.Socket, max_channels_per_transport: 5000, log: :debug
 
-  alias ProgRadioApiWeb.{SongChannel, SongNextChannel, ListenersChannel, ScheduleChannel, ChatChannel}
+  alias ProgRadioApiWeb.{
+    SongChannel,
+    SongNextChannel,
+    ListenersChannel,
+    ScheduleChannel,
+    ChatChannel
+  }
 
   ## Channels
 
   channel "song:*", SongChannel
-  channel "song_next:*", SongNextChannel
   channel "url:*", SongChannel
 
   channel "listeners:*", ListenersChannel
 
-#  channel "schedule:*", ScheduleChannel
+  channel "schedule:*", ScheduleChannel
 
   channel "chat:*", ChatChannel
 

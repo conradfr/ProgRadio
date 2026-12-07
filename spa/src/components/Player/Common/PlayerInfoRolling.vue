@@ -1,5 +1,5 @@
 <template>
-  <div class="player-infos" :class="className" :title="showTitle" @click="gotoRadio">
+  <div class="player-infos" :class="className" @click="gotoRadio">
     <ul :style="infosUlStyle">
       <li>{{ radioName }}</li>
       <li v-if="show">{{ show.title }}</li>
@@ -12,13 +12,8 @@
 import { defineComponent } from 'vue';
 import { mapState } from 'pinia';
 import type { PropType } from 'vue';
-import { DateTime } from 'luxon';
 
 import type { Stream } from '@/types/stream';
-import type { Radio } from '@/types/radio';
-import type { Program } from '@/types/program';
-
-import { TIMEZONE } from '@/config/config';
 
 import { usePlayerStore } from '@/stores/playerStore.ts';
 
@@ -33,19 +28,9 @@ export default defineComponent({
       type: Object as PropType<Stream>,
       required: true
     },
-    radio: {
-      type: Object as PropType<Radio>,
-      default: null,
-      required: false
-    },
-    show: {
-      type: Object as PropType<Program>,
-      default: null,
-      required: false
-    },
   },
   computed: {
-    ...mapState(usePlayerStore, ['currentSong']),
+    ...mapState(usePlayerStore, ['show', 'currentSong']),
     infosUlStyle(): object {
       let animationCount = 1;
 
@@ -69,16 +54,6 @@ export default defineComponent({
       }
 
       return this.stream.name;
-    },
-    showTitle(): string {
-      if (!this.show) {
-        return '';
-      }
-
-      const start = DateTime.fromISO(this.show.start_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
-      const end = DateTime.fromISO(this.show.end_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
-
-      return `${this.show.title} - ${start}-${end}`;
     },
     currentSongTitle() {
       if (!this.currentSong || !this.currentSong[0]) {

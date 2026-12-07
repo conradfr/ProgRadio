@@ -73,10 +73,10 @@ defmodule ProgRadioApi.Application do
           # cron tasks
           ProgRadioApi.Scheduler,
           {Oban, Application.fetch_env!(:progradio_api, Oban)},
-#          Supervisor.child_spec(
-#            {Task, &ProgRadioApi.ScheduleManager.launch_schedule_servers/0},
-#            id: :launch_schedule_servers
-#          ),
+          Supervisor.child_spec(
+            {Task, &ProgRadioApi.ScheduleManager.launch_schedule_servers/0},
+            id: :launch_schedule_servers
+          ),
           ProgRadioApi.Checker.CheckerSupervisor,
           ProgRadioApi.AutoUpdater.AutoUpdaterSupervisor,
           ProgRadioApiWeb.Endpoint
