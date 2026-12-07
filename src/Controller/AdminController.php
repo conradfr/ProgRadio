@@ -118,21 +118,6 @@ class AdminController extends AbstractBaseController
             $radioListeningInCollections[$rl['c_codeName']][] = $rl;
         }
 
-        $collectionsSessions = [];
-        $i = 0;
-        $t = 0;
-        do {
-            foreach ($collections as $collection) {
-                if (isset($radioListeningInCollections[$collection['code_name']][$i])) {
-                    $collectionsSessions[$i][] = $radioListeningInCollections[$collection['code_name']][$i];
-                    $t++;
-                } else {
-                    $collectionsSessions[$i][] = 'empty';
-                }
-            }
-            $i++;
-        } while ($t < count($radioListening));
-
         // sums
 
         $sessionsRadiosSum = array_map(function ($collection) {
@@ -163,10 +148,8 @@ class AdminController extends AbstractBaseController
         return $this->render(
             'default/admin/listening.html.twig', [
             'collections_admin' => $collections,
-            'radio_listening' => $radioListening,
             'radio_collections_listening' => $radioListeningInCollections,
             'streams_listening' => $streamListening,
-            'collections_sessions' => $collectionsSessions,
             'sessions_radios_sum' => $sessionsRadiosSum,
             'sessions_radios_device' => $radioListeningDevices,
             'sessions_radios_total' => $sessionsRadiosTotal,
