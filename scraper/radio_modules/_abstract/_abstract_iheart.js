@@ -2,6 +2,7 @@ import axios from 'axios';
 import * as cheerio from 'cheerio';
 import moment from 'moment-timezone';
 import logger from '../../lib/logger.js';
+import cache from '../../lib/cache.js';
 
 // iHeart station schedule pages (https://<station>.iheart.com/schedule/<weekday>/) are server-side
 // rendered: the data is in window.__PRELOADED_STATE__, in the cache entry
@@ -11,6 +12,10 @@ import logger from '../../lib/logger.js';
 // The pages cover yesterday to the next 6 days.
 // Shows with a showSite have a page at https://<station>.iheart.com/featured/<showSite.slug>/: its
 // .microsite-description is the show description (the page state only has the station one).
+// iHeart's CDN (Fastly) answers 406 to some clients, the production server included at times: a
+// blocked request is retried through the fetcher, which renders the page in a browser. That is slow
+// (~20s a page), so it is only a fallback. Its pages have no .microsite-description: the description
+// is then taken from the meta description (the same text, without the "Full Bio" link).
 
 const stateRegexp = /window\.__PRELOADED_STATE__\s*=\s*(\{.*?\})\s*;?\s*<\/script>/s;
 
@@ -35,19 +40,46 @@ const getHost = (title, name) => {
 // "Get his official bio, social pages, articles and more online!"
 const genericDescriptionRegexp = /official bio, social pages/i;
 
+let scraperConfig = {};
+
+const blockedStatuses = [403, 406, 429];
+
+const fetchHtml = async url => {
+  try {
+    const response = await axios.get(url);
+    return response.data;
+  } catch (error) {
+    if (!blockedStatuses.includes(error.response?.status)) {
+      throw error;
+    }
+
+    logger.log('warn', `iheart - ${url} -> ${error.response.status}, retrying through the fetcher`);
+
+    const fetcherUrl = `${process.env.FETCHER_URL || scraperConfig.fetcher_url}/fetch-html?url=${encodeURIComponent(url)}`;
+
+    // cached: the radio is scraped for several days in a run, they share pages
+    return cache.fetchUrl(fetcherUrl, undefined, {
+      headers: {
+        'Authorization': `Bearer ${process.env.FETCHER_TOKEN || scraperConfig.fetcher_token}`
+      }
+    });
+  }
+};
+
 // featured page url => Promise of the description, shared by every day scraped in the same run
 const descriptions = new Map();
 
 const fetchDescription = async url => {
   try {
-    const response = await axios.get(url);
-    const $ = cheerio.load(response.data);
+    const $ = cheerio.load(await fetchHtml(url));
     const element = $('.microsite-description').first();
 
     // the "Full Bio" link to /featured/<slug>/about/
     element.find('a').remove();
 
-    const description = element.text().replace(/\s+/g, ' ').trim();
+    const description = (element.length > 0 ? element.text() : $('meta[name="description"]').attr('content') || '')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     return description !== '' && !genericDescriptionRegexp.test(description) ? description : null;
   } catch (error) {
@@ -76,8 +108,8 @@ const fetchDay = async (url, weekday) => {
 
   logger.log('info', `fetching ${dayUrl}`);
 
-  const response = await axios.get(dayUrl);
-  const match = response.data.match(stateRegexp);
+  const html = await fetchHtml(dayUrl);
+  const match = typeof html === 'string' ? html.match(stateRegexp) : null;
 
   if (match === null) {
     throw new Error(`no preloaded state in ${dayUrl}`);
@@ -123,7 +155,9 @@ const format = (schedule, dayStart, dayEnd) => {
     .sort((a, b) => a.date_time_start.localeCompare(b.date_time_start));
 };
 
-const getScrap = async (dateObj, url, name) => {
+const getScrap = async (dateObj, url, name, config) => {
+  scraperConfig = config || {};
+
   const pages = {};
   const getPage = async weekday => {
     if (pages[weekday] === undefined) {

@@ -26,7 +26,7 @@ export const MOBILE_MENU_TIMER_CLASSNAME = 'nav-link-timer';
 
 export const DEFAULT_COLLECTION = 'all';
 export const COLLECTION_FAVORITES = 'favorites';
-export const COLLECTION_EXCLUDED_FROM_ALL = ['belgium', 'switzerland', 'international', 'favorites'];
+export const COLLECTION_EXCLUDED_FROM_ALL = ['belgium', 'switzerland', 'international', 'usa', 'canada', 'favorites'];
 export const COLLECTION_ALL = 'all';
 
 export const RADIO_LIST_IGNORE_COUNTRY = 'FR';

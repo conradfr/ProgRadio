@@ -14,7 +14,7 @@
 55 11 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -p lu >> /var/log/cron.log 2>&1
 
 56 11 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -p us >> /var/log/cron.log 2>&1
-57 11 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -p ca >> /var/log/cron.log 2>&1
+58 11 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -p ca >> /var/log/cron.log 2>&1
 
 03 06 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r rfi_afrique >> /var/log/cron.log 2>&1
 08 07 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r rfi_monde >> /var/log/cron.log 2>&1
@@ -30,5 +30,5 @@
 14 17 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -t -p lu >> /var/log/cron.log 2>&1
 
 15 17 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -t -p us >> /var/log/cron.log 2>&1
-16 17 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -t -p ca >> /var/log/cron.log 2>&1
+17 17 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -t -p ca >> /var/log/cron.log 2>&1
 
