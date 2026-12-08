@@ -3,24 +3,26 @@ import * as cheerio from 'cheerio';
 import moment from 'moment-timezone';
 import logger from '../../lib/logger.js';
 
-const dayFr = {
-  1: 'lundi',
-  2: 'mardi',
-  3: 'mercredi',
-  4: 'jeudi',
-  5: 'vendredi',
-  6: 'samedi',
-  7: 'dimanche'
+// Stations of the same site backend (cfyxrimouski.com, chox97.com...): one page lists every show
+// (#podcasts-liste .emission) with its schedule in .horaire:
+//   "Lundi au Vendredi\n\n04h30 à 05h30", "Lundi au vendredi\nde 5h30 à 6h00", "Samedi & Dimanche\nde 12h00 à 17h00",
+//   "Lundi, Samedi et Dimanche\n\n00h00 à 03h00", "21H00 À 00H00" (no days: every day), "" (not scheduled: ignored)
+// and the hosts in the first description paragraph: "AVEC MICHEL TURCOTTE ET FRANÇOIS DUMAS", "Avec Louis-Philippe Guy".
+
+const timezone = 'America/Montreal';
+
+const dayNum = {
+  'lundi': 1,
+  'mardi': 2,
+  'mercredi': 3,
+  'jeudi': 4,
+  'vendredi': 5,
+  'samedi': 6,
+  'dimanche': 7
 };
-
-let scrapedData = [];
-let scraperConfig = {};
-
-// day name => iso weekday
-const dayNum = Object.fromEntries(Object.entries(dayFr).map(([num, day]) => [day, Number(num)]));
 const allDays = Object.values(dayNum);
 
-// "Lundi", "Lundi, Samedi et Dimanche", "Lundi au Vendredi" => iso weekdays, empty if not understood
+// "Lundi", "Lundi, Samedi et Dimanche", "Samedi & Dimanche", "Lundi au Vendredi" => iso weekdays, empty if not understood
 const parseDays = raw => {
   const days = raw.trim().toLowerCase();
   const range = days.match(/^(\S+)\s+au\s+(\S+)$/);
@@ -35,7 +37,7 @@ const parseDays = raw => {
     return allDays.filter(num => from <= to ? num >= from && num <= to : num >= from || num <= to);
   }
 
-  const list = days.split(/\s*,\s*|\s+et\s+/).map(day => dayNum[day]);
+  const list = days.split(/\s*,\s*|\s*&\s*|\s+et\s+/).map(day => dayNum[day]);
 
   return list.includes(undefined) ? [] : list;
 };
@@ -43,8 +45,8 @@ const parseDays = raw => {
 // "04h30 à 05h30", "de 5h30 à 6h00", "21H00 À 00H00"
 const timeRegexp = /(?:\bde\s+)?([0-9]{1,2})\s*h\s*([0-9]{2})\s*à\s*([0-9]{1,2})\s*h\s*([0-9]{2})/i;
 
-// "Lundi au Vendredi\n\n04h30 à 05h30" or "Lundi au vendredi\nde 5h30 à 6h00", days and hours can also be
-// on the same line, no days = every day => [{days, start: [h, m], end: [h, m]}]
+// days and hours on two lines or on the same one, no days = every day
+// => [{days, start: [h, m], end: [h, m]}]
 const parseSchedule = raw => {
   const slots = [];
   let days = null;
@@ -72,28 +74,38 @@ const parseSchedule = raw => {
 // words that stay lowercase: "PATRICK LAGACÉ ET SES COLLABORATEURS" => "Patrick Lagacé et ses collaborateurs"
 const lowercaseWords = ['et', 'ses', 'son', 'sa', 'leur', 'leurs', 'collaborateurs', 'collaboratrices', 'équipe', 'de', 'du', 'des'];
 
-// "PATRICK LAGACÉ" => "Patrick Lagacé", "DAVID-ALEXANDRE" => "David-Alexandre",
-// names not all uppercase are kept as they are
+// word by word, only the all uppercase ones: "LIONEL LEPAGE et LAWRENCE CASSISTA" => "Lionel Lepage et Lawrence Cassista",
+// "DAVID-ALEXANDRE" => "David-Alexandre", "Meeker Guerrier" is kept as it is
 const capitalize = text => {
-  if (text !== text.toUpperCase()) {
-    return text;
-  }
-
-  return text.toLowerCase().replace(/[\p{L}]+/gu, (word, offset) => {
-    if (offset > 0 && lowercaseWords.includes(word)) {
+  return text.replace(/\p{L}+/gu, (word, offset) => {
+    if (word !== word.toUpperCase()) {
       return word;
     }
 
-    return word.charAt(0).toUpperCase() + word.slice(1);
+    const lower = word.toLowerCase();
+
+    if (offset > 0 && lowercaseWords.includes(lower)) {
+      return lower;
+    }
+
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
   });
 };
 
-// first paragraph "AVEC MICHEL TURCOTTE, DAVID-ALEXANDRE MARIER ET FRANÇOIS DUMAS" or "Avec Louis-Philippe Guy"
-// => {host, description (the other paragraphs)}
+// first paragraph "AVEC DIANE BOUCHARD DU LUNDI AU VENDREDI" => host "Diane Bouchard", the other paragraphs are the description
 const parseDescription = paragraphs => {
   const texts = (paragraphs || []).map(text => text.replace(/\s+/g, ' ').trim()).filter(text => text !== '');
   const match = texts.length > 0 ? texts[0].match(/^avec\s+(.+)$/i) : null;
-  const host = match !== null ? capitalize(match[1].trim()) : null;
+
+  let host = null;
+
+  if (match !== null) {
+    host = match[1]
+      .replace(/\s+(?:du|le|les|chaque)\s+(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b.*$/i, '')
+      .trim();
+    host = capitalize(host);
+  }
+
   const description = (match !== null ? texts.slice(1) : texts).join(' ');
 
   return {
@@ -102,16 +114,18 @@ const parseDescription = paragraphs => {
   };
 };
 
-const format = async dateObj => {
+const format = (scrapedData, dateObj, url, name) => {
   const day = moment(dateObj).startOf('day');
   const at = ([hour, minute]) => moment(day).hour(hour).minute(minute).second(0).millisecond(0);
   const starts = new Set();
+  const cleanedData = [];
 
-  const cleanedData = scrapedData.reduce(function (prev, entry) {
+  scrapedData.forEach(entry => {
     if (!entry.datetime_raw || entry.datetime_raw.trim() === '' || !entry.title) {
-      return prev;
+      return;
     }
 
+    const title = entry.title.replace(/\s+/g, ' ').trim();
     const { host, description } = parseDescription(entry.description);
 
     parseSchedule(entry.datetime_raw)
@@ -125,33 +139,29 @@ const format = async dateObj => {
           endDateTime.add(1, 'days');
         }
 
-        // the page can have two shows at the same time (Samedi 12h00 Top succès and Génération): keep the first
+        // the page can have two shows at the same time: keep the first one
         if (starts.has(startDateTime.valueOf())) {
-          logger.log('warn', `cfyxrimouski - ${entry.title.trim()}: another show already starts at ${startDateTime.format('HH:mm')}`);
+          logger.log('warn', `${name} - ${title}: another show already starts at ${startDateTime.format('HH:mm')}`);
           return;
         }
 
         starts.add(startDateTime.valueOf());
 
-        prev.push({
+        cleanedData.push({
           'date_time_start': startDateTime.toISOString(),
           'date_time_end': endDateTime.toISOString(),
-          'title': entry.title.trim(),
+          'title': title,
           'host': host,
-          'img': entry.img ? new URL(entry.img, 'https://www.cfyxrimouski.com').href : null,
+          'img': entry.img ? new URL(entry.img, url).href : null,
           'description': description
         });
       });
+  });
 
-    return prev;
-  }, []);
-
-  return Promise.resolve(cleanedData.sort((a, b) => a.date_time_start.localeCompare(b.date_time_start)));
+  return cleanedData.sort((a, b) => a.date_time_start.localeCompare(b.date_time_start));
 };
 
-const fetch = async dateObj => {
-  const url = `https://www.cfyxrimouski.com/programmation`;
-
+const fetch = async url => {
   logger.log('info', `fetching ${url}`);
 
   const response = await axios.get(url);
@@ -174,29 +184,19 @@ const fetch = async dateObj => {
     ]
   });
 
-  if (data && data.shows) {
-    scrapedData = data.shows;
-  }
-
-  return Promise.resolve(true);
+  return data?.shows || [];
 };
 
-const fetchAll = dateObj => {
+const getScrap = async (dateObj, url, name) => {
   dateObj.locale('fr');
-  dateObj.tz('America/Montreal');
-  return fetch(dateObj);
+  dateObj.tz(timezone);
+
+  const scrapedData = await fetch(url);
+
+  return format(scrapedData, dateObj, url, name);
 };
 
-const getScrap = (dateObj, _sub_radio, config) => {
-  scraperConfig = config || {};
-
-  return fetchAll(dateObj)
-    .then(() => {
-      return format(dateObj);
-    });
-};
 export default {
-  getName: 'cfyxrimouski',
   supportTomorrow: true,
   getScrap
 };
