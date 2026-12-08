@@ -1,173 +1,144 @@
-// adapted from lessentielradio.js
-
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import moment from 'moment-timezone';
 import logger from '../../lib/logger.js';
 
-let scrapedData = [];
+// https://rouge.ch/programme/ is the weekly grid, one tab per day (Lundi...Dimanche):
+//   <p><img></p> <h3>6/9 Camille et sa bande</h3> <ul><li>6H07 | L'info qui réveille</li>...</ul> (x3)
+// the weekend tabs only have <h3>HITS NON STOP !</h3>, with no hours: one entry for the whole day.
+// The "Nos émissions" sidebar has the hosts: "6/9 Rouge Matin (Vincent, Camille et Tom)".
+
+const url = 'https://rouge.ch/programme/';
+const timezone = 'Europe/Zurich';
 
 const dayFr = {
-  1: 'lundi',
-  2: 'mardi',
-  3: 'mercredi',
-  4: 'jeudi',
-  5: 'vendredi',
-  6: 'samedi',
-  7: 'dimanche'
+  'lundi': 1,
+  'mardi': 2,
+  'mercredi': 3,
+  'jeudi': 4,
+  'vendredi': 5,
+  'samedi': 6,
+  'dimanche': 7
 };
 
-const format = dateObj => {
-  dateObj.tz('Europe/Zurich');
-  dateObj.locale('fr');
+// "6/9 Camille et sa bande" => {start: 6, end: 9, title: "Camille et sa bande"}
+const showRegexp = /^([0-9]{1,2})\s*\/\s*([0-9]{1,2})\s*-?\s*(.+)$/;
+// "6H07 | L'info qui réveille", "7h55 | Le classique Rouge"
+const sectionRegexp = /^([0-9]{1,2})\s*h\s*([0-9]{2})\s*\|\s*(.+)$/i;
 
-  const cleanedData = scrapedData.reduce(function (prev, entry) {
-    let time = [];
+const clean = text => (text || '').replace(/\s+/g, ' ').trim();
 
-    let datetime_raw = Array.isArray(entry.datetime_raw) ? entry.datetime_raw[0] : entry.datetime_raw;
+// "?_t=1749106454" cache buster
+const getImg = img => img ? img.replace(/\?.*$/, '') : null;
 
-    if (!datetime_raw || !entry.title) {
-      return prev;
+// "HITS NON STOP !" => "Hits non stop !"
+const getTitle = title => title === title.toUpperCase() ? title.charAt(0) + title.slice(1).toLowerCase() : title;
+
+const at = (day, hour, minute = 0) => moment(day).hour(hour).minute(minute).second(0).millisecond(0);
+
+// "6/9" => "Vincent, Camille et Tom"
+const getHosts = $ => {
+  const hosts = {};
+
+  $('h2:contains("Nos émissions")').closest('div').find('li').each((i, li) => {
+    const match = clean($(li).text()).match(/^([0-9]{1,2})\s*\/\s*([0-9]{1,2}).*\(([^)]+)\)\s*$/);
+
+    if (match !== null) {
+      hosts[`${Number(match[1])}/${Number(match[2])}`] = clean(match[3]);
+    }
+  });
+
+  return hosts;
+};
+
+const format = ($, dateObj) => {
+  const dayNum = dateObj.isoWeekday();
+  const tabIndex = $('.et_pb_tabs_controls li').toArray()
+    .findIndex(li => dayFr[clean($(li).text()).toLowerCase()] === dayNum);
+
+  if (tabIndex === -1) {
+    logger.log('error', `rouge - no tab for day ${dayNum}`);
+    return [];
+  }
+
+  const day = moment(dateObj).startOf('day');
+  const hosts = getHosts($);
+  const shows = [];
+  let img = null;
+
+  $('.et_pb_tab').eq(tabIndex).find('.et_pb_tab_content').children().each((i, el) => {
+    const element = $(el);
+
+    // the image is before the title of its show
+    if (element.is('p') && element.find('img').length > 0) {
+      img = getImg(element.find('img').first().attr('src'));
+      return;
     }
 
-    let regexp = new RegExp(/^Du\s(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\sau\s(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche), de ([0-9]{1,2})[:]([0-9]{2})\sà\s([0-9]{1,2})[:]([0-9]{2})/);
-    let match = datetime_raw.match(regexp);
-
-    if (match === null) {
-      // maybe it's weekend
-      regexp = new RegExp(/^Le week-end, de ([0-9]{1,2})[:]([0-9]{2})\sà\s([0-9]{1,2})[:]([0-9]{2})/);
-      match = datetime_raw.match(regexp);
-
-      if (match !== null) {
-        // not week-end ?
-        const dayNum = dateObj.isoWeekday();
-        if (dayNum !== 6 && dayNum !== 7) {
-          return prev;
-        }
-
-        time = [match[1], match[2], match[3], match[4]];
-      }
-    } else {
-      // not in day interval
-      const dayNum = dateObj.isoWeekday();
-      if (dayNum < dayFr[match[1]] || dayNum > dayFr[match[2]]) {
-        return prev;
-      }
-
-      time = [match[3], match[4], match[5], match[6]];
-    }
-
-    // maybe it's just one day
-    if (match === null) {
-      regexp = new RegExp(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche), de ([0-9]{1,2})[:]([0-9]{2})\sà\s([0-9]{1,2})[:]([0-9]{2})/);
-      match = datetime_raw.match(regexp);
+    if (element.is('h3')) {
+      const title = clean(element.text());
+      const match = title.match(showRegexp);
 
       if (match === null) {
-        return prev;
+        // no hours: the whole day ("HITS NON STOP !")
+        shows.push({
+          'date_time_start': at(day, 0).toISOString(),
+          'date_time_end': moment(day).add(1, 'days').toISOString(),
+          'title': getTitle(title),
+          'img': img,
+          'sections': []
+        });
+      } else {
+        const start = at(day, Number(match[1]));
+        const end = at(day, Number(match[2]));
+
+        if (!end.isAfter(start)) {
+          end.add(1, 'days');
+        }
+
+        shows.push({
+          'date_time_start': start.toISOString(),
+          'date_time_end': end.toISOString(),
+          'title': clean(match[3]),
+          'host': hosts[`${Number(match[1])}/${Number(match[2])}`] || null,
+          'img': img,
+          'sections': []
+        });
       }
 
-      time = [match[2], match[3], match[4], match[5]];
+      img = null;
+      return;
     }
 
-    let startDateTime = moment(dateObj);
-    startDateTime.hour(time[0]);
-    startDateTime.minute(time[1]);
-    startDateTime.second(0);
+    // the segments of the last show
+    if (element.is('ul') && shows.length > 0) {
+      const show = shows[shows.length - 1];
 
-    const endDateTime = moment(dateObj);
-    endDateTime.hour(time[2]);
-    endDateTime.minute(time[3]);
-    endDateTime.second(0);
+      element.find('li').each((j, li) => {
+        const match = clean($(li).text()).match(sectionRegexp);
 
-    // end at midnight etc
-    if (time[2] < time[0]) {
-      endDateTime.add(1, 'days');
+        if (match !== null) {
+          show.sections.push({
+            'date_time_start': at(day, Number(match[1]), Number(match[2])).toISOString(),
+            'title': match[3]
+          });
+        }
+      });
     }
+  });
 
-    const newEntry = {
-      'date_time_start': startDateTime.toISOString(),
-      'date_time_end': endDateTime.toISOString(),
-      'img': `https://www.rouge.ch${entry.img}`,
-      'title': entry.title.trim(),
-      //'host': entry.host.join(', '),
-      // 'description': entry.description.join(' '),
-    };
-
-    if (entry.description && entry.description.length > 0) {
-      newEntry.description = entry.description[0].trim();
-    }
-
-    prev.push(newEntry);
-    return prev;
-  }, []);
-
-  return Promise.resolve(cleanedData);
+  return shows;
 };
 
-// the website used to return a 500 with the content, so the response is used whatever the status
-const getPage = async url => {
-  const response = await axios.get(url, { validateStatus: () => true });
-  return cheerio.load(response.data);
-};
-
-const fetchShow = async url => {
-  try {
-    const $ = await getPage(url);
-    const article = $('.article').first();
-
-    return {
-      'datetime_raw': article.find('.wrap .program-date').first().text(),
-      'description': article.find('p').toArray().map(p => $(p).text()),
-      //'host': ['h4']
-    };
-  } catch (error) {
-    logger.log('error', `rouge - error fetching show ${url}: ${error.message}`);
-    return {};
-  }
-};
-
-const fetch = async dateObj => {
-  scrapedData = [];
-  dateObj.tz('Europe/Zurich');
+const getScrap = async dateObj => {
+  dateObj.tz(timezone);
   dateObj.locale('fr');
 
-  const url = 'https://rouge.ch/programme/';
+  logger.log('info', `fetching ${url}`);
 
-  const day = dayFr[dateObj.isoWeekday()];
+  const response = await axios.get(url);
 
-  logger.log('info', `fetching ${url} (${day})`);
-
-  const $ = await getPage(url);
-
-  for (const el of $(`.layout-bloc.${day}`).toArray()) {
-    const item = $(el);
-    const link = item.find('a.whole-div-link').first().attr('href');
-
-    const entry = {
-      'img': item.find('img.list-img-thumb').first().attr('src'),
-      'title': item.find('h2').first().text(),
-      // 'datetime_raw': '.program-date'
-    };
-
-    if (link) {
-      Object.assign(entry, await fetchShow(new URL(link, url).href));
-    }
-
-    scrapedData.push(entry);
-  }
-
-  return true;
-};
-
-const fetchAll = dateObj => {
-  return fetch(dateObj);
-};
-
-const getScrap = dateObj => {
-  return fetchAll(dateObj)
-    .then(() => {
-      return format(dateObj);
-    });
+  return format(cheerio.load(response.data), dateObj);
 };
 
 export default {
