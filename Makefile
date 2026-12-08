@@ -71,6 +71,19 @@ db-import:
 		-c "VACUUM FULL section_entry;" \
 		-c "VACUUM FULL listening_session;"
 
+# light dump (pgsql-backup-light.sh: history tables already trimmed), from ./sql
+# the newest *.light.*.sql.gz by default, or a given file name: make db-import-light f=progradio_prod.light.07-12-2026-030000.sql.gz
+# ownership statements are dropped: dumps made before --no-owner reference the prod role
+db-import-light:
+	@$(eval f ?=)
+	@$(DB_CONT) sh -c 'file="$(f)"; \
+		if [ -z "$$file" ]; then file=$$(ls -1t /var/tmp/sql/*.light.*.sql.gz 2>/dev/null | head -n 1); else file="/var/tmp/sql/$$file"; fi; \
+		if [ -z "$$file" ] || [ ! -f "$$file" ]; then echo "No light dump found in ./sql"; exit 1; fi; \
+		echo "Importing $$file"; \
+		psql -d postgres -U postgres -c "DROP DATABASE IF EXISTS progradio;" && \
+		psql -d postgres -U postgres -c "CREATE DATABASE progradio;" && \
+		gunzip -c "$$file" | sed -E "/^ALTER .+ OWNER TO [^ ]+;$$/d" | psql -d progradio -U postgres -q -v ON_ERROR_STOP=1 > /dev/null'
+
 ## —— API ———————————————————————————————————————————————————————————————
 
 api-dev:

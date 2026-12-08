@@ -1,4 +1,5 @@
 import axios from 'axios';
+import * as cheerio from 'cheerio';
 import moment from 'moment-timezone';
 import logger from '../../lib/logger.js';
 
@@ -8,6 +9,8 @@ import logger from '../../lib/logger.js';
 // A weekday page goes from the first show of that day (not midnight, ~5am) to the first show of the
 // next day: a full local day needs the previous weekday page as well.
 // The pages cover yesterday to the next 6 days.
+// Shows with a showSite have a page at https://<station>.iheart.com/featured/<showSite.slug>/: its
+// .microsite-description is the show description (the page state only has the station one).
 
 const stateRegexp = /window\.__PRELOADED_STATE__\s*=\s*(\{.*?\})\s*;?\s*<\/script>/s;
 
@@ -25,6 +28,46 @@ const getHost = (title, name) => {
   }
 
   return title.includes(name) ? name : null;
+};
+
+// iHeart placeholder when the show has no description:
+// "Want to know more about X? Get their official bio, social pages & articles on iHeartRadio"
+// "Get his official bio, social pages, articles and more online!"
+const genericDescriptionRegexp = /official bio, social pages/i;
+
+// featured page url => Promise of the description, shared by every day scraped in the same run
+const descriptions = new Map();
+
+const fetchDescription = async url => {
+  try {
+    const response = await axios.get(url);
+    const $ = cheerio.load(response.data);
+    const element = $('.microsite-description').first();
+
+    // the "Full Bio" link to /featured/<slug>/about/
+    element.find('a').remove();
+
+    const description = element.text().replace(/\s+/g, ' ').trim();
+
+    return description !== '' && !genericDescriptionRegexp.test(description) ? description : null;
+  } catch (error) {
+    logger.log('warn', `iheart - error fetching description ${url}: ${error.message}`);
+    return null;
+  }
+};
+
+const getDescription = (url, slug) => {
+  if (!slug) {
+    return Promise.resolve(null);
+  }
+
+  const featuredUrl = `${new URL(url).origin}/featured/${slug}/`;
+
+  if (!descriptions.has(featuredUrl)) {
+    descriptions.set(featuredUrl, fetchDescription(featuredUrl));
+  }
+
+  return descriptions.get(featuredUrl);
 };
 
 // returns {timeZone, schedule}
@@ -73,7 +116,8 @@ const format = (schedule, dayStart, dayEnd) => {
         'date_time_end': moment(entry.stopDate).toISOString(),
         'title': title,
         'host': getHost(title, entry.name),
-        'img': entry.showSite?.configByLookup?.sections?.general?.thumbnail_image?.asset?.href || null
+        'img': entry.showSite?.configByLookup?.sections?.general?.thumbnail_image?.asset?.href || null,
+        'slug': entry.showSite?.slug || null
       };
     })
     .sort((a, b) => a.date_time_start.localeCompare(b.date_time_start));
@@ -106,7 +150,15 @@ const getScrap = async (dateObj, url, name) => {
 
   const [previousPage, page] = [await getPage(previousWeekday), await getPage(weekday)];
 
-  return format([...previousPage.schedule, ...page.schedule], dayStart, dayEnd);
+  const shows = format([...previousPage.schedule, ...page.schedule], dayStart, dayEnd);
+
+  // one at a time, the same show often fills several slots (cached)
+  for (const show of shows) {
+    show.description = await getDescription(url, show.slug);
+    delete show.slug;
+  }
+
+  return shows;
 };
 
 export default {
