@@ -46,7 +46,7 @@ final class Version20261209173416 extends AbstractMigration
         $subRadios = [
             [
                 'code_name' => 'newyork',
-                'name' => $name . ' Bloomberg New York, NY 1130 AM',
+                'name' => $name . ' New York, NY 1130 AM',
                 'main' => 'true',
                 'radio_id' => $radioId,
                 'sub_radio' => true,
@@ -55,7 +55,7 @@ final class Version20261209173416 extends AbstractMigration
             ],
             [
                 'code_name' => 'washington',
-                'name' => $name . ' Bloomberg Washington DC 99.1/105.7 FM',
+                'name' => $name . ' Washington DC 99.1/105.7 FM',
                 'main' => 'false',
                 'radio_id' => $radioId,
                 'sub_radio' => true,
@@ -64,7 +64,7 @@ final class Version20261209173416 extends AbstractMigration
             ],
             [
                 'code_name' => 'boston',
-                'name' => $name . ' Bloomberg Radio Boston 92.9 FM',
+                'name' => $name . ' Boston 92.9 FM',
                 'main' => 'false',
                 'radio_id' => $radioId,
                 'sub_radio' => true,
