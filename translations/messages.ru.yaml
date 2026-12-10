@@ -191,6 +191,7 @@ page:
         find_youtube: Найти на Youtube
         find_itunes: Найти на iTunes
         current_song: Сейчас играет
+        current_show: Текущая передача
         history: 'Последние треки'
         about: О радиостанции
         schedule: Программа передач

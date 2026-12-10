@@ -191,6 +191,7 @@ page:
         find_youtube: Søg på Youtube
         find_itunes: Søg på iTunes
         current_song: Aktuelt nummer
+        current_show: Aktuelt program
         history: 'Seneste numre'
         about: Om radiostationen
         schedule: Programmer

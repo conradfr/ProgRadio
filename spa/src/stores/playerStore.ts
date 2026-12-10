@@ -5,7 +5,7 @@ import { values } from '@/utils/collectionUtils';
 
 import type { Radio } from '@/types/radio';
 import type { Stream } from '@/types/stream';
-import type { Program, LiveShow } from '@/types/program';
+import type { Programs, Program, LiveShow } from '@/types/program';
 import type { SongContainer, SongHistory, Songs } from '@/types/song';
 import type { Listeners } from '@/types/listeners';
 import type { ListeningSession } from '@/types/listening_session';
@@ -51,6 +51,7 @@ interface State {
   prevStream: Stream|null
   prevRadio: Radio|null
   song: Songs
+  shows: Shows
   songHistory: SongHistory
   listeners: Listeners
   flux: any
@@ -86,6 +87,7 @@ export const usePlayerStore = defineStore('player', {
     prevRadio: cache.hasCache(config.PREV_RADIO_PLAYED)
       ? cache.getCache(config.PREV_RADIO_PLAYED) : null,
     show: null,
+    shows: {},
     song: {},
     songHistory: {},
     listeners: {},
@@ -140,6 +142,15 @@ export const usePlayerStore = defineStore('player', {
       }
 
       return this.liveSong(state.stream, state.radio);
+    },
+    currentShow(state): [string|null, string|null] | null {
+      if (!state.stream || !state.stream.radio_stream_code_name
+        || !Object.prototype.hasOwnProperty.call(state.shows, state.stream.radio_stream_code_name)
+        || !Object.prototype.hasOwnProperty.call(state.shows[state.stream.radio_stream_code_name], 'show')) {
+        return null;
+      }
+
+      return state.shows[state.stream.radio_stream_code_name].show;
     },
   },
   actions: {
@@ -265,12 +276,6 @@ export const usePlayerStore = defineStore('player', {
       }
     },
     play({ stream, radio = null }: { stream: Stream, radio: Radio|null }) {
-      // same sub radio again (stop / play): its channel is not joined again, so the show is
-      // not pushed again: keep it
-      if (!this.stream || this.stream.radio_stream_code_name !== stream.radio_stream_code_name) {
-        this.show = null;
-      }
-
       this.radio = radio;
       this.stream = stream;
       this.playing = PlayerStatus.Loading;
@@ -453,40 +458,31 @@ export const usePlayerStore = defineStore('player', {
     async setStreamPlayingError(streamId: string, errorText?: string) {
       await StreamsApi.addStreamPlayingError(streamId, errorText);
     },
-    resetShow() {
-      this.show = null;
-    },
     // showData is pushed on the schedule:<sub radio code name> channel (api ScheduleServer),
     // on join then each time the show changes. show is null when nothing is on air.
     updateShow(topicName: string, showData: { show: LiveShow|null }|null) {
       const subRadioCodeName = topicName.replace(/^schedule:/, '');
 
-      // the channel of a previous stream (late message, or not left yet): not for this stream
-      if (!this.stream || this.stream.radio_stream_code_name !== subRadioCodeName) {
-        return;
+      let show = null;
+
+      if (showData?.show) {
+        show = {
+          title: showData?.show.title,
+          host: showData?.show.host,
+          picture_url: showData?.show.picture_url,
+          start_at: showData?.show.start_at,
+          end_at: showData?.show.end_at,
+          // duration: Math.round(end.diff(start, 'minutes').minutes),
+          hash: showData?.show.hash,
+          // start_overflow: 0,
+          // end_overflow: 0,
+          // unknown: false
+        };
       }
 
-      const show = showData?.show;
-
-      if (!show) {
-        this.show = null;
-        return;
-      }
-
-      const start = DateTime.fromISO(show.start_at);
-      const end = DateTime.fromISO(show.end_at);
-
-      this.show = {
-        title: show.title,
-        host: show.host,
-        picture_url: show.picture_url,
-        start_at: show.start_at,
-        end_at: show.end_at,
-        duration: Math.round(end.diff(start, 'minutes').minutes),
-        hash: `${subRadioCodeName}_${show.id}`,
-        start_overflow: 0,
-        end_overflow: 0,
-        unknown: false
+      this.shows = {
+        ...this.shows,
+        [subRadioCodeName]: markRaw({ topicName, show })
       };
     },
     connectSocket() {
@@ -529,7 +525,6 @@ export const usePlayerStore = defineStore('player', {
           this.song = {};
           this.listeners = {};
           // pushed again by the schedule channel on rejoin (ScheduleChannel after_join)
-          this.show = null;
           this.clearSocketTimer();
         });
 

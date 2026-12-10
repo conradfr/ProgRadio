@@ -302,7 +302,7 @@
                     <div
                       class="radio-page-streams-one mb-1 mb-sm-2 d-flex align-items-center justify-content-center justify-content-sm-start"
                       style="min-height: 45px"
-                      @vue:mounted="$el.classList.remove('d-none'); init({ topic: '{{- stream_macros.topic(stream) -}}', radioOrStreamId: '{{- stream_macros.radioOrStreamId(stream) -}}', chatTopic: '{{- stream_macros.chatTopic(stream) -}}', {% if song is defined and song is not null %} song: {{ song|json_encode }},{% endif %} historyUrl: '{{- url('song_history', {'_locale': app.request.locale, 'stream': stream.id}) -}}'})">
+                      @vue:mounted="$el.classList.remove('d-none'); init({ topic: '{{- stream_macros.topic(stream) -}}', radioOrStreamId: '{{- stream_macros.radioOrStreamId(stream) -}}', chatTopic: '{{- stream_macros.chatTopic(stream) -}}', scheduleTopic: {{- stream_macros.scheduleTopic(stream) -}},{% if song is defined and song is not null %} song: {{ song|json_encode }},{% endif %} historyUrl: '{{- url('song_history', {'_locale': app.request.locale, 'stream': stream.id}) -}}'})">
                       <div>
                         <div
                           v-if="playing === PLAYER_STATE_STOPPED"
@@ -389,9 +389,9 @@
         <!-- LIVE SONG -->
 
         <div class="stream-block mb-2 mb-sm-3 p-sm-3 p-2 rounded border"
-             {% if (song is not defined or song is empty) and (song_history is not defined or song_history is empty) %}v-if="song !== null" v-cloak{% endif %}
+             {% if (song is not defined or song is empty or song.title is empty) and (song_history is not defined or song_history is empty) %}v-if="song !== null" v-cloak{% endif %}
              v-scope>
-          {% if (song is defined and song is not empty) %}
+          {% if (song is defined and song is not empty and song.title is not empty) %}
             <div class="d-flex align-items-stretch" v-if="!song">
               <div class="me-3 live-song-cover text-start">
                 <img class="mx-auto"
@@ -449,10 +449,10 @@
             </div>
             <div class="d-flex flex-column justify-content-sm-between justify-content-around pt-2 pb-0">
               <div class="d-none d-sm-inline-flex align-items-center text-muted gap-2">
-                <span class="live-song-dot"></span> {{ 'page.stream.current_song'|trans }}
+                <span class="live-song-dot"></span> {{ 'page.stream.current_song'|trans }}bbb
               </div>
               <div>
-                {% verbatim %}&nbsp;{{ song }}{% endverbatim %}&nbsp;&nbsp;
+                {% verbatim %}{{ song }}{% endverbatim %}&nbsp;&nbsp;
                 <i class="bi cursor-pointer" v-scope="{ hover: false }"
                   :class="hover ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'"
                   @mouseenter="hover = true"
@@ -500,6 +500,32 @@
 
           <div id="song-history">
             {{ include('default/song_history.html.twig') }}
+          </div>
+        </div>
+
+        <!-- LIVE SHOW -->
+
+        <div class="stream-block mb-2 mb-sm-3 p-sm-3 p-2 rounded border"
+             {% if true %}v-if="!song && show !== null" v-cloak{% endif %}
+             v-scope>
+          <div class="d-flex align-items-stretch">
+            <div class="me-3 live-song-cover text-start">
+              <img class="mx-auto" :src="show.picture_url || '/img/stream-placeholder.png'">
+            </div>
+            <div class="d-flex flex-column justify-content-sm-between justify-content-around pt-2 pb-0">
+              <div class="d-none d-sm-inline-flex align-items-center text-muted gap-2">
+                <span class="live-song-dot"></span> {{ 'page.stream.current_show'|trans }}
+              </div>
+              <div>
+                <strong>{% verbatim %}{{ show.title }}{% endverbatim %}</strong>
+                <span v-if="show.host"><br><small>{% verbatim %}{{ show.host }}{% endverbatim %}</small></span>
+              </div>
+              <div>
+                {% verbatim %}
+                    {{ formatShowTime(show.start_at) }} - {{ formatShowTime(show.end_at) }}
+                {% endverbatim %}
+              </div>
+            </div>
           </div>
         </div>
 

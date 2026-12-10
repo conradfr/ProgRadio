@@ -191,6 +191,7 @@ page:
         find_youtube: Szukaj na Youtube
         find_itunes: Szukaj w iTunes
         current_song: Aktualny utwór
+        current_show: Aktualna audycja
         history: 'Ostatnie utwory'
         about: 'O stacji radiowej'
         schedule: 'Ramówka'

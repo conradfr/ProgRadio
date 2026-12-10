@@ -191,6 +191,7 @@ page:
         find_youtube: بحث في اليوتيوب
         find_itunes: بحث في آيتونز
         current_song: الأغنية الحالية
+        current_show: البرنامج الحالي
         history: 'آخر الأغاني'
         about: 'حول الإذاعة'
         schedule: 'البرامج'

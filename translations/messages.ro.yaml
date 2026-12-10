@@ -191,6 +191,7 @@ page:
         find_youtube: Caută pe Youtube
         find_itunes: Caută pe iTunes
         current_song: Piesa curentă
+        current_show: Emisiunea curentă
         history: 'Ultimele piese'
         about: 'Despre radio'
         schedule: 'Programe'

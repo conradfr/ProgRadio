@@ -191,6 +191,7 @@ page:
         find_youtube: Keresés a YouTube-on
         find_itunes: Keresés az iTunes-ban
         current_song: Aktuális dal
+        current_show: Aktuális műsor
         history: 'Utolsó dalok'
         about: 'A rádióról'
         schedule: 'Műsor'

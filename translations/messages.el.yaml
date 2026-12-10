@@ -191,6 +191,7 @@ page:
         find_youtube: Αναζήτηση στο YouTube
         find_itunes: Αναζήτηση στο iTunes
         current_song: Τρέχον τραγούδι
+        current_show: Τρέχουσα εκπομπή
         history: 'Τελευταία τραγούδια'
         about: 'Σχετικά με τον σταθμό'
         schedule: 'Πρόγραμμα'

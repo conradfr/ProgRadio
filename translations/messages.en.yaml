@@ -191,6 +191,7 @@ page:
         find_youtube: Find on Youtube
         find_itunes: Find on iTunes
         current_song: Current song
+        current_show: Currently in the air
         history: 'Last songs'
         about: About the radio
         schedule: Schedule

@@ -98,7 +98,7 @@ export default defineComponent({
     playing() {
       this.updateTitle();
     },
-    playingShow() {
+    currentShow() {
       this.updateTitle();
     },
     currentSong() {
@@ -110,9 +110,9 @@ export default defineComponent({
     ...mapState(useScheduleStore, ['displayCategoryFilter', 'rankedRadios']),
     ...mapState(usePlayerStore, {
       playingRadio: 'radio',
-      playingShow: 'show',
       playing: 'playing',
-      currentSong: 'currentSong'
+      currentSong: 'currentSong',
+      currentShow: 'currentShow'
     }),
   },
   methods: {
@@ -139,8 +139,8 @@ export default defineComponent({
           preTitle += `${this.currentSong[0]} - `;
         }
 
-        if (this.playingShow) {
-          preTitle += `${this.playingShow.title} - `;
+        if (this.curentShow && this.currentShow.title) {
+          preTitle += `${this.currentShow.title} - `;
         }
 
         preTitle += `${this.playingRadio.name} - `;

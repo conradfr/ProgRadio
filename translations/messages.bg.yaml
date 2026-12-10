@@ -191,6 +191,7 @@ page:
         find_youtube: Търси в Youtube
         find_itunes: Търси в iTunes
         current_song: Текуща песен
+        current_show: Текущо предаване
         history: 'Последни песни'
         about: За радиостанцията
         schedule: Програма

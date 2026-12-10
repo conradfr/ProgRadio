@@ -4,7 +4,7 @@ defmodule ProgRadioApi.ScheduleServer do
   require Logger
   alias ProgRadioApi.TaskSupervisor
   alias ProgRadioApi.Repo
-  alias ProgRadioApi.{ScheduleEntry, Stream}
+  alias ProgRadioApi.{Radio, ScheduleEntry, Stream}
 
   # the refresh happens a bit after a show starts / ends, so that the boundary is surely passed
   @refresh_delta 2_000
@@ -97,8 +97,11 @@ defmodule ProgRadioApi.ScheduleServer do
       )
 
     # on overlapping entries the show that started last is the one on air
+    # the radio is joined for the hash, computed the same way as the schedule's (ProgRadioApi.Schedule)
     show =
       from([se, s] in entries,
+        join: r in Radio,
+        on: r.id == se.radio_id,
         where: se.date_time_start <= ^now and se.date_time_end > ^now,
         order_by: [desc: se.date_time_start],
         limit: 1,
@@ -108,7 +111,15 @@ defmodule ProgRadioApi.ScheduleServer do
           host: se.host,
           picture_url: se.picture_url,
           start_at: se.date_time_start,
-          end_at: se.date_time_end
+          end_at: se.date_time_end,
+          hash:
+            fragment(
+              "MD5(CONCAT(?,?,?,?))",
+              r.code_name,
+              se.title,
+              se.date_time_start,
+              s.radio_stream_code_name
+            )
         }
       )
       |> Repo.one()

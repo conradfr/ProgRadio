@@ -191,6 +191,7 @@ page:
         find_youtube: Sök på Youtube
         find_itunes: Sök på iTunes
         current_song: Aktuell låt
+        current_show: Aktuellt program
         history: 'Senaste låtarna'
         about: Om radiokanalen
         schedule: Program

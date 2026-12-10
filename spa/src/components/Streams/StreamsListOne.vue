@@ -16,6 +16,9 @@
       <div v-if="!hover && currentSong" class="streams-one-song">
         <span class="note-title">♫</span>&nbsp;{{ currentSong }}
       </div>
+      <div v-else-if="!hover && !currentSong && currentShow" class="streams-one-song">
+        {{ currentShow }}
+      </div>
       <div v-else-if="tags || genres" v-once class="streams-one-tags">
         <span v-for="genre in genres" :key="genre"
               class="badge badge-inverse"
@@ -124,6 +127,7 @@ export default defineComponent({
   data(): {
     PlayerStatus: any,
     currentSong: string|null,
+    currentShow: string|null,
     hover: boolean,
     code_all: string,
     code_last: string,
@@ -136,6 +140,7 @@ export default defineComponent({
     return {
       PlayerStatus,
       currentSong: null,
+      currentShow: null,
       hover: false,
       code_all: config.STREAMING_CATEGORY_ALL,
       code_last: config.STREAMING_CATEGORY_LAST,
@@ -149,6 +154,11 @@ export default defineComponent({
   beforeMount() {
     if (this.song[this.stream.id] && this.song[this.stream.id].song) {
       this.currentSong = PlayerUtils.formatSong(this.song[this.stream.id].song);
+    }
+
+    if (this.stream.radio_stream_code_name && this.shows[this.stream.radio_stream_code_name]
+      && this.shows[this.stream.radio_stream_code_name].show) {
+      this.currentShow = this.shows[this.stream.radio_stream_code_name].show.title || null;
     }
 
     this.joinChannels();
@@ -173,12 +183,23 @@ export default defineComponent({
 
       this.currentSong = PlayerUtils.formatSong(newValObject.song);
     },
+    liveShow(newVal) {
+      const newValObject = toRaw(newVal);
+
+      if (newValObject === null) {
+        this.currentShow = null;
+        return;
+      }
+
+      this.currentShow = newValObject.show ? newValObject.show.title : null;
+    },
   },
   computed: {
     ...mapState(usePlayerStore, [
       'playing',
       'externalPlayer',
       'song',
+      'shows',
       'listeners',
       'radio'
     ]),
@@ -199,6 +220,14 @@ export default defineComponent({
       }
 
       return this.song[this.stream.id];
+    },
+    liveShow() {
+      if (!this.stream.radio_stream_code_name
+        && !Object.prototype.hasOwnProperty.call(this.shows, this.stream.radio_stream_code_name)) {
+        return null;
+      }
+
+      return this.shows[this.stream.radio_stream_code_name];
     },
     liveListenersCount() {
       if (!Object.prototype.hasOwnProperty.call(this.listeners, this.stream.id)) {
@@ -239,6 +268,8 @@ export default defineComponent({
     ...mapActions(usePlayerStore, [
       'joinSongChannel',
       'leaveSongChannel',
+      'joinScheduleChannel',
+      'leaveScheduleChannel',
       'joinListenersChannel',
       'leaveListenersChannel',
       'stop',
@@ -262,7 +293,13 @@ export default defineComponent({
       const randomJoinMs = Math.floor(Math.random() * (MAX_RANDOM_MS - 50 + 1)) + 50;
       setTimeout(() => {
         this.joinSongChannel(this.stream.id);
-      }, 250 + randomJoinMs);
+      }, 150 + randomJoinMs);
+
+      if (this.stream.radio_stream_code_name) {
+        setTimeout(() => {
+          this.joinScheduleChannel(this.stream.radio_stream_code_name);
+        }, 250 + randomJoinMs);
+      }
 
       setTimeout(() => {
         this.joinListenersChannel(this.stream.id);
@@ -272,6 +309,9 @@ export default defineComponent({
       setTimeout(() => {
         this.leaveSongChannel(this.stream.id);
         this.leaveListenersChannel(this.stream.id);
+        if (this.stream.radio_stream_code_name) {
+          this.leaveScheduleChannel(this.stream.radio_stream_code_name)
+        }
       }, 1000 + Math.floor(Math.random() * (MAX_RANDOM_MS - 50 + 1)) + 50);
     },
     playStop() {

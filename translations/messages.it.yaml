@@ -191,6 +191,7 @@ page:
         find_youtube: Cerca su Youtube
         find_itunes: Cerca su iTunes
         current_song: Titolo in corso
+        current_show: Programma in corso
         history: 'Ultimi titoli'
         about: 'Informazioni sulla radio'
         schedule: 'Palinsesto'

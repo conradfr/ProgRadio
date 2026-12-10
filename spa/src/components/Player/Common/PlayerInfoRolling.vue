@@ -2,7 +2,7 @@
   <div class="player-infos" :class="className" @click="gotoRadio">
     <ul :style="infosUlStyle">
       <li>{{ radioName }}</li>
-      <li v-if="show">{{ show.title }}</li>
+      <li v-if="currentShow && currentShow.title">{{ currentShow.title }}</li>
       <li v-if="currentSongTitle">{{ currentSongTitle }}</li>
     </ul>
   </div>
@@ -30,11 +30,11 @@ export default defineComponent({
     },
   },
   computed: {
-    ...mapState(usePlayerStore, ['show', 'currentSong']),
+    ...mapState(usePlayerStore, ['currentShow', 'currentSong']),
     infosUlStyle(): object {
       let animationCount = 1;
 
-      if (this.show) {
+      if (this.currentShow) {
         animationCount += 1;
       }
 

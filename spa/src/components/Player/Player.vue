@@ -421,7 +421,6 @@ export default defineComponent({
       'timerIsActive',
       'stream',
       'radio',
-      'show',
       'prevStream',
       'externalPlayer',
       'playing',
@@ -466,7 +465,7 @@ export default defineComponent({
     },
     radioShowWatching(): string {
       const radio = this.radio !== null ? this.radio.code_name : 'null';
-      const show = this.show !== null ? this.show.hash : 'null';
+      const show = this.show ? this.show.hash : 'null';
       return `${this.playing}|${radio}|${show}`;
     }
   },

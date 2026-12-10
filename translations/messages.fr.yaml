@@ -191,6 +191,7 @@ page:
         find_youtube: Rechercher sur Youtube
         find_itunes: Rechercher sur iTunes
         current_song: Titre en cours
+        current_show: Programme en cours
         history: 'Derniers titres'
         about: À propos de la radio
         schedule: Programmes

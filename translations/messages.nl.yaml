@@ -179,6 +179,7 @@ page:
         find_youtube: Zoeken op YouTube
         find_itunes: Zoeken op iTunes
         current_song: Huidig nummer
+        current_show: Huidig programma
         history: 'Laatste nummers'
         about: 'Over de radiozender'
         schedule: "Programma's"

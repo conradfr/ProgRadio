@@ -191,6 +191,7 @@ page:
         find_youtube: Auf YouTube suchen
         find_itunes: Auf iTunes suchen
         current_song: Aktueller Titel
+        current_show: Aktuelle Sendung
         history: 'Letzte Titel'
         about: 'Über den Radiosender'
         schedule: 'Sendeplan'

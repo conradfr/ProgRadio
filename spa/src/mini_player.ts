@@ -11,6 +11,7 @@ import type { PlayOptions as SpaPlayOptions } from './types/play_options';
 import type { ChatMessage } from './types/chat_message';
 import type { ChatSong } from './types/chat_song';
 import type { ChatParticipant, ParticipantMeta } from './types/chat_participant';
+import type { LiveShow } from './types/program';
 
 // from config
 import {
@@ -30,11 +31,13 @@ import {
   RADIOADDICT_AGENT,
   YOUTUBE_START_TIMEOUT_SECONDS,
   CHAT_NAME_MAX_LENGTH,
-  CHAT_MAX_MESSAGES
+  CHAT_MAX_MESSAGES,
+  THUMBNAIL_PROGRAM_PATH
 } from './config/config.js';
 
 // defined on the global scope by the twig layouts (base, _partials/mini_player, admin pages)
 declare const apiUrl: string;
+declare const cdnBaseUrl: string;
 declare const isProgRadio: boolean;
 declare const popupUrl: string;
 declare const streamsProxy: string;
@@ -65,6 +68,7 @@ const win = window as MiniPlayerWindow;
 interface InitOptions {
   song?: SongData['song']
   topic?: string
+  scheduleTopic?: string
   chatTopic?: string
   radioOrStreamId?: string
   historyUrl?: string
@@ -367,6 +371,9 @@ const incrementPlayCount = (stationUuid: string | null) => {
 // helpers shared with the spa chat
 const { getSavedName, saveName, keepLast, formatTime } = ChatUtils;
 
+// HH:mm in the visitor's timezone (song history, current show)
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
 createApp({
   // config
   options: {
@@ -382,6 +389,7 @@ createApp({
   playing: PLAYER_STATE_STOPPED as number,
   song: null as string | null,
   cover: null as string | null,
+  show: null as LiveShow | null,
   listeners: null as number | null,
   visibilityListeners: {} as Record<string, boolean>,
   lastUpdated: null as Date | null,
@@ -417,6 +425,10 @@ createApp({
 
         if (options.topic && options.topic.trim() !== '') {
           this.joinChannel(options.topic.trim());
+        }
+
+        if (options.scheduleTopic && options.scheduleTopic.trim() !== '') {
+          this.joinChannel(options.scheduleTopic.trim());
         }
 
         if (options.radioOrStreamId && options.radioOrStreamId.trim() !== '') {
@@ -891,6 +903,8 @@ createApp({
       .receive('error', (_resp: unknown) => {
         if (channelTopic.startsWith('listeners:')) {
           this.listeners = null;
+        } else if (channelTopic.startsWith('schedule:')) {
+          this.show = null;
         } else {
           this.song = null;
           this.cover = null;
@@ -902,6 +916,8 @@ createApp({
       .receive('timeout', () => {
         if (channelTopic.startsWith('listeners:')) {
           this.listeners = null;
+        } else if (channelTopic.startsWith('schedule:')) {
+          this.show = null;
         } else {
           this.song = null;
           this.cover = null;
@@ -954,7 +970,6 @@ createApp({
           }
 
           // times are rendered in server timezone, display them in the visitor's one
-          const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
           historyElem.querySelectorAll('.song-history-time').forEach((el) => {
             const date = new Date(el.getAttribute('datetime') ?? '');
             if (!Number.isNaN(date.getTime())) {
@@ -966,17 +981,26 @@ createApp({
         .catch(() => {});
     });
 
+    this.channels[channelTopic].on('current_show', (showData: { show: LiveShow|null }) => {
+      this.updateShow(showData);
+    });
+
     this.channels[channelTopic].on('counter_update', (counterData: ListenersData) => {
       this.formatListeners(counterData);
     });
 
     this.channels[channelTopic].on('quit', () => {
-      this.song = null;
-      this.cover = null;
-      this.listeners = null;
+      if (channelTopic.startsWith('listeners:')) {
+        this.listeners = null;
+      } else if (channelTopic.startsWith('schedule:')) {
+        this.show = null;
+      } else {
+        this.song = null;
+        this.cover = null;
+        setTitle(null);
+      }
       this.channels[channelTopic] = null;
       delete this.channels[channelTopic];
-      setTitle(null);
     });
   },
   formatSong(songData: SongData | null) {
@@ -1042,6 +1066,33 @@ createApp({
     }
 
     this.listeners = listenersData.listeners;
+  },
+  // showData is pushed on the schedule:<sub radio code name> channel (api ScheduleServer),
+  // on join then each time the show changes. show is null when nothing is on air.
+  updateShow(showData: { show: LiveShow | null } | null) {
+    const show = showData?.show;
+
+    if (!show) {
+      this.show = null;
+      return;
+    }
+
+    this.show = {
+      id: show.id,
+      title: show.title,
+      host: show.host,
+      // absolute urls (external pictures) are kept, filenames are served by the cdn
+      picture_url: show.picture_url === null || show.picture_url.startsWith('http') ? show.picture_url
+        : `${cdnBaseUrl}${THUMBNAIL_PROGRAM_PATH}${show.picture_url}`,
+      start_at: show.start_at,
+      end_at: show.end_at
+    };
+  },
+  // show times come as ISO strings, display them in the visitor's timezone
+  formatShowTime(datetime: string) {
+    const date = new Date(datetime);
+
+    return Number.isNaN(date.getTime()) ? '' : timeFormat.format(date);
   },
   // sentences pre-rendered by twig (_partials/listeners_texts.html.twig), the count alone as fallback
   listenersText(count: number | null) {

@@ -191,6 +191,7 @@ page:
         find_youtube: "YouTube'da ara"
         find_itunes: "iTunes'da ara"
         current_song: Çalan şarkı
+        current_show: Şu anki program
         history: 'Son şarkılar'
         about: 'Radyo hakkında'
         schedule: 'Yayın akışı'

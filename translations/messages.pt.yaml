@@ -191,6 +191,7 @@ page:
         find_youtube: Buscar no Youtube
         find_itunes: Buscar no iTunes
         current_song: Faixa atual
+        current_show: Programa atual
         history: 'Últimas faixas'
         about: 'Sobre a rádio'
         schedule: 'Programação'

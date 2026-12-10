@@ -1,7 +1,7 @@
 <template>
   <div class="player-infos-xl d-flex flex-column cursor-pointer" :title="showTitle" @click="gotoRadio">
     <div class="player-infos-name">{{ streamName }}</div>
-    <div v-if="show && show.title" class="player-infos-show-moto">{{ show.title }}</div>
+    <div v-if="currentShow && currentShow.title" class="player-infos-show-moto">{{ currentShow.title }}</div>
   </div>
 </template>
 
@@ -25,7 +25,7 @@ export default defineComponent({
     },
   },
   computed: {
-    ...mapState(usePlayerStore, ['show']),
+    ...mapState(usePlayerStore, ['currentShow']),
     streamName(): string {
       if (!this.stream) {
         return '';
@@ -34,14 +34,14 @@ export default defineComponent({
       return this.stream.name;
     },
     showTitle(): string {
-      if (!this.show) {
+      if (!this.currentShow) {
         return '';
       }
 
-      const start = DateTime.fromISO(this.show.start_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
-      const end = DateTime.fromISO(this.show.end_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
+      const start = DateTime.fromISO(this.currentShow.start_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
+      const end = DateTime.fromISO(this.currentShow.end_at).setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
 
-      return `${this.show.title} - ${start}-${end}`;
+      return `${this.currentShow.title} - ${start}-${end}`;
     },
   },
   methods: {
