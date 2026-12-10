@@ -144,7 +144,7 @@ export default defineComponent({
     this.joinChannels();
   },
   beforeUnmount() {
-    document.addEventListener('visibilitychange', this.visibilityChange);
+    document.removeEventListener('visibilitychange', this.visibilityChange);
     this.leaveChannels();
   },
   computed: {
@@ -203,7 +203,7 @@ export default defineComponent({
         return null;
       }
 
-      if (!Object.prototype.hasOwnProperty.call(this.listeners, this.radio.code_name)) {
+      if (!(this.radio.code_name in this.listeners)) {
         return null;
       }
 

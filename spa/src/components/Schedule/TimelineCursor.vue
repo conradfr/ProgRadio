@@ -24,6 +24,14 @@ export default defineComponent({
   mounted() {
     this.setTick();
   },
+  beforeUnmount() {
+    setTimeout(() => {
+      if (this.tickInterval) {
+        clearInterval(this.tickInterval);
+        this.tickInterval = null;
+      }
+    }, 50);
+  },
   watch: {
     // if browsing another day we freeze the cursor
     isToday(newValue) {

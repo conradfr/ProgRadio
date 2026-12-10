@@ -7,6 +7,7 @@
   box-sizing: border-box;
   position: fixed;
   top: calc(#{$navbar-height} + var(--safe-area-inset-top));
+  left: 0;
 
   height: $timeline-height;
   line-height: $timeline-height;
@@ -23,8 +24,15 @@
   padding-left: $margin-from-radio-list;
   // background-color: $background-color;
 
-  backface-visibility: hidden;
-  transition: left 350ms cubic-bezier(.21,1.12,.67,.99);
+  // moved with translateX (Timeline.vue), the .timeline stays in place: its controls are position: fixed
+  .timeline-hours {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+
+    backface-visibility: hidden;
+    transition: transform 350ms cubic-bezier(.21,1.12,.67,.99);
+  }
 
   .timeline-control {
     z-index: 7;
@@ -167,7 +175,8 @@
   width: 2px;
 
   backface-visibility: hidden;
-  transition: left 850ms cubic-bezier(.21,1.12,.67,.99);
+  // moved with translateX (TimelineCursorHead.vue)
+  transition: transform 850ms cubic-bezier(.21,1.12,.67,.99);
 
   background-color: var(--progradio-timeline-cursor-color);
 

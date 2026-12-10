@@ -7,7 +7,12 @@
     }"
     @mouseover="hover = true"
     @mouseleave="hover = false">
-    <div v-once class="streams-one-img" :style="styleObject" @click="playStop">
+    <div v-once class="streams-one-img" @click="playStop">
+      <img class="streams-one-img-logo"
+           :loading="priorityImage ? 'eager' : 'lazy'"
+           :fetchpriority="priorityImage ? 'high' : undefined"
+           decoding="async" alt="" :src="imgUrl"
+           @error="imgError">
       <div class="streams-one-img-play"></div>
     </div>
     <div class="streams-one-name" :title="$t('message.streaming.more')"
@@ -122,7 +127,9 @@ export default defineComponent({
     stream: {
       type: Object as PropType<Stream>,
       required: true
-    }
+    },
+    // first cards of the page (LCP): no lazy loading, high priority. Read once (v-once), before src
+    priorityImage: Boolean
   },
   data(): {
     PlayerStatus: any,
@@ -132,7 +139,7 @@ export default defineComponent({
     code_all: string,
     code_last: string,
     code_favorites: string,
-    styleObject: any,
+    imgUrl: string|undefined,
     locale: any
   } {
     const img = StreamsUtils.getPictureUrl(this.stream, this.radio);
@@ -145,9 +152,7 @@ export default defineComponent({
       code_all: config.STREAMING_CATEGORY_ALL,
       code_last: config.STREAMING_CATEGORY_LAST,
       code_favorites: config.STREAMING_CATEGORY_FAVORITES,
-      styleObject: {
-        backgroundImage: `url("${img}")`
-      },
+      imgUrl: img ?? undefined,
       locale: this.$i18n.locale,
     };
   },
@@ -215,7 +220,7 @@ export default defineComponent({
       return this.stream.playing_error && this.stream.playing_error >= config.ERROR_DISPLAY_THRESHOLD;
     },
     liveSong() {
-      if (!Object.prototype.hasOwnProperty.call(this.song, this.stream.id)) {
+      if (!(this.stream.id in this.song)) {
         return null;
       }
 
@@ -230,7 +235,7 @@ export default defineComponent({
       return this.shows[this.stream.radio_stream_code_name];
     },
     liveListenersCount() {
-      if (!Object.prototype.hasOwnProperty.call(this.listeners, this.stream.id)) {
+      if (!(this.stream.id in this.listeners)) {
         return null;
       }
 
@@ -263,6 +268,16 @@ export default defineComponent({
     }
   },
   methods: {
+    // missing logo: the placeholder (once, in case it fails too)
+    imgError(event: Event) {
+      const placeholder = `${this.$CDN_BASE_URL}${config.THUMBNAIL_STREAM_PLACEHOLDER}`;
+      const imgElem = event.target as HTMLImageElement;
+
+      // the attribute, not .src which is resolved to an absolute url
+      if (imgElem.getAttribute('src') !== placeholder) {
+        imgElem.src = placeholder;
+      }
+    },
     ...mapActions(useGlobalStore, ['displayToast']),
     ...mapActions(useUserStore, ['toggleStreamFavorite']),
     ...mapActions(usePlayerStore, [

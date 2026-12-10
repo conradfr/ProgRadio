@@ -1,7 +1,6 @@
 <template>
   <div :ref="setRootRef"
      class="program-container"
-     :data-hash="program.hash"
      :class="{ 'prevday': startsPrevDay, 'nextday': endsNextDay }"
      :style="containerStyle"
      @click.stop="detailClick">
@@ -45,9 +44,7 @@ import { defineComponent } from 'vue';
 import type { PropType } from 'vue';
 import { mapState, mapActions } from 'pinia';
 
-import { DateTime, Interval } from 'luxon';
 import {
-  TIMEZONE,
   PROGRAM_LONG_ENOUGH,
   THUMBNAIL_PROGRAM_PATH,
   GTAG_ACTION_PROGRAM_DETAIL,
@@ -64,6 +61,8 @@ import type { Program } from '@/types/program';
 
 import ScheduleRadioSection from './ScheduleRadioSection.vue';
 import PlayerUtils from "@/utils/PlayerUtils";
+import ScheduleUtils from '@/utils/ScheduleUtils';
+import VisibilityObserver from '@/utils/visibilityObserver';
 
 const MAX_RANDOM_MS = 150;
 
@@ -78,16 +77,13 @@ export default defineComponent({
       type: Object as PropType<Program>,
       required: true
     },
-    intersectionObserver: {
-      type: Object as PropType<IntersectionObserver>,
-      required: true
-    },
-    isIntersecting: Boolean
   },
   data(): {
     subRadio: Stream|null,
     hover: boolean,
     rootRef: HTMLElement|null,
+    // the inner content is rendered only while the container is in the viewport
+    isIntersecting: boolean,
     displayModal: boolean,
     modal: any|null
   } {
@@ -95,6 +91,7 @@ export default defineComponent({
       subRadio: null,
       hover: false,
       rootRef: null,
+      isIntersecting: false,
       displayModal: false,
       modal: null
     };
@@ -103,7 +100,9 @@ export default defineComponent({
     this.subRadio = this.getSubRadio(this.radio.code_name);
 
     if (this.rootRef !== null) {
-      this.intersectionObserver.observe(this.rootRef);
+      VisibilityObserver.observeVisibility(this.rootRef, (isVisible: boolean) => {
+        this.isIntersecting = isVisible;
+      });
     }
 
     if (this.isCurrent) {
@@ -112,7 +111,7 @@ export default defineComponent({
   },
   beforeUnmount() {
     if (this.rootRef !== null) {
-      this.intersectionObserver.unobserve(this.rootRef);
+      VisibilityObserver.unobserveVisibility(this.rootRef);
     }
 
     if (this.isCurrent) {
@@ -131,24 +130,26 @@ export default defineComponent({
   computed: {
     ...mapState(usePlayerStore, ['song']),
     ...mapState(useScheduleStore, [
-      'cursorTime',
+      'cursorTimeMs',
       'scheduleDisplay',
+      'programTextLeft',
       'swipeClick',
       'getSubRadio'
     ]),
     containerStyle() {
-      const data = this.scheduleDisplay[this.program.hash].container;
-      const width = `${data.width}px`;
+      const { left, width: widthPx } = this.scheduleDisplay[this.program.hash];
+      const width = `${widthPx}px`;
 
       return {
-        left: `${data.left}px`,
+        left: `${left}px`,
         width,
         minWidth: width,
         maxWidth: width
       };
     },
     infosStyle(): object {
-      const left = this.scheduleDisplay[this.program.hash].textLeft;
+      // only the programs cut by the left edge of the grid have an offset
+      const left = this.programTextLeft[this.program.hash] ?? 0;
 
       return {
         // position: 'relative',
@@ -172,10 +173,8 @@ export default defineComponent({
       return title;
     },
     timeDisplay(): string {
-      const start = DateTime.fromISO(this.program.start_at)
-        .setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
-      const end = DateTime.fromISO(this.program.end_at)
-        .setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
+      const start = ScheduleUtils.formatTime(ScheduleUtils.programStartMs(this.program));
+      const end = ScheduleUtils.formatTime(ScheduleUtils.programEndMs(this.program));
 
       return `${start}-${end}`;
     },
@@ -193,9 +192,10 @@ export default defineComponent({
     isUnknown(): boolean {
       return this.program.unknown;
     },
+    // re-evaluated by every program at each tick of the cursor: numbers only (same bounds as luxon's Interval.contains)
     isCurrent(): boolean {
-      return Interval.fromDateTimes(DateTime.fromISO(this.program.start_at).setZone(TIMEZONE),
-        DateTime.fromISO(this.program.end_at).setZone(TIMEZONE)).contains(this.cursorTime);
+      return ScheduleUtils.programStartMs(this.program) <= this.cursorTimeMs
+        && this.cursorTimeMs < ScheduleUtils.programEndMs(this.program);
     },
     isLongEnough(): boolean {
       return this.program.duration >= PROGRAM_LONG_ENOUGH;

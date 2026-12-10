@@ -3,7 +3,12 @@ export interface Songs {
 }
 
 export interface SongHistory {
-  [key: string]: Song
+  [key: string]: SongHistoryContainer
+}
+
+export interface SongHistoryContainer {
+  topic: string
+  history: Song[]
 }
 
 export interface SongContainer {

@@ -2,9 +2,10 @@
   <div v-if="streams.length" class="streams d-flex justify-content-center">
     <TransitionGroup name="stream-list">
       <streams-list-one
-        v-for="entry in streams"
+        v-for="(entry, index) in streams"
         :key="entry.id"
-        :stream="entry">
+        :stream="entry"
+        :priorityImage="index < STREAMS_PRIORITY_IMAGES">
       </streams-list-one>
     </TransitionGroup>
   </div>
@@ -29,6 +30,8 @@ import { useGlobalStore } from '@/stores/globalStore';
 import { useStreamsStore } from '@/stores/streamsStore';
 import { useUserStore } from '@/stores/userStore';
 
+import { STREAMS_PRIORITY_IMAGES } from '@/config/config';
+
 import StreamsListPagination from './StreamsListPagination.vue';
 import StreamsListOne from './StreamsListOne.vue';
 import Adsense from '../Utils/Adsense.vue';
@@ -41,10 +44,12 @@ export default defineComponent({
   },
   data(): {
     locale: string,
-    isProgRadio: boolean
+    isProgRadio: boolean,
+    STREAMS_PRIORITY_IMAGES: number
   } {
     return {
       locale: this.$i18n.locale,
+      STREAMS_PRIORITY_IMAGES,
       // @ts-expect-error defined on global scope
       // eslint-disable-next-line no-undef
       isProgRadio

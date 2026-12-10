@@ -11,9 +11,7 @@
         v-for="(entry, key) in schedule"
         :key="key"
         :radio="radio"
-        :program="entry"
-        :intersectionObserver="intersectionObserver"
-        :isIntersecting="intersected.indexOf(entry.hash) !== -1">
+        :program="entry">
       </schedule-radio-program>
     </template>
   </div>
@@ -46,18 +44,6 @@ export default defineComponent({
     displayNoSchedule: Boolean,
     hasSchedule: Boolean
   },
-  data(): {
-    intersected: string[],
-    intersectionObserver: IntersectionObserver|null
-  } {
-    return {
-      intersected: [],
-      intersectionObserver: null,
-    };
-  },
-  beforeMount() {
-    this.intersectionObserver = new IntersectionObserver(this.handleIntersection);
-  },
   computed: {
     ...mapState(useGlobalStore, ['isLoading']),
     ...mapState(useScheduleStore, ['scrollIndex']),
@@ -66,18 +52,6 @@ export default defineComponent({
         left: `${this.scrollIndex}px`,
       };
     }
-  },
-  methods: {
-    handleIntersection(entries: any[]) {
-      entries.forEach((entry) => {
-        const indexOfEntry = this.intersected.indexOf(entry.target.dataset.hash);
-        if (entry.isIntersecting === true && indexOfEntry === -1) {
-          this.intersected.push(entry.target.dataset.hash);
-        } else if (indexOfEntry !== -1) {
-          this.intersected.splice(indexOfEntry, 1);
-        }
-      });
-    },
   }
 });
 </script>

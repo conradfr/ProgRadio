@@ -1,7 +1,6 @@
 .player-xl {
   .player-listeners-xl {
-    // it's currently showed/hidden by Vue
-    //display: none;
+    display: none;
 
     position: absolute;
     top: calc($player-xl-height - $player-xl-padding - 0.538rem);
@@ -22,10 +21,9 @@
     }
   }
 
-  /*
   &:hover {
     .player-listeners-xl {
       display: block;
     }
-  } */
+  }
 }

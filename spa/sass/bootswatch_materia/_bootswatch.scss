@@ -594,21 +594,6 @@ select.form-control {
 
 // Containers
 
-.card {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
-
-  &.border-primary,
-  &.border-secondary,
-  &.border-success,
-  &.border-info,
-  &.border-warning,
-  &.border-danger,
-  &.border-light,
-  &.border-dark {
-    border-width: 1px;
-  }
-}
-
 .list-group {
   &-item-action.active {
     h1,
@@ -638,17 +623,4 @@ select.form-control {
 .popover {
   border: none;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
-}
-
-.carousel {
-  &-caption {
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      color: inherit;
-    }
-  }
 }

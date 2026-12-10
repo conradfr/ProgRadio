@@ -1,3 +1,25 @@
+// ---------- READ ----------
+
+const readStorage = (storage: Storage, key: string, fallback: any) => {
+  try {
+    const raw = storage.getItem(key);
+
+    if (raw === null) {
+      return fallback;
+    }
+
+    const cached = JSON.parse(raw);
+
+    if (Array.isArray(cached) || typeof cached === 'object' || typeof cached === 'string') {
+      return cached;
+    }
+  } catch (_e) {
+    // not JSON (e.g. "undefined" when undefined was cached)
+  }
+
+  return fallback;
+};
+
 // ---------- LOCAL STORAGE ----------
 
 // http://crocodillon.com/blog/always-catch-localstorage-security-and-quota-exceeded-errors
@@ -34,24 +56,8 @@ const isLocalStorageEnabled = (): boolean => {
   }
 };
 
-const hasCache = (key: string): boolean => {
-  if (isLocalStorageEnabled() && localStorage[key] !== undefined) {
-    try {
-      // @ts-ignore
-      const cached = JSON.parse(localStorage.getItem(key));
-
-      if (Array.isArray(cached) || typeof cached === 'object' || typeof cached === 'string') {
-        return true;
-      }
-    } catch (_e) {
-      return false;
-    }
-  }
-
-  return false;
-};
-
-const getCache = (key: string) => JSON.parse(localStorage.getItem(key)!);
+const getCache = (key: string, fallback: any = undefined) => (isLocalStorageEnabled()
+  ? readStorage(localStorage, key, fallback) : fallback);
 
 const setCache = (key: string, data: any, retry = true) => {
   if (!isLocalStorageEnabled()) {
@@ -82,24 +88,8 @@ const isSessionStorageEnabled = (): boolean => {
   }
 };
 
-const hasSessionCache = (key: string): boolean => {
-  if (isSessionStorageEnabled() && sessionStorage[key] !== undefined) {
-    try {
-      // @ts-ignore
-      const cached = JSON.parse(sessionStorage.getItem(key));
-
-      if (Array.isArray(cached) || typeof cached === 'object' || typeof cached === 'string') {
-        return true;
-      }
-    } catch (_e) {
-      return false;
-    }
-  }
-
-  return false;
-};
-
-const getSessionCache = (key: string) => JSON.parse(sessionStorage.getItem(key)!);
+const getSessionCache = (key: string, fallback: any = undefined) => (isSessionStorageEnabled()
+  ? readStorage(sessionStorage, key, fallback) : fallback);
 
 const setSessionCache = (key: string, data: any, retry = true) => {
   if (!isSessionStorageEnabled()) {
@@ -132,10 +122,8 @@ const paramsKey = (params: unknown): string => String(JSON.stringify(
 
 export default {
   paramsKey,
-  hasCache,
   getCache,
   setCache,
-  hasSessionCache,
   getSessionCache,
   setSessionCache
 };

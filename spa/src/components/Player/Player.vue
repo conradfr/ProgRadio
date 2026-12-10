@@ -1,10 +1,7 @@
 <template>
   <!-- PLAYER XL -->
   <Transition name="player">
-    <div v-if="!reducedPlayer" class="progradio-player player-xl"
-      @mouseover="hover = true"
-      @mouseleave="hover = false"
-    >
+    <div v-if="!reducedPlayer" class="progradio-player player-xl">
       <div class="player-expand d-none d-md-block cursor-pointer" @click="toggleReducedPLayer()">
         <i class="bi bi-arrows-angle-contract"></i>
       </div>
@@ -18,7 +15,7 @@
       <div class="h-100 d-flex justify-content-between align-items-center">
         <div class="player-header-xl d-flex align-items-center">
           <PlayerCountryXL v-if="stream" :stream="stream" />
-          <PlayerListenersXL v-if="stream && hover" :stream="stream" :radio="radio" />
+          <PlayerListenersXL v-if="stream" :stream="stream" :radio="radio" />
           <PlayerImageXL v-if="stream" :stream="stream" :radio="radio" />
           <PlayerPlayPause :stream="stream" :playing="playing" @togglePlay="() => togglePlay()" />
           <PlayerInfoXL v-if="stream" :stream="stream" />
@@ -93,7 +90,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, markRaw } from 'vue';
 import { mapState, mapActions } from 'pinia';
 
 import { useGlobalStore } from '@/stores/globalStore';
@@ -204,7 +201,6 @@ export default defineComponent({
   },
   data(): {
     PlayerStatus: any,
-    hover: boolean,
     audio: PlayerAudio,
     hls: Hls|null,
     debounce: boolean,
@@ -218,7 +214,6 @@ export default defineComponent({
   } {
     return {
       PlayerStatus,
-      hover: false,
       audio: {
         current: null,
         player1: {
@@ -894,9 +889,10 @@ export default defineComponent({
       }
 
       if (!this.videoModalInstance) {
+        // markRaw: not wrapped in reactive proxies (with its elements, backdrop ...), only its methods are called
         // @ts-expect-error bootstrap is defined on global scope
         // eslint-disable-next-line no-undef
-        this.videoModalInstance = new bootstrap.Modal(this.videoModalElem);
+        this.videoModalInstance = markRaw(new bootstrap.Modal(this.videoModalElem));
       }
 
       if (this.videoModalInstance) {

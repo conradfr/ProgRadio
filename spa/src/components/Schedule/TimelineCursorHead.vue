@@ -14,12 +14,11 @@ import { useScheduleStore } from '@/stores/scheduleStore';
 
 export default defineComponent({
   computed: {
-    ...mapState(useScheduleStore, ['isToday', 'cursorIndex', 'gridIndexLeft', 'scrollClick']),
+    ...mapState(useScheduleStore, ['isToday', 'cursorIndex', 'scrollIndex', 'scrollClick']),
     styleObject() {
       const style: any = {
-        left: `calc(${this.cursorIndex}
-                    + ${this.gridIndexLeft.left}
-                    + ${GRID_VIEW_EXTRA_LEFT}px)`
+        // transform and not left: no layout at each frame when it moves (with the grid, every tick)
+        transform: `translateX(calc(${this.cursorIndex} - ${this.scrollIndex}px + ${GRID_VIEW_EXTRA_LEFT}px))`
       };
 
       if (this.scrollClick) {

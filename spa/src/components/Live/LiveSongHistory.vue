@@ -59,7 +59,7 @@ export default defineComponent({
   computed: {
     ...mapState(usePlayerStore, ['songHistory']),
     liveSongHistory() {
-      if (!this.songHistory || !Object.prototype.hasOwnProperty.call(this.songHistory, this.stream.id)) {
+      if (!this.songHistory || !(this.stream.id in this.songHistory)) {
         return null;
       }
 

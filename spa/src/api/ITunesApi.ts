@@ -39,8 +39,10 @@ const getSong = async (song: string): Promise<ITunesResult|null> => {
   // no hash of the song: it would add a hash library to the mini player, inlined in the pages
   const cacheKey = `${CACHE_KEY_ITUNES_PREFIX}_${song}`;
 
-  if (cache.hasSessionCache(cacheKey)) {
-    return cache.getSessionCache(cacheKey);
+  // undefined: not cached. null is cached too: song not found
+  const cached = cache.getSessionCache(cacheKey);
+  if (cached !== undefined) {
+    return cached;
   }
 
   if (!pending[cacheKey]) {

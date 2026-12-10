@@ -1,5 +1,5 @@
 <template>
-  <div class="timeline" :style="styleObject">
+  <div class="timeline">
     <div class="timeline-control timeline-control-left"
       :class="{ 'filter-icon-active': displayFilter }"
       @click="clickBackward">
@@ -33,8 +33,12 @@
     <div class="timeline-control timeline-control-right" @click="clickForward">
       <i class="bi bi-chevron-right"></i>
     </div>
-    <div v-for="hour in 24" v-once :key="hour" class="time">
-      {{ toTime(hour) }}
+    <!-- the hours move with a transform (no layout at each frame), not .timeline itself:
+         a transform would make it the reference of its position: fixed controls -->
+    <div class="timeline-hours" :style="hoursStyle">
+      <div v-for="hour in 24" v-once :key="hour" class="time">
+        {{ toTime(hour) }}
+      </div>
     </div>
   </div>
 </template>
@@ -56,7 +60,7 @@ export default defineComponent({
     ...mapState(useScheduleStore, ['cursorTime', 'isToday', 'isTomorrow']),
     ...mapState(useScheduleStore, {
       filterEnabled: store => store.categoriesExcluded.length > 0,
-      styleObject: 'gridIndexLeft',
+      hoursStyle: 'gridIndexTransform',
       displayFilter: 'displayCategoryFilter',
     }),
     scheduleDate(): string {

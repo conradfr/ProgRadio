@@ -5,7 +5,7 @@ import { values } from '@/utils/collectionUtils';
 
 import type { Radio } from '@/types/radio';
 import type { Stream } from '@/types/stream';
-import type { Programs, Program, LiveShow } from '@/types/program';
+import type { Program, LiveShow, Shows, ShowContainer } from '@/types/program';
 import type { SongContainer, SongHistory, Songs } from '@/types/song';
 import type { Listeners } from '@/types/listeners';
 import type { ListeningSession } from '@/types/listening_session';
@@ -78,14 +78,10 @@ export const usePlayerStore = defineStore('player', {
     playing: PlayerStatus.Stopped,
     externalPlayer: AndroidApi.hasAndroid,
     externalPlayerVersion: AndroidApi.getVersion(),
-    stream: cache.hasCache(config.LAST_STREAM_PLAYED)
-      ? cache.getCache(config.LAST_STREAM_PLAYED) : null,
-    radio: cache.hasCache(config.LAST_RADIO_PLAYED)
-      ? cache.getCache(config.LAST_RADIO_PLAYED) : null,
-    prevStream: cache.hasCache(config.PREV_STREAM_PLAYED)
-      ? cache.getCache(config.PREV_STREAM_PLAYED) : null,
-    prevRadio: cache.hasCache(config.PREV_RADIO_PLAYED)
-      ? cache.getCache(config.PREV_RADIO_PLAYED) : null,
+    stream: cache.getCache(config.LAST_STREAM_PLAYED, null),
+    radio: cache.getCache(config.LAST_RADIO_PLAYED, null),
+    prevStream: cache.getCache(config.PREV_STREAM_PLAYED, null),
+    prevRadio: cache.getCache(config.PREV_RADIO_PLAYED, null),
     show: null,
     shows: {},
     song: {},
@@ -124,7 +120,7 @@ export const usePlayerStore = defineStore('player', {
       }
 
       if (state.song === null || state.song === undefined
-        || !Object.prototype.hasOwnProperty.call(state.song, stream.id)) {
+        || !(stream.id in state.song)) {
         return null;
       }
 
@@ -143,7 +139,7 @@ export const usePlayerStore = defineStore('player', {
 
       return this.liveSong(state.stream, state.radio);
     },
-    currentShow(state): [string|null, string|null] | null {
+    currentShow(state): ShowContainer['show'] {
       if (!state.stream || !state.stream.radio_stream_code_name
         || !Object.prototype.hasOwnProperty.call(state.shows, state.stream.radio_stream_code_name)
         || !Object.prototype.hasOwnProperty.call(state.shows[state.stream.radio_stream_code_name], 'show')) {
@@ -408,7 +404,7 @@ export const usePlayerStore = defineStore('player', {
 
       this.setPrevious({ stream: currentStream, radio: currentRadio });
     },
-    setPrevious({ stream, _radio = null }: { stream: Stream, _radio?: Radio | null }) {
+    setPrevious({ stream }: { stream: Stream }) {
       if (!stream) {
         return;
       }
@@ -741,10 +737,9 @@ export const usePlayerStore = defineStore('player', {
         return;
       }
 
-      this.song = {
-        ...this.song,
-        [stream_id || topic]: markRaw({ topic, song })
-      };
+      // In place and not a copy of the object: only the components reading this key update.
+      // Readers check the key with "in" (tracked by Vue, Object.prototype.hasOwnProperty.call is not)
+      this.song[stream_id || topic] = markRaw({ topic, song });
     },
     setSongHistory(songHistoryData?: any|null) {
       if (!songHistoryData) {
@@ -761,10 +756,8 @@ export const usePlayerStore = defineStore('player', {
         return;
       }
 
-      this.songHistory = {
-        ...this.songHistory,
-        [stream_id || topic]: markRaw({ topic, history })
-      };
+      // in place, see setSong
+      this.songHistory[stream_id || topic] = markRaw({ topic, history });
     },
     setListeners(songData: any|null) {
       if (!songData) {
@@ -781,10 +774,8 @@ export const usePlayerStore = defineStore('player', {
         return;
       }
 
-      this.listeners = {
-        ...this.listeners,
-        [name]: listeners
-      };
+      // in place, see setSong
+      this.listeners[name] = listeners;
     },
     likeSong(streamId: string, songTitle: string) {
       const topicName = `song:${streamId}`;

@@ -70,11 +70,11 @@ export default defineComponent({
       return null
     },
     liveListenersCount() {
-      if (!this.channelTopic || !Object.prototype.hasOwnProperty.call(this.listeners, this.channelTopic)) {
+      if (!this.channelTopic || !(this.channelTopic in this.listeners)) {
         return 0;
       }
 
-      if (!this.listeners[this.stream.id] || this.listeners[this.channelTopic] === 0) {
+      if (!this.listeners[this.channelTopic]) {
         return 0;
       }
 

@@ -407,25 +407,25 @@
                 <div class="stream-page-live-search stream-one-tags mt-2 mt-sm-0"
                      v-if="song !== undefined && song !== null && song.trim() !== ''">
                   <div class="d-flex flex-wrap align-items-center">
-                    <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_youtube'|trans }}"
+                    <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_youtube'|trans }}"
                        href="https://www.youtube.com/results?search_query={{ self.song_title(song) }}">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-youtube"></i><span>&nbsp;&nbsp;YouTube</span>
                     </span>
                     </a>
-                    <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_spotify'|trans }}"
+                    <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_spotify'|trans }}"
                        href="https://open.spotify.com/search/{{ self.song_title(song)|url_encode }}">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-spotify"></i><span>&nbsp;&nbsp;Spotify</span>
                     </span>
                     </a>
-                    <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_deezer'|trans }}"
+                    <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_deezer'|trans }}"
                        href="https://www.deezer.com/search/{{ self.song_title(song)|url_encode }}">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-boombox-fill"></i><span>&nbsp;&nbsp;Deezer</span>
                     </span>
                     </a>
-                    <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_itunes'|trans }}"
+                    <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_itunes'|trans }}"
                        href="https://music.apple.com/search?term={{ self.song_title(song)|url_encode }}">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-apple-music"></i><span>&nbsp;&nbsp;iTunes</span>
@@ -463,25 +463,25 @@
               <div class="stream-page-live-search stream-one-tags mt-2 mt-sm-0"
                    v-if="song !== undefined && song !== null && song.trim() !== ''">
                 <div class="d-flex flex-wrap align-items-center">
-                  <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_youtube'|trans }}"
+                  <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_youtube'|trans }}"
                      :href="encodeURI(`https://www.youtube.com/results?search_query=${song}`)">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-youtube"></i><span>&nbsp;&nbsp;YouTube</span>
                     </span>
                   </a>
-                  <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_spotify'|trans }}"
+                  <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_spotify'|trans }}"
                      :href="encodeURI(`https://open.spotify.com/search/${song}`)">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-spotify"></i><span>&nbsp;&nbsp;Spotify</span>
                     </span>
                   </a>
-                  <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_deezer'|trans }}"
+                  <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_deezer'|trans }}"
                      :href="encodeURI(`https://www.deezer.com/search/${song}`)">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-boombox-fill"></i><span>&nbsp;&nbsp;Deezer</span>
                     </span>
                   </a>
-                  <a class="link-no-to-bold" target="_blank" title="{{ 'page.stream.find_itunes'|trans }}"
+                  <a class="link-no-to-bold me-2 me-sm-0" target="_blank" title="{{ 'page.stream.find_itunes'|trans }}"
                      :href="encodeURI(`https://music.apple.com/search?term=${song}`)">
                     <span class="badge badge-inverse badge-link my-0">
                       <i class="bi bi-apple-music"></i><span>&nbsp;&nbsp;iTunes</span>
@@ -665,9 +665,11 @@
                 class="streams-one streams-one-more streams-one-play-hide {% if loop.last == true %}d-none{% endif %} d-sm-block">
                 <a
                   href="{{ path('streams_one_short', {'shortId': entry.code_name|shortid, 'codename': entry.name|slug}) }}">
-                  <div class="streams-one-img m-auto"
-                       style="background-image: url('{{ asset(stream_macros.picture(entry)) }}')"
-                       aria-label="{{ entry.name }}"></div>
+                  <div class="streams-one-img m-auto">
+                    <img class="streams-one-img-logo" loading="lazy" decoding="async"
+                         src="{{ asset(stream_macros.picture(entry)) }}" alt="{{ entry.name }}"
+                         onerror="this.onerror=null;this.src='{{ asset('img/stream-placeholder.png') }}'">
+                  </div>
                 </a>
 
                 <div class="streams-one-name mt-2" title="{{ entry.name }}">

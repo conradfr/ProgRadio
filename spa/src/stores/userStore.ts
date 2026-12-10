@@ -42,10 +42,8 @@ export const useUserStore = defineStore('user', {
       storeHistory: false,
       subRadios: cookies.getJson(COOKIE_SUBRADIOS, {}),
       songs: {},
-      favoritesRadio: cache.hasCache(CACHE_KEY_RADIO_FAVORITES)
-        ? cache.getCache(CACHE_KEY_RADIO_FAVORITES) : [],
-      favoritesStream: cache.hasCache(CACHE_KEY_STREAM_FAVORITES)
-        ? cache.getCache(CACHE_KEY_STREAM_FAVORITES) : [],
+      favoritesRadio: cache.getCache(CACHE_KEY_RADIO_FAVORITES, []),
+      favoritesStream: cache.getCache(CACHE_KEY_STREAM_FAVORITES, []),
     }
   ),
   getters: {

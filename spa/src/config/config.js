@@ -109,6 +109,8 @@ export const LISTENING_SESSION_SOURCE_SSR = 'seo';
 export const YOUTUBE_START_TIMEOUT_SECONDS = 15;
 
 export const STREAMS_DEFAULT_PER_PAGE = 48;
+// first logos of a page: fetched right away with high priority (LCP), the next ones lazy loaded
+export const STREAMS_PRIORITY_IMAGES = 9;
 // export const STREAMS_MAX_PAGES_DISPLAY = 9;
 
 export const STREAMING_CATEGORY_ALL = 'ALL';

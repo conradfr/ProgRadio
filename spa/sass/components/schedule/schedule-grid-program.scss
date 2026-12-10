@@ -23,8 +23,9 @@ $program-height: 60px;
         justify-content: center;
       }
 
+      // inside the program: the row clips what overflows it (content-visibility, schedule-grid.scss)
       &.prevday::after {
-        left: -15px;
+        left: -10px;
       }
 
       &.nextday::after {

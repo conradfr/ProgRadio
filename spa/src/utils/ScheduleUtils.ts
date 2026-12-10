@@ -1,5 +1,3 @@
-import { toRaw } from 'vue';
-import { useWebWorkerFn } from '@vueuse/core';
 
 import { DateTime } from 'luxon';
 
@@ -13,6 +11,42 @@ import type { Program } from '@/types/program';
 import { values, orderBy, sortBy } from '@/utils/collectionUtils';
 
 import * as config from '@/config/config';
+
+/* ---------- TIMES ---------- */
+
+// The schedule times are converted once to timestamps (addTimestamps) and then only compared / formatted as numbers:
+// avoid frequent luxon parsing
+
+// The api sends "2026-12-10T05:00:00.000000Z". The date time string format of the spec has 3 fraction digits,
+// more is implementation-defined (Date.parse may return NaN), so they are cut.
+// Like luxon's fromISO a string without offset is in local time.
+const MINUTE_MS = 60000;
+
+const isoToMs = (iso: string): number => Date.parse(iso.replace(/(\.\d{3})\d+/, '$1'));
+
+// same output as luxon's toLocaleString(DateTime.TIME_SIMPLE) of a DateTime in config.TIMEZONE
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: 'numeric', timeZone: config.TIMEZONE });
+
+const formatTime = (ms: number): string => timeFormat.format(ms);
+
+// start_ms & end_ms are set by addTimestamps when the schedule is received,
+// parsed here for programs coming from elsewhere
+const programStartMs = (program: Program): number => program.start_ms ?? isoToMs(program.start_at);
+const programEndMs = (program: Program): number => program.end_ms ?? isoToMs(program.end_at);
+
+// the programs of the api response are completed in place
+const addTimestamps = (schedule: Schedule) => {
+  for (const subRadios of Object.values(schedule)) {
+    for (const programs of Object.values(subRadios)) {
+      if (programs) {
+        for (const program of Object.values(programs)) {
+          program.start_ms = isoToMs(program.start_at);
+          program.end_ms = isoToMs(program.end_at);
+        }
+      }
+    }
+  }
+};
 
 /* ---------- GRID---------- */
 
@@ -49,50 +83,30 @@ const initialScrollIndexFunction = (currentDateTime: DateTime) => {
   return enforceScrollIndex((currentDateTime.hour - reduceToHour) * hourPixels + 1);
 };
 
-const updatedProgramTextCalc = (
-  schedule: Schedule,
+// Text offset of the programs cut by the left edge of the grid, so their text stays visible.
+// Only the programs with an offset are returned (at most one per row), by hash.
+// Synchronous: a loop of comparisons over the raw geometry, cheaper than a web worker.
+const getProgramTextLeft = (
   scheduleDisplay: Record<string, ScheduleDisplay>,
   scrollIndex: number
 ) => {
-  const update: { [key: string]: number } = {};
+  const textLeft: Record<string, number> = {};
 
-  for (const [_key, subRadios] of Object.entries(schedule)) {
-    for (const [_key2, programs] of Object.entries(subRadios)) {
-      if (programs) {
-        for (const key of Object.keys(programs)) {
-          let left = 0;
-
-          if (scheduleDisplay[key].container.left < scrollIndex
-            && (scheduleDisplay[key].container.left + scheduleDisplay[key].container.width)
-            > scrollIndex) {
-            left = scrollIndex - scheduleDisplay[key].container.left;
-          }
-
-          if (left !== scheduleDisplay[key].textLeft) {
-            update[key] = left;
-          }
-        }
-      }
+  for (const [key, { left, width }] of Object.entries(scheduleDisplay)) {
+    if (left < scrollIndex && (left + width) > scrollIndex) {
+      textLeft[key] = scrollIndex - left;
     }
   }
 
-  return update;
+  return textLeft;
 };
 
-const getUpdatedProgramText = (
-  schedule: Schedule,
-  scheduleDisplay: Record<string, ScheduleDisplay>,
-  scrollIndex: number
-) => {
-  const { workerFn } = useWebWorkerFn(updatedProgramTextCalc);
-  return workerFn(schedule, toRaw(scheduleDisplay), scrollIndex);
-};
-
-const getScheduleDisplay = (schedule: Schedule, currentTime: DateTime, initialScrollIndex: number) => {
-  const startDay = currentTime.startOf('day');
+const getScheduleDisplay = (schedule: Schedule, currentTime: DateTime) => {
+  // luxon only for the day boundaries (in config.TIMEZONE, DST included), the programs are timestamps
+  const startDayMs = currentTime.startOf('day').toMillis();
   /* we use midnight next day as "end of current day",
      as shows usually ends a midnight next day and not 23:59:59 */
-  const endDay = currentTime.plus({ days: 1 }).startOf('day');
+  const endDayMs = currentTime.plus({ days: 1 }).startOf('day').toMillis();
   const result: { [key: string]: ScheduleDisplay } = {};
 
   for (const [_key, subRadios] of Object.entries(schedule)) {
@@ -104,34 +118,20 @@ const getScheduleDisplay = (schedule: Schedule, currentTime: DateTime, initialSc
 
           // @todo I guess we'll look at shows that start prev day and ends next day later ...
           if (program.end_overflow) {
-            width *= endDay.diff(DateTime.fromISO(program.start_at).setZone(config.TIMEZONE))
-              .as('minutes');
+            width *= (endDayMs - programStartMs(program)) / MINUTE_MS;
           } else if (program.start_overflow) {
-            width *= DateTime.fromISO(program.end_at).setZone(config.TIMEZONE).diff(startDay)
-              .as('minutes');
+            width *= (programEndMs(program) - startDayMs) / MINUTE_MS;
           } else {
             width *= program.duration;
           }
 
-          const left = program.start_overflow ? 0 : (DateTime.fromISO(program.start_at)
-            .setZone(config.TIMEZONE).diff(startDay).as('minutes') * config.MINUTE_PIXEL);
+          const left = program.start_overflow ? 0
+            : ((programStartMs(program) - startDayMs) / MINUTE_MS) * config.MINUTE_PIXEL;
 
-          result[key] = {
-            container: {
-              left,
-              width,
-            },
-            textLeft: 0
-          };
+          result[key] = { left, width };
         }
       }
     }
-  }
-
-  const updatedProgramText = updatedProgramTextCalc(schedule, result, initialScrollIndex);
-
-  for (const [key, value] of Object.entries(updatedProgramText)) {
-    result[key].textLeft = value;
   }
 
   return result;
@@ -230,9 +230,14 @@ const getMainSubRadio = (radioCodeName: string, radios: Record<string, Radio>): 
 };
 
 export default {
+  isoToMs,
+  formatTime,
+  programStartMs,
+  programEndMs,
+  addTimestamps,
   enforceScrollIndex,
   initialScrollIndexFunction,
-  getUpdatedProgramText,
+  getProgramTextLeft,
   getScheduleDisplay,
   rankCollection,
   getCollectionIndex,

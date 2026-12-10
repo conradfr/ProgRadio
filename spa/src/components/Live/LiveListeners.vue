@@ -54,7 +54,7 @@ export default defineComponent({
         return null;
       }
 
-      if (!Object.prototype.hasOwnProperty.call(this.listeners, this.channelName)) {
+      if (!(this.channelName in this.listeners)) {
         return null;
       }
 

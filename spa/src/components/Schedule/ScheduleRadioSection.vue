@@ -5,13 +5,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, markRaw } from 'vue';
 import type { PropType } from 'vue';
-import { DateTime } from 'luxon';
-
 import type { Section } from '@/types/section';
 
-import { TIMEZONE, MINUTE_PIXEL } from '@/config/config';
+import { MINUTE_PIXEL } from '@/config/config';
+import ScheduleUtils from '@/utils/ScheduleUtils';
 
 export default defineComponent({
   props: {
@@ -25,8 +24,9 @@ export default defineComponent({
     }
   },
   data() {
-    const left = DateTime.fromISO(this.section.start_at)
-      .diff(DateTime.fromISO(this.programStart)).as('minutes') * MINUTE_PIXEL;
+    const minutesFromProgramStart = (ScheduleUtils.isoToMs(this.section.start_at)
+      - ScheduleUtils.isoToMs(this.programStart)) / 60000;
+    const left = minutesFromProgramStart * MINUTE_PIXEL;
 
     return {
       popover: null,
@@ -40,8 +40,7 @@ export default defineComponent({
       // @todo improve / refactor
 
       function popoverTitle(title: string, startAt: string) {
-        const start = DateTime.fromISO(startAt)
-          .setZone(TIMEZONE).toLocaleString(DateTime.TIME_SIMPLE);
+        const start = ScheduleUtils.formatTime(ScheduleUtils.isoToMs(startAt));
 
         return `${title} - ${start}`;
       }
@@ -59,15 +58,16 @@ export default defineComponent({
         return content;
       }
 
+      // markRaw: not wrapped in reactive proxies (with its elements, tooltip ...), only its methods are called
       // @ts-expect-error bootstrap is defined on global scope
       // eslint-disable-next-line no-undef
-      this.popover = new bootstrap.Popover(document.getElementById(`s-${this.section.hash}`), {
+      this.popover = markRaw(new bootstrap.Popover(document.getElementById(`s-${this.section.hash}`), {
         content: popoverContent(this.section.presenter, this.section.description),
         title: popoverTitle(this.section.title, this.section.start_at),
         container: 'body',
         trigger: 'focus',
         html: true
-      });
+      }));
 
       // @ts-ignore
       this.popover!.show();

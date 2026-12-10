@@ -34,6 +34,7 @@ interface State {
   collections: Record<string, Collection>
   schedule: Schedule
   scheduleDisplay: Record<string, ScheduleDisplay>
+  programTextLeft: Record<string, number>
   cursorTime: DateTime
   scrollIndex: number
   scrollClick: boolean
@@ -61,6 +62,7 @@ export const useScheduleStore = defineStore('schedule', {
     collections: {},
     schedule: {},
     scheduleDisplay: {},
+    programTextLeft: {},
     cursorTime,
     scrollIndex: initialScrollIndex,
     scrollClick: false,
@@ -82,6 +84,8 @@ export const useScheduleStore = defineStore('schedule', {
   }),
   getters: {
     hasSchedule: state => state.schedule !== undefined && Object.keys(state.schedule).length > 0,
+    // compared to the programs timestamps by each program of the grid (is it on air)
+    cursorTimeMs: (state): number => state.cursorTime.toMillis(),
     cursorIndex: (state): string => {
       const startDay = state.cursorTime.startOf('day');
       const newIndex = state.cursorTime.diff(startDay).as('minutes') * config.MINUTE_PIXEL + 1;
@@ -96,9 +100,7 @@ export const useScheduleStore = defineStore('schedule', {
       const tomorrow = DateTime.local().plus({ days: 1 }).setZone(config.TIMEZONE);
       return Math.floor(tomorrow.diff(state.cursorTime).as('days')) === 0;
     },
-    gridIndexLeft(state): { left: string } {
-      return { left: `-${state.scrollIndex}px` };
-    },
+    // the grid, and the timeline hours
     gridIndexTransform: state => ({ transform: `translateX(-${state.scrollIndex}px)` }),
     rankedCollections: state => sortBy(state.collections, 'priority'),
     rankedRadios: (state) => {
@@ -183,19 +185,22 @@ export const useScheduleStore = defineStore('schedule', {
     scrollTo(x: number) {
       this.scrollIndex = ScheduleUtils.enforceScrollIndex(this.scrollIndex + x);
     },
-    async updateDisplayData() {
+    updateDisplayData() {
       if (this.scrollClick) {
         return;
       }
 
-      const update = await ScheduleUtils.getUpdatedProgramText(
-        this.schedule,
-        this.scheduleDisplay,
-        this.scrollIndex);
+      const textLeft = ScheduleUtils.getProgramTextLeft(this.scheduleDisplay, this.scrollIndex);
 
-      for (const [key, data] of Object.entries(update)) {
-        this.scheduleDisplay[key].textLeft = data;
+      // key by key, so only the programs whose offset changes re-render
+      // (an unchanged value doesn't trigger, a missing key reads as 0)
+      for (const key of Object.keys(this.programTextLeft)) {
+        if (!(key in textLeft)) {
+          delete this.programTextLeft[key];
+        }
       }
+
+      Object.assign(this.programTextLeft, textLeft);
     },
 
     // ---------- COLLECTIONS ----------
@@ -325,21 +330,25 @@ export const useScheduleStore = defineStore('schedule', {
 
       let hasFullCache = true;
 
-      // use cache before network fetching
-      if (cache.hasCache(config.CACHE_KEY_RADIOS)) {
-        this.radios = cache.getCache(config.CACHE_KEY_RADIOS);
+      // use cache before network fetching (undefined: not cached)
+      const cachedRadios = cache.getCache(config.CACHE_KEY_RADIOS);
+      if (cachedRadios !== undefined) {
+        // shallow, as the network ones below: no proxy for each radio and its streams
+        this.radios = shallowReactive(cachedRadios);
       } else {
         hasFullCache = false;
       }
 
-      if (cache.hasCache(config.CACHE_KEY_CATEGORIES)) {
-        this.categories = cache.getCache(config.CACHE_KEY_CATEGORIES);
+      const cachedCategories = cache.getCache(config.CACHE_KEY_CATEGORIES);
+      if (cachedCategories !== undefined) {
+        this.categories = shallowReactive(cachedCategories);
       } else {
         hasFullCache = false;
       }
 
-      if (cache.hasCache(config.CACHE_KEY_COLLECTIONS)) {
-        this.updateCollections(cache.getCache(config.CACHE_KEY_COLLECTIONS));
+      const cachedCollections = cache.getCache(config.CACHE_KEY_COLLECTIONS);
+      if (cachedCollections !== undefined) {
+        this.updateCollections(cachedCollections);
       } else {
         hasFullCache = false;
       }
@@ -391,8 +400,9 @@ export const useScheduleStore = defineStore('schedule', {
       const cacheHash = `${dateStr}_${cache.paramsKey(apiParams)}`;
 
       // if we have cache we display it immediately and then fetch an update silently
-      if (cache.hasSessionCache(cacheHash)) {
-        this.updateSchedule(cache.getSessionCache(cacheHash));
+      const cachedSchedule = cache.getSessionCache(cacheHash);
+      if (cachedSchedule !== undefined) {
+        this.updateSchedule(cachedSchedule);
       } else {
         globalStore.setLoading(true);
       }
@@ -418,13 +428,17 @@ export const useScheduleStore = defineStore('schedule', {
         return acc;
       }, {});
 
+      // parsed once here, the grid only uses the programs timestamps
+      ScheduleUtils.addTimestamps(filteredSchedule);
+
       const updatedSchedule: any = { ...{ ...this.schedule }, ...filteredSchedule };
-      const scheduleDisplay = ScheduleUtils.getScheduleDisplay(
-        updatedSchedule, this.cursorTime, initialScrollIndex
-      );
+      const scheduleDisplay = ScheduleUtils.getScheduleDisplay(updatedSchedule, this.cursorTime);
 
       this.schedule = markRaw(updatedSchedule);
-      this.scheduleDisplay = scheduleDisplay;
+      // thousands of entries that only change with the schedule: no proxy for each
+      this.scheduleDisplay = markRaw(scheduleDisplay);
+      // current scroll, not the initial one: the grid may have been scrolled before a day or collection change
+      this.programTextLeft = ScheduleUtils.getProgramTextLeft(scheduleDisplay, this.scrollIndex);
     },
     updateCollections(collections: Record<string, Collection>) {
       const favoritesCollectionRadios = this.collections.favorites !== undefined
@@ -459,7 +473,7 @@ export const useScheduleStore = defineStore('schedule', {
 
         // @ts-expect-error bootstrap is defined on global scope
         // eslint-disable-next-line no-undef
-        this.programModal = new bootstrap.Modal(modalElem);
+        this.programModal = markRaw(new bootstrap.Modal(modalElem));
         this.programModal?.show();
       });
     },
@@ -478,7 +492,7 @@ export const useScheduleStore = defineStore('schedule', {
 
         // @ts-expect-error bootstrap is defined on global scope
         // eslint-disable-next-line no-undef
-        this.regionModal = new bootstrap.Modal(modalElem);
+        this.regionModal = markRaw(new bootstrap.Modal(modalElem));
         this.regionModal?.show();
       });
     }

@@ -27,6 +27,17 @@
   backface-visibility: hidden;
   transition: transform 850ms cubic-bezier(.21,1.12,.67,.99);
 
+  // the element listening to the drag & swipe (utils/horizontalDrag.ts), same css as hammerjs set on it
+  .schedule-radio-grid-rows {
+    // touch screens: the browser keeps the vertical scroll, the horizontal moves go to the drag
+    touch-action: pan-y;
+    // no text selection, image drag, long press menu or tap highlight while dragging
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .schedule-radio-grid-row {
     display: flex;
     align-items: stretch;
@@ -37,6 +48,20 @@
     box-sizing: border-box;
     height: $grid-row-height;
     padding: 2px 0;
+
+    // Rows away from the viewport are skipped until they get close to it, and each row is laid out and painted
+    // on its own: in Firefox profiles, less layout and display list work while dragging (about -18% frame time).
+    // No contain-intrinsic-size needed: the row height is fixed.
+    // It also clips the row's content (paint containment): the program hover shadow is partly cut,
+    // the "..." of a program starting the day before is kept inside the program (schedule-grid-program.scss).
+    content-visibility: auto;
+  }
+
+  // Set while dragging the grid (ScheduleRadioGrid.applyPosition): the programs passing under the pointer
+  // ran their hover effects (style recalc, box-shadow repaint, opacity transitions, picture loading) at each frame.
+  // The gesture still works: the events go to the rows and bubble up to .schedule-radio-grid-rows.
+  &.schedule-radio-grid-dragging .program-container {
+    pointer-events: none;
   }
 
   .schedule-radio-grid-no-radio {

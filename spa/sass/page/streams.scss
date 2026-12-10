@@ -225,7 +225,9 @@
     }
 
     .streams-one-img {
+      position: relative;
       height: 150px;
+      // the Twig pages (top, last...) still use an inline background-image
       background-repeat: no-repeat;
       background-position: center;
       background-size: 85%;
@@ -235,6 +237,19 @@
       @include media-breakpoint-down(sm) {
         height: 100px;
       }
+    }
+
+    // spa: lazy loaded img in place of the background, centered in 85% of the area,
+    // whole logo whatever its size and ratio
+    .streams-one-img-logo {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 85%;
+      height: 85%;
+      object-fit: contain;
+      // clicks, hover, drag and long press go to the area, as with a background
+      pointer-events: none;
     }
 
     .streams-one-name {
@@ -313,6 +328,7 @@
     }
 
     .streams-one-img-play {
+      position: relative; // above the logo
       width: 100%;
       height: 100%;
 
