@@ -129,7 +129,8 @@ const fetch = async (dateObj, regionId) => {
 };
 
 const fetchAll = async (dateObj, subRadio, regionId) => {
-  // the schedule days are in the region's time (from ~5am), the previous one has the start of the (Paris) day
+  // the api days are in the region's time, from ~5am (4am to 7am in Montréal time from the Atlantique to the Pacific):
+  // the previous one has the start of the Montréal day, whatever the region
   const previousDay = moment(dateObj);
   previousDay.subtract(1, 'days');
 
@@ -145,6 +146,10 @@ const fetchAll = async (dateObj, subRadio, regionId) => {
 };
 
 const getScrap = async (dateObj, subRadio) => {
+  // the importer replaces the day of the radio timezone (America/Montreal for every sub radio), the scraped one must match it.
+  // The shows are in utc, the timezone of the sub radio does not matter
+  dateObj.tz('America/Montreal');
+
   const regionId = regions[subRadio];
 
   if (regionId === undefined) {
