@@ -14,6 +14,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\Query\ResultSetMapping;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Knp\Component\Pager\Pagination\PaginationInterface;
 use Knp\Component\Pager\PaginatorInterface;
@@ -137,6 +138,19 @@ class StreamRepository extends ServiceEntityRepository
         return $qb;
     }
 
+    // Favorites sorted by last listening: all of them, the never listened ones after, by popularity
+    // (id as tie-breaker for the paging). DQL has no NULLS LAST (DESC puts the nulls first in Postgres):
+    // a hidden flag sorts them after. No index for this order, fine for a list of favorites.
+    protected function addLastListenedOrder(QueryBuilder $qb): void
+    {
+        $qb->addSelect('s.lastListeningAt as last_listen')
+            ->addSelect('CASE WHEN s.lastListeningAt IS NULL THEN 1 ELSE 0 END AS HIDDEN never_listened')
+            ->addOrderBy('never_listened', SortDirection::Ascending)
+            ->addOrderBy('s.lastListeningAt', SortDirection::Descending)
+            ->addOrderBy('s.score', SortDirection::Descending)
+            ->addOrderBy('s.id', SortDirection::Ascending);
+    }
+
     public function getStreams(
         ?int $limit = null,
         ?int $offset = null,
@@ -227,9 +241,14 @@ class StreamRepository extends ServiceEntityRepository
                     $qb->addOrderBy('RANDOM()');
                     break;
                 case 'last':
-                    $qb->addSelect('s.lastListeningAt as last_listen')
-                       ->andWhere('s.lastListeningAt IS NOT NULL')
-                       ->addOrderBy('s.lastListeningAt', SortDirection::Descending);
+                    if ($countryOrCategory !== null && strtoupper($countryOrCategory) === Stream::FAVORITES) {
+                        $this->addLastListenedOrder($qb);
+                    } else {
+                        // listened streams only: ordered by the stream_last_listen_idx index
+                        $qb->addSelect('s.lastListeningAt as last_listen')
+                           ->andWhere('s.lastListeningAt IS NOT NULL')
+                           ->addOrderBy('s.lastListeningAt', SortDirection::Descending);
+                    }
                     break;
             }
         }
@@ -330,10 +349,8 @@ class StreamRepository extends ServiceEntityRepository
                     $qb->addOrderBy('RANDOM()');
                     break;
                 case 'last':
-                    $qb->addSelect('MAX(ls.dateTimeStart) as last_listen')
-                        //->distinct()
-                        ->leftJoin('s.listeningSessions', 'ls')
-                        ->addOrderBy('MAX(ls.dateTimeStart)', SortDirection::Descending);
+                    // in practice only for the favorites: the spa searches the other categories with the api
+                    $this->addLastListenedOrder($qb);
                     break;
             }
         }

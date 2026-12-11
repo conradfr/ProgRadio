@@ -482,12 +482,17 @@ defmodule ProgRadioApi.Streams do
         |> order_by([s], desc: s.score, asc: s.id)
 
       "last" ->
+        # the never listened streams (null) come after, by popularity: they are still listed,
+        # and the pages match the total of count/1 (which includes them).
+        # id as tie-breaker: the null ones share the same key, without it the paging can repeat or skip some.
+        # Same order as the stream_active_last_listening_idx index, otherwise every page sorts the whole table
         query
         |> where(
           [s, r, ss],
-          fragment("? < now() at time zone 'utc' + interval '120 second'", s.last_listening_at)
+          is_nil(s.last_listening_at) or
+            fragment("? < now() at time zone 'utc' + interval '120 second'", s.last_listening_at)
         )
-        |> order_by([s, r, ss], desc: s.last_listening_at)
+        |> order_by([s, r, ss], desc_nulls_last: s.last_listening_at, desc: s.score, asc: s.id)
 
       "random" ->
         query
