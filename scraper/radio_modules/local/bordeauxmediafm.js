@@ -62,8 +62,37 @@ const format = async dateObj => {
   return Promise.resolve(cleanedData);
 };
 
+const baseUrl = 'https://bordeauxmediafm.com';
+const appIdRegexp = /appId\s*[=:]\s*["'`]([0-9a-f]{24})["'`]/;
+
+// base44 app: the app id is in the api url and changes when the site is republished as a new app.
+// It is in an inline script of the page, otherwise in the sdk config of the app-params chunk
+const fetchAppId = async () => {
+  const pageUrl = `${baseUrl}/grille`;
+  logger.log('info', `fetching ${pageUrl}`);
+  const page = await axios.get(pageUrl);
+
+  let match = page.data.match(appIdRegexp);
+  if (match) {
+    return match[1];
+  }
+
+  const chunk = page.data.match(/\/assets\/app-params-[A-Za-z0-9_-]+\.js/);
+  if (chunk) {
+    logger.log('info', `fetching ${baseUrl}${chunk[0]}`);
+    const script = await axios.get(`${baseUrl}${chunk[0]}`);
+    match = script.data.match(appIdRegexp);
+    if (match) {
+      return match[1];
+    }
+  }
+
+  throw new Error('bordeauxmediafm - app id not found');
+};
+
 const fetch = async dateObj => {
-  const url = 'https://bordeauxmediafm.com/api/apps/6ae7ab97cd12cc8ff3877dd0/entities/Show/v2/list?q=%7B%22active%22:true%7D&limit=200';
+  const appId = await fetchAppId();
+  const url = `${baseUrl}/api/apps/${appId}/entities/Show/v2/list?q=%7B%22active%22:true%7D&limit=200`;
   dateObj.locale('fr');
 
   logger.log('info', `fetching ${url}`);
