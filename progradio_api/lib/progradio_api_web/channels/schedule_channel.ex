@@ -1,8 +1,6 @@
 defmodule ProgRadioApiWeb.ScheduleChannel do
   use Phoenix.Channel, log_join: :debug
 
-  alias ProgRadioApi.ListenersCounter
-
   def join("schedule:" <> sub_radio_code_name = topic, _params, socket) do
     send(self(), {:after_join, topic, sub_radio_code_name})
     {:ok, socket}

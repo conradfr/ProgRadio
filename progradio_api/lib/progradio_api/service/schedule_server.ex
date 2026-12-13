@@ -2,7 +2,6 @@ defmodule ProgRadioApi.ScheduleServer do
   use GenServer, restart: :transient
   import Ecto.Query, only: [from: 2]
   require Logger
-  alias ProgRadioApi.TaskSupervisor
   alias ProgRadioApi.Repo
   alias ProgRadioApi.{Radio, ScheduleEntry, Stream}
 

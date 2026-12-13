@@ -20,6 +20,7 @@ defmodule ProgRadioApi.SongProvider.GenerationDance do
       |> Map.get("nowPlaying", %{})
     rescue
       _ ->
+        Logger.error("Data provider - #{name}: data error rescue")
         nil
     end
   end

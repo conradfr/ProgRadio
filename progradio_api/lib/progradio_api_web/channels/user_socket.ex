@@ -6,7 +6,6 @@ defmodule ProgRadioApiWeb.UserSocket do
 
   alias ProgRadioApiWeb.{
     SongChannel,
-    SongNextChannel,
     ListenersChannel,
     ScheduleChannel,
     ChatChannel

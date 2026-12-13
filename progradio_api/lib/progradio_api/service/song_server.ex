@@ -920,6 +920,10 @@ defmodule ProgRadioApi.SongServer do
   defp get_url_module(song_topic, db_data) do
     # sorted by prevalence in db
     cond do
+      # current song in a json document, described by the song data of the stream
+      match?(%{song_data: %{"type" => "json"}}, db_data) ->
+        ProgRadioApi.SongProvider.Json
+
       String.contains?(song_topic, ".zeno.fm") ->
         ProgRadioApi.SongProvider.Zeno
 
@@ -1023,9 +1027,6 @@ defmodule ProgRadioApi.SongServer do
           String.contains?(song_topic, ".radionetz.de/") ->
         ProgRadioApi.SongProvider.Radio0n
 
-      String.contains?(song_topic, ".m3u8") ->
-        ProgRadioApi.SongProvider.Hls
-
       # azuracast on any host (/listen/{station}/{file}), the module falls back to the stream metadata if it is not one
       String.match?(song_topic, ~r/\/listen\/[^\/?]+\/[^\/?]+/) ->
         ProgRadioApi.SongProvider.Azuracast
@@ -1034,9 +1035,8 @@ defmodule ProgRadioApi.SongServer do
       String.match?(song_topic, ~r/^url:https?:\/\/[^\/]+\/+proxy\/[^\/?]+/) ->
         ProgRadioApi.SongProvider.Centova
 
-      # current song in a json document, described by the song data of the stream
-      match?(%{song_data: %{"type" => "json"}}, db_data) ->
-        ProgRadioApi.SongProvider.Json
+      String.contains?(song_topic, ".m3u8") ->
+        ProgRadioApi.SongProvider.Hls
 
       true ->
         ProgRadioApi.SongProvider.Icecast

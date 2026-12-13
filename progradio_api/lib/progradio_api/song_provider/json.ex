@@ -8,6 +8,7 @@ defmodule ProgRadioApi.SongProvider.Json do
   # %{"type" => "json", "url" => url, "artist" => artist, "title" => title, "cover_url" => cover_url}
   # artist, title and cover_url are the names of the fields in the json, by default "artist", "title" and "cover_url"
   # "main_property" => name is optional, for the fields inside a property of the json: {"name": {"artist": ...}}
+  # it can be a deeper one, "level1.level2": {"level1": {"level2": {"artist": ...}}}
 
   @impl true
   def has_custom_refresh(_name), do: false
@@ -44,9 +45,14 @@ defmodule ProgRadioApi.SongProvider.Json do
 
   # title and cover_url are optional, not the artist
   @impl true
-  def get_song(name, %{artist: nil}, _last_song) do
-    Logger.debug("Data provider - #{name} (json): no artist")
+  def get_song(name, %{artist: nil, title: nil}, _last_song) do
+    Logger.debug("Data provider - #{name} (json): no artist or title")
     nil
+  end
+
+  def get_song(name, %{artist: nil, title: title} = data, _last_song) do
+    Logger.debug("Data provider - #{name} (json): data - #{title}")
+    %{data | artist: title, title: nil}
   end
 
   def get_song(name, %{artist: artist, title: title} = data, _last_song) do
@@ -57,8 +63,15 @@ defmodule ProgRadioApi.SongProvider.Json do
   # ----- utils -----
 
   # an empty or missing property is no song, not an error
-  defp get_main_property(json, %{"main_property" => property}) when is_binary(property),
-    do: Map.get(json, property) || %{}
+  defp get_main_property(json, %{"main_property" => property}) when is_binary(property) do
+    property
+    |> String.split(".")
+    |> Enum.reduce(json, fn level, data ->
+      data
+      |> get_first_item()
+      |> Map.get(level) || %{}
+    end)
+  end
 
   defp get_main_property(json, _db_song_data), do: json
 
