@@ -32,6 +32,12 @@ defmodule ProgRadioApi.SongServer do
   @refresh_song_retries_max_interval 120_000
   @refresh_presence_interval 120_000
 
+  # fetching errors in a row: the song is kept and the fetch retried quickly until the max is reached,
+  # then the song is cleared and the retries slowed down (@refresh_song_retries_max_interval)
+  @max_errors_keeping_song 3
+  @refresh_song_error_interval 10_000
+  @refresh_song_error_interval_delta 2_000
+
   @max_seconds_errors_before_quitting 600
   @task_timeout 15000
 
@@ -43,13 +49,15 @@ defmodule ProgRadioApi.SongServer do
     GenServer.start_link(
       __MODULE__,
       %{
-        module: get_url_module(song_topic),
+        module: get_url_module(song_topic, db_data),
         name: song_topic,
         song: %{},
         # restored in handle_continue(:setup, _), not here: start_link runs in the supervisor process
         song_history: [],
         last_data: nil,
         retries: 0,
+        # fetching errors in a row, see fetching_error/1
+        errors: 0,
         db_data: db_data,
         last_timestamp: SongProvider.now_unix(),
         tasks: %{},
@@ -82,6 +90,8 @@ defmodule ProgRadioApi.SongServer do
         song_history: [],
         last_data: nil,
         retries: 0,
+        # fetching errors in a row, see fetching_error/1
+        errors: 0,
         db_data: db_data,
         last_timestamp: SongProvider.now_unix(),
         tasks: %{},
@@ -347,24 +357,22 @@ defmodule ProgRadioApi.SongServer do
            last_data: data,
            song_history: updated_song_history,
            retries: updated_retries,
+           errors: 0,
            last_timestamp: SongProvider.now_unix(),
            db_data: db_data,
            scheduled_paused: scheduled_paused
        }, :hibernate}
     else
       _ ->
-        broadcast_song(name, nil, Map.get(db_data || %{}, :stream_ids))
-
         # quitting if delay reached since last successful attempt
         if SongProvider.now_unix() - last_timestamp > @max_seconds_errors_before_quitting do
+          broadcast_song(name, nil, Map.get(db_data || %{}, :stream_ids))
           ProgRadioApiWeb.Endpoint.broadcast!(state.name, "quit", %{})
           Logger.error("Data provider - #{state.name}: fetching error, exiting")
           kill_push_process_if_any(state.push_pid)
           {:stop, :normal, nil}
         else
-          Logger.info("Data provider - #{state.name}: fetching error, no quitting")
-          Process.send_after(self(), {:refresh, :auto}, @refresh_song_retries_max_interval)
-          {:noreply, %{updated_state | song: nil, last_data: nil}, :hibernate}
+          {:noreply, fetching_error(updated_state), :hibernate}
         end
     end
   end
@@ -423,6 +431,7 @@ defmodule ProgRadioApi.SongServer do
            last_data: data,
            song_history: updated_song_history,
            retries: updated_retries,
+           errors: 0,
            last_timestamp: SongProvider.now_unix(),
            scheduled_paused: scheduled_paused
        }, :hibernate}
@@ -576,12 +585,34 @@ defmodule ProgRadioApi.SongServer do
     %{state | scheduled_paused: false, listeners: max(state.listeners, 1)}
   end
 
+  # Fetching error of an :auto refresh, schedules the next one. A single failure (a timeout for example)
+  # doesn't clear the song. last_data is always reset: the provider starts from scratch (new detection
+  # of the stream type, of the redirected url...)
+  defp fetching_error(%{name: name, errors: errors} = state) do
+    errors = errors + 1
+
+    Logger.info("Data provider - #{name}: fetching error, no quitting (#{errors} in a row)")
+
+    if errors < @max_errors_keeping_song do
+      delta =
+        Enum.random(-@refresh_song_error_interval_delta..@refresh_song_error_interval_delta)
+
+      Process.send_after(self(), {:refresh, :auto}, @refresh_song_error_interval + delta)
+      %{state | errors: errors, last_data: nil}
+    else
+      broadcast_song(name, nil, Map.get(state.db_data || %{}, :stream_ids))
+      Process.send_after(self(), {:refresh, :auto}, @refresh_song_retries_max_interval)
+      %{state | errors: errors, last_data: nil, song: nil}
+    end
+  end
+
   # never push internal markers (:indecisive, :error) to clients
   defp broadcast_song_if_needed(_name, song, _last_song, _stream_ids)
        when not is_map(song) and not is_nil(song),
        do: :ok
 
-  defp broadcast_song_if_needed(name, %{} = song, %{} = last_song, stream_ids)
+  # last_song is nil when there was no song or after errors: a new song has to be sent then too
+  defp broadcast_song_if_needed(name, %{} = song, last_song, stream_ids)
        when song !== last_song do
     broadcast_song(name, song, stream_ids)
   end
@@ -707,8 +738,10 @@ defmodule ProgRadioApi.SongServer do
     task =
       Task.Supervisor.async_nolink(TaskSupervisor, fn ->
         try do
+          # nolink: the crash of a provider is returned by await_or_kill/1 and caught below. Linked, it
+          # killed this task too: no result sent to the server, so no next refresh
           task_data =
-            Task.Supervisor.async(TaskSupervisor, module, :get_data, [
+            Task.Supervisor.async_nolink(TaskSupervisor, module, :get_data, [
               name,
               last_data,
               db_song_data
@@ -732,7 +765,11 @@ defmodule ProgRadioApi.SongServer do
 
               _ ->
                 task_song =
-                  Task.Supervisor.async(TaskSupervisor, module, :get_song, [name, data, last_song])
+                  Task.Supervisor.async_nolink(TaskSupervisor, module, :get_song, [
+                    name,
+                    data,
+                    last_song
+                  ])
 
                 await_or_kill(task_song)
                 # apply(module, :get_song, [name, data])
@@ -880,7 +917,7 @@ defmodule ProgRadioApi.SongServer do
   defp increment_interval(base_refresh, retries),
     do: base_refresh + @refresh_song_retries_increment * retries
 
-  defp get_url_module(song_topic) do
+  defp get_url_module(song_topic, db_data) do
     # sorted by prevalence in db
     cond do
       String.contains?(song_topic, ".zeno.fm") ->
@@ -996,6 +1033,10 @@ defmodule ProgRadioApi.SongServer do
       # centova cast proxied streams (https://host/proxy/{username}), the module falls back to icecast if it is not one
       String.match?(song_topic, ~r/^url:https?:\/\/[^\/]+\/+proxy\/[^\/?]+/) ->
         ProgRadioApi.SongProvider.Centova
+
+      # current song in a json document, described by the song data of the stream
+      match?(%{song_data: %{"type" => "json"}}, db_data) ->
+        ProgRadioApi.SongProvider.Json
 
       true ->
         ProgRadioApi.SongProvider.Icecast

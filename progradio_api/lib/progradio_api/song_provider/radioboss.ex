@@ -32,8 +32,11 @@ defmodule ProgRadioApi.SongProvider.Radioboss do
       |> Map.put("_host", host)
       |> Map.put("_id", id)
     rescue
-      _ ->
-        Logger.debug("Data provider - #{name} (radioboss): data error rescue")
+      e ->
+        Logger.warning(
+          "Data provider - #{name} (radioboss): data error - #{Exception.message(e)}"
+        )
+
         :error
     end
   end

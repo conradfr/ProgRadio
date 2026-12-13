@@ -16,3 +16,8 @@
 +sbwt none
 +sbwtdcpu none
 +sbwtdio none
+
+## DNS lookups are done by a pool of OS processes, 4 by default: with the song servers opening
+## connections to thousands of hosts, a few slow lookups made all the others wait (up to 5+ s,
+## so connect timeouts and songs disappearing)
+-kernel gethost_poolsize 32
