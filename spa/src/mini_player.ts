@@ -1,5 +1,6 @@
 import { createApp, nextTick } from './utils/petite-vue.es.js';
 import cookies from './utils/cookies';
+import hlsUtils from './utils/hlsUtils';
 import ChatUtils from './utils/chatUtils';
 import SocketUtils from './utils/socketUtils';
 import { Socket, Presence } from '../js/phoenix';
@@ -20,6 +21,7 @@ import {
   LISTENING_SESSION_SOURCE_SSR,
   WEBSOCKET_DISCONNECT_AFTER,
   WEBSOCKET_HEARTBEAT,
+  HLS_CONFIG,
   PLAYER_STATE_LOADING,
   PLAYER_STATE_PLAYING,
   PLAYER_STATE_STOPPED,
@@ -392,7 +394,7 @@ createApp({
   show: null as LiveShow | null,
   listeners: null as number | null,
   visibilityListeners: {} as Record<string, boolean>,
-  lastUpdated: null as Date | null,
+  // lastUpdated: null as Date | null,
   radioId: null as string | null,
   playingStart: null as Date | null,
   sessionId: null as string | null,
@@ -509,11 +511,15 @@ createApp({
       streamingUrl = await getStreamUrl(codeName) || streamingUrl;
     }
 
-    if (streamingUrl.indexOf('.m3u8') !== -1 || (options.force_hls && options.force_hls === true)) {
+    const isHls = streamingUrl.indexOf('.m3u8') !== -1 || options.force_hls === true;
+
+    // native hls goes through the regular audio.src way below
+    if (isHls && !hlsUtils.canPlayNatively()) {
       loadHls().then(() => {
         if (Hls.isSupported()) {
           win.audio = document.getElementById('videoplayer') as HTMLMediaElement;
-          this.hls = new Hls();
+          this.hls = new Hls(HLS_CONFIG);
+          hlsUtils.limitQuality(this.hls);
           // bind them together
           this.hls.attachMedia(win.audio);
 
@@ -652,7 +658,7 @@ createApp({
   },
   playingStarted(topic: string | null, radioOrStreamId: string | null, source: string | null) {
     this.playing = PLAYER_STATE_PLAYING;
-    this.lastUpdated = new Date();
+    // this.lastUpdated = new Date();
     this.playingStart = new Date();
 
     // For some reason the interval was not set when the code was at the end of this function
@@ -692,9 +698,11 @@ createApp({
       }
     }
 
+    /*
     win.audio?.addEventListener('timeupdate', () => {
       this.lastUpdated = new Date();
     });
+    */
 
     setTimeout(() => {
       if (topic && topic.trim() !== '') {

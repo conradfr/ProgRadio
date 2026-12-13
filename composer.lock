@@ -1448,16 +1448,16 @@
         },
         {
             "name": "easycorp/easyadmin-bundle",
-            "version": "v5.10.4",
+            "version": "v5.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyCorp/EasyAdminBundle.git",
-                "reference": "b34737840ab175ae8e903475d10471bd97537637"
+                "reference": "a0f2086764dc011908483dd60e01f0151c41694c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/b34737840ab175ae8e903475d10471bd97537637",
-                "reference": "b34737840ab175ae8e903475d10471bd97537637",
+                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/a0f2086764dc011908483dd60e01f0151c41694c",
+                "reference": "a0f2086764dc011908483dd60e01f0151c41694c",
                 "shasum": ""
             },
             "require": {
@@ -1482,14 +1482,14 @@
                 "symfony/security-bundle": "^6.4.32|^7.0|^8.0",
                 "symfony/string": "^6.4.30|^7.0|^8.0",
                 "symfony/translation": "^6.4.32|^7.0|^8.0",
-                "symfony/twig-bridge": "^6.4.32|^7.1.9|^7.2|^8.0",
+                "symfony/twig-bridge": "^6.4.32|~7.1.9|~7.2.0|~7.3.0|^7.4.19|~8.0.0|^8.1.7",
                 "symfony/twig-bundle": "^6.4.32|^7.0|^8.0",
                 "symfony/uid": "^6.4.32|^7.0|^8.0",
                 "symfony/ux-twig-component": "^2.32|^3.0",
                 "symfony/validator": "^6.4.33|^7.0|^8.0",
-                "twig/extra-bundle": "^3.23",
-                "twig/html-extra": "^3.23",
-                "twig/twig": "^3.23"
+                "twig/extra-bundle": "^3.23|^4.0",
+                "twig/html-extra": "^3.23|^4.0",
+                "twig/twig": "^3.23|^4.0"
             },
             "require-dev": {
                 "brianium/paratest": "^7.6.1",
@@ -1546,7 +1546,7 @@
             ],
             "support": {
                 "issues": "https://github.com/EasyCorp/EasyAdminBundle/issues",
-                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.10.4"
+                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.11.0"
             },
             "funding": [
                 {
@@ -1554,8 +1554,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T08:06:35+00:00",
-            "published-time": "2026-11-25T08:08:19+00:00"
+            "time": "2026-12-10T20:41:51+00:00",
+            "published-time": "2026-12-10T20:42:59+00:00"
         },
         {
             "name": "egulias/email-validator",
@@ -9646,16 +9646,16 @@
         },
         {
             "name": "symfony/ux-twig-component",
-            "version": "v3.8.0",
+            "version": "v3.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/ux-twig-component.git",
-                "reference": "0b048c39484349759c0f5881e689ca5a78c459ae"
+                "reference": "5307c52d0d36c0f8386db73a28af578eed16601f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/ux-twig-component/zipball/0b048c39484349759c0f5881e689ca5a78c459ae",
-                "reference": "0b048c39484349759c0f5881e689ca5a78c459ae",
+                "url": "https://api.github.com/repos/symfony/ux-twig-component/zipball/5307c52d0d36c0f8386db73a28af578eed16601f",
+                "reference": "5307c52d0d36c0f8386db73a28af578eed16601f",
                 "shasum": ""
             },
             "require": {
@@ -9711,7 +9711,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/symfony/ux-twig-component/tree/v3.8.0"
+                "source": "https://github.com/symfony/ux-twig-component/tree/v3.9.0"
             },
             "funding": [
                 {
@@ -9731,8 +9731,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-20T06:32:46+00:00",
-            "published-time": "2026-11-22T06:50:51+00:00"
+            "time": "2026-11-27T17:01:02+00:00",
+            "published-time": "2026-12-11T10:41:04+00:00"
         },
         {
             "name": "symfony/validator",
@@ -12190,12 +12190,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Roave/SecurityAdvisories.git",
-                "reference": "8b8be0af14acfb33fd07a9acd41cb52938264731"
+                "reference": "99675616c37339f4f8e26c7114b746b967e2da85"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/8b8be0af14acfb33fd07a9acd41cb52938264731",
-                "reference": "8b8be0af14acfb33fd07a9acd41cb52938264731",
+                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/99675616c37339f4f8e26c7114b746b967e2da85",
+                "reference": "99675616c37339f4f8e26c7114b746b967e2da85",
                 "shasum": ""
             },
             "conflict": {
@@ -12342,7 +12342,7 @@
                 "code16/sharp": "<9.23|>=10.0.0.0-beta1,<10.0.0.0-beta4",
                 "codeception/codeception": "<3.1.3|>=4,<4.1.22",
                 "codeigniter/framework": "<3.1.10",
-                "codeigniter4/framework": "<4.7.6",
+                "codeigniter4/framework": "<4.7.7",
                 "codeigniter4/shield": "<1.0.0.0-beta8",
                 "codiad/codiad": "<=2.8.4",
                 "codingms/additional-tca": ">=1.7,<1.15.17|>=1.16,<1.16.9",
@@ -12698,7 +12698,7 @@
                 "lara-zeus/artemis": ">=1,<=1.0.6",
                 "lara-zeus/dynamic-dashboard": ">=3,<=3.0.1",
                 "laravel/fortify": "<1.11.1",
-                "laravel/framework": "<12.74|>=13,<13.44.1",
+                "laravel/framework": "<12.76|>=13,<13.46",
                 "laravel/laravel": ">=5.4,<5.4.22",
                 "laravel/passport": ">=13,<13.7.1",
                 "laravel/pulse": "<1.3.1",
@@ -12990,6 +12990,7 @@
                 "reportico-web/reportico": "<=8.1",
                 "rhukster/dom-sanitizer": "<1.0.10",
                 "rhyru9/waffle": "<0.2.1",
+                "riari/laravel-forum": ">=7.0.3,<7.0.4|>=8,<8.0.2",
                 "rissc/module-printformer": "<101.7.8",
                 "rmccue/requests": ">=1.6,<1.8",
                 "roadiz/documents": "<2.3.42|>=2.4,<2.5.44|>=2.6,<2.6.28|>=2.7,<2.7.9",
@@ -13051,7 +13052,7 @@
                 "silverstripe/versioned-admin": ">=1,<1.11.1",
                 "simogeo/filemanager": "<=2.5",
                 "simple-updates/phpwhois": "<=1",
-                "simplesamlphp/saml2": "<4.19.3|>=4.20,<=4.20.2|>=5,<5.0.6|>=6,<6.2.1|>=6.2.2,<=6.2.3|>=7.0.0.0-RC1,<7.0.0.0-RC2",
+                "simplesamlphp/saml2": "<4.19.3|>=4.20,<=4.20.2|>=5,<5.0.16|>=6,<6.2.1|>=6.2.2,<=6.2.3|>=7.0.0.0-RC1,<7.0.0.0-RC2",
                 "simplesamlphp/saml2-legacy": "<4.19.3|>=4.20,<=4.20.2",
                 "simplesamlphp/simplesamlphp": "<=2.4.6|>=2.5,<=2.5.1",
                 "simplesamlphp/simplesamlphp-module-casserver": "<=7.0.2",
@@ -13074,7 +13075,7 @@
                 "smile/module-gift-sales-rule": ">=1,<1.2|>=2,<2.0.2",
                 "smile/module-retailer": ">=1.2,<2.0.4",
                 "smile/module-scoped-eav": ">=1,<1.3.10",
-                "snipe/snipe-it": "<8.7",
+                "snipe/snipe-it": "<8.8",
                 "socalnick/scn-social-auth": "<1.15.2",
                 "socialiteproviders/steam": "<1.1",
                 "solidinvoice/solidinvoice": "<=2.3.15",
@@ -13086,7 +13087,9 @@
                 "spatie/schema-org": ">=3.23.1,<3.23.2|>=4,<4.0.2",
                 "spencer14420/sp-php-email-handler": "<1",
                 "spipu/html2pdf": "<5.2.8",
+                "spiral/framework": "<3.13.1|>=3.14,<3.17.1",
                 "spiral/roadrunner": "<2025.1",
+                "spiral/session": "<3.13.1|>=3.14,<3.17.1",
                 "spomky-labs/cbor-php": "<3.3.5|>=3.4,<3.4.3",
                 "spomky-labs/otphp": "<11.4.5|>=11.5,<11.5.2",
                 "spomky-labs/pki-framework": "<1.6.4",
@@ -13427,8 +13430,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T00:36:37+00:00",
-            "published-time": "2026-12-10T00:36:43+00:00"
+            "time": "2026-12-12T16:33:27+00:00",
+            "published-time": "2026-12-12T16:33:32+00:00"
         },
         {
             "name": "sebastian/diff",

@@ -135,6 +135,18 @@ export const PLAYER_STOP_DELAY_LOWER_BANDWIDTH_MS = 600000; // 10mn
 export const PLAYER_MULTI_ALLOWED_TYPE = ['4g', '5g'];
 export const PLAYER_MULTI_DISABLED_TYPE = 'cellular';
 
+/* live streams are never rewound: by default hls.js keeps all the audio already played in memory
+   until the browser evicts it. in seconds */
+export const HLS_CONFIG = {
+  backBufferLength: 10
+};
+
+/* on these mobile connections, hls streams with multiple qualities are limited to this bitrate.
+   browsers report 5g as '4g' */
+export const HLS_LIMIT_CONNECTION_TYPE = 'cellular';
+export const HLS_LIMIT_EFFECTIVE_TYPES = ['slow-2g', '2g', '3g'];
+export const HLS_LIMIT_MAX_BITRATE = 192000; /* bits/s */
+
 // from https://developer.android.com/reference/android/media/session/PlaybackState
 export const PLAYER_STATE_NONE = 0;
 export const PLAYER_STATE_STOPPED = 1;

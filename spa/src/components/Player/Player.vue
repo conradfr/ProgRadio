@@ -107,6 +107,7 @@ import AndroidApi from '@/api/AndroidApi';
 import PlayerUtils from '@/utils/PlayerUtils';
 import tooltip from '@/utils/tooltip';
 import cookies from '@/utils/cookies';
+import hlsUtils from '@/utils/hlsUtils';
 import type Hls from '../../../../public/js/hls.js';
 
 import PlayerFavorite from './Common/PlayerFavorite.vue';
@@ -570,7 +571,10 @@ export default defineComponent({
       this.currentPlayer.startedAt = Date.now();
       this.currentPlayer.url = url;
 
-      if (url.indexOf('.m3u8') !== -1 || (options && options.force_hls)) {
+      const isHls = url.indexOf('.m3u8') !== -1 || (options && options.force_hls);
+
+      // native hls goes through the regular element.src way below
+      if (isHls && !hlsUtils.canPlayNatively()) {
         loadHls().then(() => {
           // @ts-ignore
           if (Hls.isSupported()) {
@@ -582,7 +586,8 @@ export default defineComponent({
             }
 
             // @ts-ignore
-            this.currentPlayer.hls = new Hls();
+            this.currentPlayer.hls = new Hls(config.HLS_CONFIG);
+            hlsUtils.limitQuality(this.currentPlayer.hls);
             // bind them together
             this.currentPlayer.hls.attachMedia(this.currentPlayer.element);
 
@@ -666,7 +671,7 @@ export default defineComponent({
           });
 
           this.currentPlayer.dash.on('canPlay', () => {
-            if (player.id !== this.audio.current || player.url !== url) {
+            if (player.id === this.audio.current && player.url === url) {
               this.currentPlayer.element.muted = this.muted;
               this.currentPlayer.element.volume = (this.volume * 0.1);
             }
