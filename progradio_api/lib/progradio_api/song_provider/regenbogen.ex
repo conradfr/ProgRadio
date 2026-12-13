@@ -37,7 +37,28 @@ defmodule ProgRadioApi.SongProvider.Regenbogen do
     "regenbogen_70er_rock" => 131,
     "regenbogen_80er_pop_rock" => 171,
     "regenbogen_modern_rock" => 132,
-    "regenbogen_adler_mannheim" => 80
+    "regenbogen_adler_mannheim" => 80,
+    # ROCK FM (formerly Regenbogen Zwei), www.rockfm.de: same api
+    "regenbogen_rockfm" => 101,
+    "regenbogen_rockfm_bawue" => 58,
+    "regenbogen_rockfm_rhein_neckar" => 123,
+    "regenbogen_rockfm_saar" => 199,
+    "regenbogen_rockfm_nur_die_musik" => 185,
+    "regenbogen_rockfm_classic_rock" => 111,
+    "regenbogen_rockfm_70er_rock" => 14,
+    "regenbogen_rockfm_80er_rock" => 16,
+    "regenbogen_rockfm_90er_rock" => 140,
+    "regenbogen_rockfm_2000er_rock" => 195,
+    "regenbogen_rockfm_alternative" => 36,
+    "regenbogen_rockfm_indie_rock" => 84,
+    "regenbogen_rockfm_deutschrock" => 138,
+    "regenbogen_rockfm_metal" => 90,
+    "regenbogen_rockfm_legenden" => 86,
+    "regenbogen_rockfm_kuschelrock" => 194,
+    "regenbogen_rockfm_rockparty" => 193,
+    "regenbogen_rockfm_festival" => 180,
+    "regenbogen_rockfm_etradio" => 203,
+    "regenbogen_rockfm_christmas" => 134
   }
 
   @impl true

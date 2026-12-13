@@ -15,7 +15,7 @@ defmodule ProgRadioApi.SongProvider.Rpr1 do
     "rpr1_80er" => 75,
     "rpr1_flashback" => 189,
     "rpr1_country" => 70,
-    "rpr1_trier" => 54,
+    "rpr1_trier" => 28,
     "rpr1_koln" => 54,
     "rpr1_koblenz" => 76,
     "rpr1_mainz" => 115,

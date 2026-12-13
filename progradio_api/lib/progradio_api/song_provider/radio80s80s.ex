@@ -17,7 +17,7 @@ defmodule ProgRadioApi.SongProvider.Radio80s80s do
     "radio80s80s_funk_soul" => 517,
     "radio80s80s_soul_ballads" => 840,
     "radio80s80s_rock" => 440,
-    "radio80s80s_yacht_rock" => 852,
+    "radio80s80s_yacht_rock" => 846,
     "radio80s80s_party" => 252,
     "radio80s80s_deutsch" => 618,
     "radio80s80s_dark_wave" => 672,
@@ -40,7 +40,18 @@ defmodule ProgRadioApi.SongProvider.Radio80s80s do
     "radio80s80s_pop_stories" => 772,
     "radio80s80s_summer" => 569,
     "radio80s80s_mv" => 568,
-    "radio80s80s_synthiepop" => 852
+    "radio80s80s_synthiepop" => 852,
+    "radio80s80s_dab+" => 61,
+    "radio80s80s_christmas" => 75,
+    "radio80s80s_nrw" => 721,
+    "radio80s80s_nds" => 782,
+    "radio80s80s_bayern" => 784,
+    "radio80s80s_bw" => 785,
+    "radio80s80s_dirk" => 794,
+    "radio80s80s_freestyle" => 800,
+    "radio80s80s_hessen" => 828,
+    "radio80s80s_collins" => 839,
+    "radio80s80s_games" => 851
   }
 
   @impl true

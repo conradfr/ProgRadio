@@ -33,7 +33,12 @@ defmodule ProgRadioApi.SongProvider.Radio90s90s do
     "radio90s90s_chillout" => 796,
     "radio90s90s_hessen" => 826,
     "radio90s90s_dab+" => 683,
-    "radio90s90s_ibiza" => 847
+    "radio90s90s_ibiza" => 847,
+    "radio90s90s_christmas" => 438,
+    "radio90s90s_bw" => 827,
+    "radio90s90s_techno_essentials" => 835,
+    "radio90s90s_rnb_ballads" => 841,
+    "radio90s90s_hiphop_essentials" => 853
   }
 
   @impl true

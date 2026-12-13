@@ -5,8 +5,8 @@ defmodule ProgRadioApi.SongProvider.Radiobob do
   @behaviour ProgRadioApi.SongProvider
 
   @stream_ids %{
-    "radiobob_livestream" => 65,
-    "radiobob_dab+" => 61,
+    "radiobob_livestream" => 69,
+    "radiobob_dab+" => 69,
     "radiobob_alternative" => 15,
     "radiobob_classic_rock" => 16,
     "radiobob_acdc" => 72,
@@ -55,7 +55,24 @@ defmodule ProgRadioApi.SongProvider.Radiobob do
     "radiobob_newcomer" => 492,
     "radiobob_singer" => 100,
     "radiobob_woodstock" => 786,
-    "radiobob_unplugged" => 73
+    "radiobob_unplugged" => 73,
+    "radiobob_livestream_hessen" => 9,
+    "radiobob_livestream_sh" => 110,
+    "radiobob_livestream_nrw" => 415,
+    "radiobob_metallica" => 385,
+    "radiobob_sammet" => 482,
+    "radiobob_fury" => 498,
+    "radiobob_college_rock" => 634,
+    "radiobob_rock_oldies" => 675,
+    "radiobob_summer_rock" => 689,
+    "radiobob_britpop" => 695,
+    "radiobob_rolling_stones" => 747,
+    "radiobob_kiss" => 766,
+    "radiobob_guitar_heroes" => 776,
+    "radiobob_rock_am_ring" => 797,
+    "radiobob_iron_maiden" => 825,
+    "radiobob_ozzy" => 837,
+    "radiobob_made_in_germany" => 838
   }
 
   @impl true
