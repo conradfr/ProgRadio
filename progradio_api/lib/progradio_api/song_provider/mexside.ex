@@ -34,17 +34,13 @@ defmodule ProgRadioApi.SongProvider.Mexside do
         Logger.debug("Data provider - #{name} (mexside): data error rescue")
         :error
     catch
-      :error, reason ->
-        Logger.debug("Data provider - #{name} (mexside): caught error #{inspect(reason)}")
-        :error
-
       {:error, reason} ->
         Logger.debug("Data provider - #{name} (mexside): caught error #{inspect(reason)}")
         :error
 
       :exit, _ ->
         Logger.debug("Data provider - #{name} (mexside): data error catch")
-        [:error, nil]
+        :error
     end
   end
 

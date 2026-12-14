@@ -2,6 +2,8 @@ defmodule ProgRadioApi.Stream do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias ProgRadioApi.Repo
+
   alias ProgRadioApi.{
     ListeningSession,
     Radio,
@@ -48,6 +50,7 @@ defmodule ProgRadioApi.Stream do
     field(:force_proxy, :boolean)
 
     field(:checked, :boolean)
+    field(:song_retries, :integer, default: 0)
     field(:playing_error, :integer, default: 0)
     field(:playing_error_reason, :string, default: nil)
 
@@ -204,5 +207,16 @@ defmodule ProgRadioApi.Stream do
     stream
     |> cast(params, [:stream_url])
     |> validate_required([:stream_url])
+  end
+
+  @spec update_retries_status(String.t(), boolean) :: any
+  def update_retries_status(id, increment) do
+    query =
+      case increment do
+        false -> "UPDATE stream SET song_retries = 0 WHERE id = $1 AND song_retries <> 0;"
+        true -> "UPDATE stream SET song_retries = song_retries + 1 WHERE id = $1;"
+      end
+
+    Repo.query(query, [Ecto.UUID.dump!(id)])
   end
 end

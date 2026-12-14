@@ -236,6 +236,10 @@ class AdminController extends AbstractBaseController
             }
 
             $stream->setEnabled($streamOverloading->getEnabled());
+            if (!$stream->isEnabled()) {
+                $stream->setSongRetries(0);
+            }
+
             $stream->setBanned($streamOverloading->getBanned());
             $stream->setClosed($streamOverloading->getClosed());
 

@@ -108,8 +108,17 @@ defmodule ProgRadioApi.SongProvider.Icecast do
   def get_data(name, {:default, url, _last_data}, _db_song_data) do
     try do
       case read_meta(url) do
-        {:error, _e} ->
+        # the server answered, but has no metadata
+        {:error, nil} ->
           {:default, url, nil}
+
+        # old shoutcast servers (v1) answer "ICY 200 OK", not a valid http status line: we can't read
+        # their metadata but they are up
+        {:error, %Req.HTTPError{reason: :invalid_status_line}} ->
+          {:default, url, nil}
+
+        {:error, _reason} ->
+          {:default, url, :error}
 
         {:ok, %Icecast.Meta{data: data, string: string, location: final_location}} ->
           # the shoutcast library doesn't handle all weird icy metadata. If so we'll try to do it ourselves later

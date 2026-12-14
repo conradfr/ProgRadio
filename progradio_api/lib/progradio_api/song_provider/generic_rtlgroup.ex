@@ -78,7 +78,7 @@ defmodule ProgRadioApi.SongProvider.GenericRtlgroup do
     rescue
       _ ->
         Logger.error("Data provider - #{name}: song error rescue")
-        nil
+        :error
     end
   end
 

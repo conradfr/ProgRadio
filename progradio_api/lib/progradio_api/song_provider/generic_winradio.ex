@@ -56,15 +56,12 @@ defmodule ProgRadioApi.SongProvider.GenericWinradio do
         Logger.error("Data provider - #{name}: data error rescue")
         :error
     catch
-      :error, _reason ->
-        :error
-
       # erlsom throws {:error, ~c"Malformed: ..."} on invalid/truncated xml, rescue doesn't catch it
       {:error, _reason} ->
         :error
 
       :exit, _ ->
-        [:error, nil]
+        :error
     end
   end
 

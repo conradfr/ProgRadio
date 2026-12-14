@@ -25,13 +25,12 @@ defmodule ProgRadioApi.SongProvider.Infomaniak do
       regex =
         ~r/https:\/\/([^\/]+?)\.ice\.infomaniak\.ch/
 
-      [_, id] = Regex.run(regex, name)
-
-      case id do
+      case Regex.run(regex, name) do
+        # url without station id (http ones): no metadata, not an error
         nil ->
           nil
 
-        _ ->
+        [_, id] ->
           data =
             "https://metadata.infomaniak.com/api/radio/#{id}/metadata"
             |> SongProvider.get_json()
@@ -48,7 +47,7 @@ defmodule ProgRadioApi.SongProvider.Infomaniak do
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (infomaniak): data error rescue")
-        nil
+        :error
     end
   end
 
@@ -56,8 +55,7 @@ defmodule ProgRadioApi.SongProvider.Infomaniak do
   def get_song(name, data, last_song) do
     try do
       title =
-        data
-        |> Map.get("title", "")
+        (Map.get(data, "title") || "")
         |> String.replace("  -  ", " - ")
 
       if is_binary(title) and title != "" and Enum.member?(@forbidden_titles, title) == false do
@@ -77,7 +75,7 @@ defmodule ProgRadioApi.SongProvider.Infomaniak do
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (infomaniak): song error rescue")
-        %{}
+        :error
     end
   end
 end

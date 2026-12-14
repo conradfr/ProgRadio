@@ -111,6 +111,7 @@ defmodule ProgRadioApiWeb.SongChannel do
         select: %{
           stream_ids: [s.id],
           stream_url: s.stream_url,
+          stream_song_id: ss.id,
           stream_song_code_name: ss.code_name,
           stream_song_stream_code_name: s.stream_song_code_name,
           song_data: s.song_data,

@@ -187,6 +187,9 @@ class Stream implements NormalizableInterface
     #[ORM\Column(type: 'string', length: 500)]
     private ?string $updateUrl = null;
 
+    #[ORM\Column(type: 'bigint', options: ['default' => 0])]
+    private int $songRetries = 0;
+
     public function __construct() {
         $this->listeningSessions = new ArrayCollection();
         $this->streamsHistory = new ArrayCollection();
@@ -718,5 +721,15 @@ class Stream implements NormalizableInterface
     public function is_stream_url_generated(): bool
     {
         return $this->streamData !== null;
+    }
+
+    public function getSongRetries(): int
+    {
+        return $this->songRetries;
+    }
+
+    public function setSongRetries(int $songRetries): void
+    {
+        $this->songRetries = $songRetries;
     }
 }

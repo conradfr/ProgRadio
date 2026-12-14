@@ -61,14 +61,17 @@ defmodule ProgRadioApi.SongProvider.Securenetsystems do
   @impl true
   def get_data(name, {:found, station_id, server_number, _last_data}, _db_song_data) do
     try do
-      {:found, station_id, server_number, get_playlist(station_id, server_number)}
+      case get_playlist(station_id, server_number) do
+        :error -> :error
+        playlist -> {:found, station_id, server_number, playlist}
+      end
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (securenetsystems): data error rescue")
-        {:found, station_id, server_number, nil}
+        :error
     catch
       :exit, _ ->
-        {:found, station_id, server_number, nil}
+        :error
     end
   end
 
@@ -87,10 +90,14 @@ defmodule ProgRadioApi.SongProvider.Securenetsystems do
       %{"id" => station_id} = Regex.named_captures(@regex, name)
       url = SongProvider.get_stream_code_name_from_channel(name)
 
-      Enum.reduce_while(@server_numbers, {:not_found, url, nil}, fn server_number, acc ->
+      # :error only if none of the servers answered
+      Enum.reduce_while(@server_numbers, :error, fn server_number, acc ->
         case get_playlist(station_id, server_number) do
-          nil ->
+          :error ->
             {:cont, acc}
+
+          nil ->
+            {:cont, {:not_found, url, nil}}
 
           playlist ->
             Logger.debug("Data provider - #{name} (securenetsystems): found on #{server_number}")
@@ -179,11 +186,11 @@ defmodule ProgRadioApi.SongProvider.Securenetsystems do
           nil
       end
     rescue
-      _ -> nil
+      _ -> :error
     catch
       # erlsom throws {:error, ~c"Malformed: ..."} on invalid/truncated xml, rescue doesn't catch it
-      {:error, _reason} -> nil
-      :exit, _ -> nil
+      {:error, _reason} -> :error
+      :exit, _ -> :error
     end
   end
 

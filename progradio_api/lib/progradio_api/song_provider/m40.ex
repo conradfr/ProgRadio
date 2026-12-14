@@ -17,7 +17,7 @@ defmodule ProgRadioApi.SongProvider.M40 do
       |> SongProvider.get_json()
     rescue
       _ ->
-        nil
+        :error
     end
   end
 

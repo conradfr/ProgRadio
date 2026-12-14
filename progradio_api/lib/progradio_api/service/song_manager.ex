@@ -1,5 +1,5 @@
 defmodule ProgRadioApi.SongManager do
-  import Ecto.Query, only: [from: 2, subquery: 1]
+  import Ecto.Query, only: [from: 2]
   require Logger
 
   alias ProgRadioApi.Repo
@@ -166,8 +166,7 @@ defmodule ProgRadioApi.SongManager do
       stream_ids: stream_ids,
       radio_code_name: song_code_name,
       radio_stream_code_name: stream_song_code_name,
-      id: song_id,
-      type: "stream_song"
+      stream_song_id: song_id
     }
 
     {topic, data}

@@ -9,17 +9,15 @@ defmodule ProgRadioApi.StreamSong do
     has_many(:stream, Stream)
   end
 
-  @spec update_status(integer, boolean) :: any
-  def update_status(id, increment) do
-    query_end =
+  @spec update_retries_status(integer, boolean) :: any
+  def update_retries_status(id, increment) do
+    query =
       case increment do
-        false -> "0"
-        true -> "retries + 1"
+        # no write when already at 0
+        false -> "UPDATE stream_song SET retries = 0 WHERE id = $1 AND retries <> 0;"
+        true -> "UPDATE stream_song SET retries = retries + 1 WHERE id = $1;"
       end
 
-    Repo.query(
-      "UPDATE stream_song SET retries = " <> query_end <> " WHERE id = $1;",
-      [id]
-    )
+    Repo.query(query, [id])
   end
 end

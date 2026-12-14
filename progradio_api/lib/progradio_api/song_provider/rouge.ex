@@ -69,7 +69,7 @@ defmodule ProgRadioApi.SongProvider.Rouge do
     catch
       :exit, _ ->
         Logger.debug("Data provider - #{name}: data error catch")
-        [:error, nil]
+        :error
     end
   end
 

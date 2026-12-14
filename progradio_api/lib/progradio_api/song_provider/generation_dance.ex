@@ -21,7 +21,7 @@ defmodule ProgRadioApi.SongProvider.GenerationDance do
     rescue
       _ ->
         Logger.error("Data provider - #{name}: data error rescue")
-        nil
+        :error
     end
   end
 

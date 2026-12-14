@@ -21,7 +21,7 @@ defmodule ProgRadioApi.SongProvider.SslStream do
     rescue
       _ ->
         Logger.info("Data provider - (ssl-stream) #{name}: data error rescue")
-        nil
+        :error
     end
   end
 

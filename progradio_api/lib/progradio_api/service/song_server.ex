@@ -2,7 +2,7 @@ defmodule ProgRadioApi.SongServer do
   use GenServer, restart: :transient
   require Logger
   alias ProgRadioApiWeb.Presence
-  alias ProgRadioApi.StreamSong
+  alias ProgRadioApi.{Stream, StreamSong}
   alias ProgRadioApi.SongManager
   alias ProgRadioApi.SongProvider
   alias ProgRadioApi.TaskSupervisor
@@ -284,7 +284,7 @@ defmodule ProgRadioApi.SongServer do
         Map.get(db_data || %{}, :stream_ids)
       )
 
-      update_status(song, db_data)
+      update_retries_status(name, :ok, db_data)
 
       # count of the last presence check (or the joins since): no Presence.list here, see
       # handle_info(:presence, _)
@@ -363,7 +363,10 @@ defmodule ProgRadioApi.SongServer do
            scheduled_paused: scheduled_paused
        }, :hibernate}
     else
-      _ ->
+      failed? ->
+        # true: fetching error, false: outdated result (a more recent refresh is already done)
+        if failed?, do: update_retries_status(name, :error, db_data)
+
         # quitting if delay reached since last successful attempt
         if SongProvider.now_unix() - last_timestamp > @max_seconds_errors_before_quitting do
           broadcast_song(name, nil, Map.get(db_data || %{}, :stream_ids))
@@ -395,7 +398,7 @@ defmodule ProgRadioApi.SongServer do
 
     with true <- is_nil(last_timestamp) or task_timestamp >= last_timestamp,
          updated_retries <- get_updated_retries(name, song, retries),
-         false <- data == :error,
+         false <- data == :error or match?({_, _, :error}, data),
          false <- song == :error do
       song = stamp_song(song, last_song)
       broadcast_song_if_needed(name, song, last_song, Map.get(db_data || %{}, :stream_ids))
@@ -408,7 +411,7 @@ defmodule ProgRadioApi.SongServer do
         Map.get(db_data || %{}, :stream_ids)
       )
 
-      update_status(song, db_data)
+      update_retries_status(name, :ok, db_data)
 
       # the if is for :indecisive special case that triggers one refresh
       scheduled_paused =
@@ -436,12 +439,19 @@ defmodule ProgRadioApi.SongServer do
            scheduled_paused: scheduled_paused
        }, :hibernate}
     else
+      # not counted in the retries: the :auto refresh, always running too, does it
       _ ->
-        next_refresh = custom_refresh_interval(module, name, nil)
-
         Logger.info("Data provider - #{state.name}: fetching error")
 
-        scheduled_paused = schedule_custom_refresh(name, state.listeners, next_refresh)
+        # without custom refresh (the :indecisive special case) the :auto refresh is enough
+        scheduled_paused =
+          if apply(state.module, :has_custom_refresh, [state.name]) == true do
+            next_refresh = custom_refresh_interval(module, name, nil)
+            schedule_custom_refresh(name, state.listeners, next_refresh)
+          else
+            updated_state.scheduled_paused
+          end
+
         {:noreply, %{updated_state | scheduled_paused: scheduled_paused}}
     end
   end
@@ -460,18 +470,18 @@ defmodule ProgRadioApi.SongServer do
         %EventsourceEx.Message{} = push_event,
         %{name: name, song: last_song, db_data: db_data} = state
       ) do
-    {data, song} =
+    {data, song, status} =
       case apply(state.module, :get_data, [name, push_event, state.last_data]) do
         nil ->
-          {nil, nil}
+          {nil, nil, :ok}
 
         :error ->
-          {:error, nil}
+          {:error, nil, :error}
 
         data ->
           case apply(state.module, :get_song, [name, data, last_song]) do
-            song when is_nil(song) or song == :error -> {data, nil}
-            song -> {data, song}
+            :error -> {data, nil, :error}
+            song -> {data, song, :ok}
           end
       end
 
@@ -486,7 +496,7 @@ defmodule ProgRadioApi.SongServer do
       Map.get(db_data || %{}, :stream_ids)
     )
 
-    update_status(song, state.db_data)
+    update_retries_status(name, status, db_data)
 
     {:noreply, %{state | song: song, last_data: data, song_history: updated_song_history},
      :hibernate}
@@ -778,10 +788,11 @@ defmodule ProgRadioApi.SongServer do
           {data, song, refresh_type}
         rescue
           _ ->
-            {nil, %{}, refresh_type}
+            {:error, nil, refresh_type}
         catch
+          # crash or timeout of the provider
           :exit, _ ->
-            {nil, %{}, refresh_type}
+            {:error, nil, refresh_type}
         end
       end)
 
@@ -822,23 +833,20 @@ defmodule ProgRadioApi.SongServer do
 
   # ---------- UPDATE STATUS ----------
 
-  @spec update_status(map() | nil, map() | nil) :: any()
-  defp update_status(song, db_data)
+  # Only the fetching errors in a row are counted. Without song (nil, empty) the source still answered:
+  # no metadata, nothing playing... the retries are reset as with a song.
+  # "song:" topic: retries of the stream_song, "url:" topic: retries of the streams
+  @spec update_retries_status(String.t(), :ok | :error, map() | nil) :: any()
+  defp update_retries_status(name, status, db_data)
 
-  defp update_status(%{} = song, %{:type => "stream_song"} = db_data) do
-    if map_size(song) == 0 or
-         ((Map.get(song, :artist) == nil or song.artist == "") and
-            (Map.get(song, :title) == nil or song.title == "")) do
-      StreamSong.update_status(db_data.id, true)
-    else
-      StreamSong.update_status(db_data.id, false)
-    end
-  end
+  defp update_retries_status("song:" <> _, status, %{stream_song_id: stream_song_id})
+       when is_integer(stream_song_id),
+       do: StreamSong.update_retries_status(stream_song_id, status == :error)
 
-  defp update_status(song, db_data) do
-    # nothing
-    Logger.debug("Updating status, no match: #{inspect(song)} - #{inspect(db_data)}")
-  end
+  defp update_retries_status(_name, status, %{stream_ids: stream_ids}) when is_list(stream_ids),
+    do: Enum.each(stream_ids, &Stream.update_retries_status(&1, status == :error))
+
+  defp update_retries_status(_name, _status, _db_data), do: :ok
 
   # ---------- SONG DETECTION TIME ----------
 

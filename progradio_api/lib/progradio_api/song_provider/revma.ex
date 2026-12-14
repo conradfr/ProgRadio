@@ -67,17 +67,13 @@ defmodule ProgRadioApi.SongProvider.Revma do
         Logger.debug("Data provider - #{name} (revma): data error rescue")
         :error
     catch
-      :error, reason ->
-        Logger.debug("Data provider - #{name} (revma): caught error #{inspect(reason)}")
-        :error
-
       {:error, reason} ->
         Logger.debug("Data provider - #{name} (revma): caught error #{inspect(reason)}")
         :error
 
       :exit, _ ->
         Logger.debug("Data provider - #{name} (revma): data error catch")
-        [:error, nil]
+        :error
     end
   end
 

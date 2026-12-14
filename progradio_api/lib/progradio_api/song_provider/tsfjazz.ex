@@ -36,7 +36,7 @@ defmodule ProgRadioApi.SongProvider.Tsfjazz do
       |> Map.get("current")
     rescue
       _ ->
-        nil
+        :error
     end
   end
 

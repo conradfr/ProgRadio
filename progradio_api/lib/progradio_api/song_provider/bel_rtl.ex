@@ -57,7 +57,7 @@ defmodule ProgRadioApi.SongProvider.BelRtl do
       |> Map.get("now")
     rescue
       _ ->
-        nil
+        :error
     end
   end
 

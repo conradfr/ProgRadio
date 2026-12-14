@@ -37,7 +37,7 @@ defmodule ProgRadioApi.SongProvider.Rks do
     rescue
       _ ->
         Logger.debug("Data provider - #{name} (rks): data error rescue")
-        nil
+        :error
     end
   end
 
