@@ -45,7 +45,9 @@ defmodule ProgRadioApi.SongProvider do
     "DJ Mike Llama - Llama Whippin' Intro",
     "Stream not found",
     "Now Playing info goes here",
-    "Dj Online"
+    "Dj Online",
+    # ad break (polish)
+    "REKLAMA"
   ]
 
   @timeout 5_000

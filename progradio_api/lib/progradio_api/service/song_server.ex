@@ -932,6 +932,14 @@ defmodule ProgRadioApi.SongServer do
       match?(%{song_data: %{"type" => "json"}}, db_data) ->
         ProgRadioApi.SongProvider.Json
 
+      # current song in a xml document, described by the song data of the stream
+      match?(%{song_data: %{"type" => "xml"}}, db_data) ->
+        ProgRadioApi.SongProvider.Xml
+
+      # current song in a xml document, described by the song data of the stream
+      match?(%{song_data: %{"type" => "xml"}}, db_data) ->
+        ProgRadioApi.SongProvider.Xml
+
       String.contains?(song_topic, ".zeno.fm") ->
         ProgRadioApi.SongProvider.Zeno
 

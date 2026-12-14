@@ -63,7 +63,7 @@ export default class LongPoll {
   }
 
   endpointURL(){
-    return Ajax.appendParams(this.pollEndpoint, {token: this.token})
+    return this.pollEndpoint
   }
 
   closeAndRetry(error, code, reason, wasClean){
@@ -240,6 +240,9 @@ export default class LongPoll {
     this.reqs.add(request)
     let ontimeout = () => {
       if(this.reqs.delete(request)){ onCallerTimeout() }
+    }
+    if(this.token !== null){
+      headers = Object.assign({}, headers, {"X-Phoenix-Longpoll-Token": this.token})
     }
     request.req = Ajax.request(method, this.endpointURL(), headers, body, this.timeout, ontimeout, resp => {
       if(this.reqs.delete(request)){ callback(resp) }

@@ -2,12 +2,6 @@ defmodule ProgRadioApi.Utils.ReqUtils do
   @default_timeout 15_000
   @max_redirects 5
 
-  # tls only options, :gen_tcp exits with :badarg if they are given for a plain http url
-  @tls_transport_opts [
-    middlebox_comp_mode: false,
-    verify: :verify_none
-  ]
-
   # ----- Pools started once with the application -----
 
   # when connect_options are given Req starts (or tries to start) a Finch pool at each request,
@@ -93,9 +87,36 @@ defmodule ProgRadioApi.Utils.ReqUtils do
     end
   end
 
-  defp tls_transport_opts(true), do: @tls_transport_opts
+  # tls only options, :gen_tcp exits with :badarg if they are given for a plain http url
+  defp tls_transport_opts(true) do
+    [
+      middlebox_comp_mode: false,
+      verify: :verify_none,
+      ciphers: ciphers_with_rsa()
+    ]
+  end
+
   defp tls_transport_opts(:verify), do: verified_tls_transport_opts()
   defp tls_transport_opts(_), do: []
+
+  # Same ciphers as Mint's defaults + the 4 AES ones with the old RSA key exchange, last in the list.
+  # Some stream servers (flumotion...) only accept these: without them the tls handshake fails, even
+  # with verify_none, while the stream plays fine in a browser.
+  defp ciphers_with_rsa() do
+    default =
+      :ssl.filter_cipher_suites(:ssl.cipher_suites(:default, :"tlsv1.3"),
+        key_exchange: &(&1 not in [:ecdh_ecdsa, :ecdh_rsa])
+      )
+
+    rsa =
+      :ssl.filter_cipher_suites(:ssl.cipher_suites(:all, :"tlsv1.2"),
+        key_exchange: &(&1 == :rsa),
+        # no sha1, md5
+        mac: &(&1 in [:aead, :sha256])
+      )
+
+    default ++ rsa
+  end
 
   # Certificates verified, from the castore file instead of Mint's defaults (cacerts list + partial_chain
   # closure holding the decoded certificates): each tls connection process then kept its own decoded
@@ -126,7 +147,7 @@ defmodule ProgRadioApi.Utils.ReqUtils do
       max_redirects: @max_redirects,
       connect_options: [
         timeout: @default_timeout,
-        transport_opts: @tls_transport_opts
+        transport_opts: tls_transport_opts(true)
       ]
     ]
 
@@ -145,7 +166,7 @@ defmodule ProgRadioApi.Utils.ReqUtils do
 
       _ ->
         update_in(options, [:connect_options, :transport_opts], fn transport_opts ->
-          Keyword.drop(transport_opts || [], Keyword.keys(@tls_transport_opts))
+          Keyword.drop(transport_opts || [], Keyword.keys(tls_transport_opts(true)))
         end)
     end
   end

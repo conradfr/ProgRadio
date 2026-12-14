@@ -49,34 +49,25 @@ defmodule ProgRadioApi.SongProvider.Nostalgie do
     now_unix = SongProvider.now_unix()
 
     try do
-      item =
-        @url
-        |> SongProvider.get_json_with_fetcher()
-        |> Enum.find(fn e -> Map.get(e, "id", 0) == id end)
-        |> Map.get("playlist", [])
-        |> Enum.filter(fn e ->
-          end_unix =
-            e
-            |> Map.get("end_timestamp", 0)
-            |> Kernel.trunc()
+      # stream not in @stream_ids: no metadata, not an error (and no fetch)
+      if is_nil(id) do
+        nil
+      else
+        case SongProvider.get_json_with_fetcher(@url) do
+          list when is_list(list) -> get_current_item(list, id, now_unix)
+          # error page...: an error, unlike a stream missing from the feed
+          _ -> :error
+        end
+      end
+    rescue
+      _ -> :error
+    end
+  end
 
-          end_unix >= now_unix
-        end)
-        |> Enum.sort(fn first, last ->
-          end_first =
-            first
-            |> Map.get("end_timestamp", 0)
-            |> Kernel.trunc()
-
-          end_last =
-            last
-            |> Map.get("end_timestamp", 0)
-            |> Kernel.trunc()
-
-          end_first <= end_last
-        end)
-        |> List.first()
-
+  # nil, not an error: stream missing from the feed, or nothing playing in its entry
+  defp get_current_item(list, id, now_unix) do
+    with %{} = entry <- Enum.find(list, fn e -> Map.get(e, "id", 0) == id end),
+         %{} = item <- entry |> Map.get("playlist") |> Kernel.||([]) |> next_item(now_unix) do
       item_end =
         item
         |> Map.get("end_timestamp", 0)
@@ -87,9 +78,36 @@ defmodule ProgRadioApi.SongProvider.Nostalgie do
       else
         nil
       end
-    rescue
-      _ -> :error
+    else
+      _ -> nil
     end
+  end
+
+  # the item of the playlist ending first, among the ones not ended yet
+  defp next_item(playlist, now_unix) do
+    playlist
+    |> Enum.filter(fn e ->
+      end_unix =
+        e
+        |> Map.get("end_timestamp", 0)
+        |> Kernel.trunc()
+
+      end_unix >= now_unix
+    end)
+    |> Enum.sort(fn first, last ->
+      end_first =
+        first
+        |> Map.get("end_timestamp", 0)
+        |> Kernel.trunc()
+
+      end_last =
+        last
+        |> Map.get("end_timestamp", 0)
+        |> Kernel.trunc()
+
+      end_first <= end_last
+    end)
+    |> List.first()
   end
 
   @impl true

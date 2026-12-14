@@ -84,8 +84,13 @@ defmodule ProgRadioApi.SongProvider.Json do
 
     json
     |> Map.get(json_field)
+    |> first()
     |> clean()
   end
+
+  # a list (several artists ...): its first item
+  defp first([head | _tail]), do: head
+  defp first(value), do: value
 
   defp clean(value) when is_binary(value) do
     case String.trim(value) do
