@@ -5,106 +5,106 @@ import logger from '../../lib/logger.js';
 
 const baseUrl = 'https://www.bretagne5.fr';
 
+// in minutes, a longer show between two parts of another one is not a section of it
+const sectionMaxLength = 15;
+
 let scrapedData = [];
 
-const dayNameFr = [
-  'Lundi:',
-  'Mardi:',
-  'Mercredi:',
-  'Jeudi:',
-  'Vendredi:',
-  'Samedi:',
-  'Dimanche:'
-];
-
-const timeRegexp = /([0-9]{1,2}):([0-9]{1,2})-([0-9]{1,2}):([0-9]{1,2})/;
-
-const fetchDesc = async link => {
+// The description and a bigger image (jpg) are only on the page of the show
+const fetchDetails = async link => {
   try {
     const response = await axios.get(`${baseUrl}${link}`);
     const $ = cheerio.load(response.data);
-    const description = $('.banner_padding p.description').first().text().replace(/\s+/g, ' ').trim();
 
-    return description !== '' ? description : null;
+    return {
+      description: $('.emission .texte-long').first().text().replace(/\s+/g, ' ').trim() || null,
+      img: $('meta[property="og:image"]').attr('content') || null
+    };
   } catch (error) {
-    logger.log('error', `bretagne5 - error fetching description ${link}: ${error.message}`);
-    return null;
+    logger.log('error', `bretagne5 - error fetching details ${link}: ${error.message}`);
+    return {description: null, img: null};
   }
 };
 
-const format = async dateObj => {
-  dateObj.tz('Europe/Paris');
-  dateObj.locale('fr');
+// minutes are from midnight, 1440 (24:00) bubbles up to the next day
+const getDateTime = (dateObj, minutes) => {
+  return moment(dateObj).startOf('day').hour(Math.floor(minutes / 60)).minute(minutes % 60);
+};
 
-  const dayName = dayNameFr[dateObj.isoWeekday() - 1];
-  const descriptions = {};
-  const cleanedData = [];
+// A show cut by short ones is there multiple times: 7:00-7:27, (other: 7:27-7:29), 7:29-7:47 ...
+// make it one show again, with the short ones as its sections
+const groupSlots = slots => {
+  const shows = [];
 
-  for (const entry of scrapedData) {
-    const timeRaw = entry.slots[dayName];
+  for (let i = 0; i < slots.length; i++) {
+    const show = {...slots[i], subs: []};
+    let subs = [];
 
-    if (!timeRaw || timeRaw === 'fermé') {
-      continue;
-    }
-
-    const match = timeRaw.match(timeRegexp);
-
-    if (match === null) {
-      continue;
-    }
-
-    const startDateTime = moment(dateObj);
-    startDateTime.hour(match[1]);
-    startDateTime.minute(match[2]);
-    startDateTime.second(0);
-
-    // 24:00 bubbles up to the next day
-    const endDateTime = moment(dateObj);
-    endDateTime.hour(match[3]);
-    endDateTime.minute(match[4]);
-    endDateTime.second(0);
-
-    if (endDateTime.isSameOrBefore(startDateTime)) {
-      endDateTime.add(1, 'days');
-    }
-
-    if (entry.link) {
-      if (!(entry.link in descriptions)) {
-        descriptions[entry.link] = await fetchDesc(entry.link);
+    for (let j = i + 1; j < slots.length && slots[j].d === slots[j - 1].f; j++) {
+      if (slots[j].e === show.e) {
+        show.f = slots[j].f;
+        show.subs.push(...subs);
+        subs = [];
+        i = j;
+      } else if (slots[j].f - slots[j].d <= sectionMaxLength) {
+        subs.push(slots[j]);
+      } else {
+        break;
       }
     }
 
+    shows.push(show);
+  }
+
+  return shows;
+};
+
+const format = async dateObj => {
+  const details = {};
+  const cleanedData = [];
+
+  const getDetails = async slot => {
+    if (!slot.u) {
+      return {description: null, img: null};
+    }
+
+    if (!(slot.u in details)) {
+      details[slot.u] = await fetchDetails(slot.u);
+    }
+
+    return details[slot.u];
+  };
+
+  // the page of a show without image has the default one of the website
+  const getImg = (slot, slotDetails) => slot.i ? slotDetails.img || `${baseUrl}${slot.i}` : null;
+  const getHost = slot => (slot.a || []).join(', ') || null;
+
+  for (const show of groupSlots(scrapedData)) {
+    const showDetails = await getDetails(show);
+
     const newEntry = {
-      date_time_start: startDateTime.toISOString(),
-      date_time_end: endDateTime.toISOString(),
-      host: entry.host || null,
-      title: entry.title || null,
-      img: entry.img ? `${baseUrl}${entry.img}` : null,
-      description: (entry.link && descriptions[entry.link]) || null
+      date_time_start: getDateTime(dateObj, show.d).toISOString(),
+      date_time_end: getDateTime(dateObj, show.f).toISOString(),
+      host: getHost(show),
+      title: show.t,
+      img: getImg(show, showDetails),
+      description: showDetails.description
     };
 
-    if (entry.subs.length > 0) {
-      const sections = [];
-      entry.subs.forEach(function (sub) {
-        const matchSub = (sub.slots[dayName] || '').match(timeRegexp);
+    if (show.subs.length > 0) {
+      newEntry.sections = [];
 
-        if (matchSub !== null) {
-          const sectionStartDateTime = moment(dateObj);
-          sectionStartDateTime.hour(matchSub[1]);
-          sectionStartDateTime.minute(matchSub[2]);
-          sectionStartDateTime.second(0);
+      for (const sub of show.subs) {
+        const subDetails = await getDetails(sub);
 
-          sections.push({
-            date_time_start: sectionStartDateTime.toISOString(),
-            title: sub.title,
-            presenter: sub.presenter || null,
-            description: sub.description || null,
-            img: sub.img ? `${baseUrl}${sub.img}` : null,
-          });
-        }
-      });
-
-      newEntry.sections = sections;
+        newEntry.sections.push({
+          date_time_start: getDateTime(dateObj, sub.d).toISOString(),
+          title: sub.t,
+          presenter: getHost(sub),
+          description: subDetails.description,
+          img: getImg(sub, subDetails)
+        });
+      }
     }
 
     cleanedData.push(newEntry);
@@ -113,66 +113,28 @@ const format = async dateObj => {
   return cleanedData;
 };
 
-// Only look at the item's own columns: sub shows are nested program_items inside it
-const extractItem = ($, item) => {
-  const slots = {};
-  item.children('.col_1_program').find('.office-hours__item').each((i, el) => {
-    const label = $(el).find('.office-hours__item-label').text().trim();
-    slots[label] = $(el).find('.office-hours__item-slots').text().trim();
-  });
-
-  const col3 = item.children('.col_3_program');
-
-  return {
-    slots,
-    img: item.children('.col_2_program').find('.media--image img').first().attr('data-src'),
-    title: col3.find('h3').first().text().trim(),
-    host: col3.find('.author_content span').first().text().trim(),
-    description: col3.find('.title_program').first().text().trim(),
-    link: item.find('a.ajax-link').first().attr('href') || null
-  };
-};
-
+// The schedule is the same every week, each slot has:
+// e: show id, t: title, u: link, a: hosts (optional), i: image
+// j: iso weekday, d & f: start and end ("début" & "fin"), in minutes from midnight
 const fetch = async dateObj => {
   scrapedData = [];
-  const day = dateObj.format('YYYY-MM-DD');
-  const url = `${baseUrl}/grille-des-programmes?date=${day}`;
+  const url = `${baseUrl}/grille.json`;
 
   logger.log('info', `fetching ${url}`);
 
   const response = await axios.get(url);
-  const $ = cheerio.load(response.data);
 
-  $('#node_content > .views-element-container > .view-the-programs > .view-content > .list-programs > .program_item').each((i, el) => {
-    const item = $(el);
-    const entry = extractItem($, item);
-
-    entry.subs = item.find('.sub_shows_display .list-programs > .program_item').toArray().map(subEl => {
-      const sub = extractItem($, $(subEl));
-      return {
-        slots: sub.slots,
-        title: sub.title,
-        description: sub.description,
-        presenter: sub.host,
-        img: sub.img
-      };
-    });
-
-    scrapedData.push(entry);
-  });
-
-  return Promise.resolve(true);
+  scrapedData = response.data
+    .filter(slot => slot.j === dateObj.isoWeekday())
+    .sort((a, b) => a.d - b.d);
 };
 
-const fetchAll = dateObj => {
-  return fetch(dateObj);
-};
+const getScrap = async dateObj => {
+  dateObj.tz('Europe/Paris');
 
-const getScrap = dateObj => {
-  return fetchAll(dateObj)
-    .then(() => {
-      return format(dateObj);
-    });
+  await fetch(dateObj);
+
+  return format(dateObj);
 };
 
 export default {

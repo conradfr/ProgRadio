@@ -3,6 +3,11 @@
 03 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -n -p ch >> /var/log/cron.log 2>&1
 04 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -n -p lu >> /var/log/cron.log 2>&1
 
+05 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r nrj >> /var/log/cron.log 2>&1
+06 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r rireetchansons >> /var/log/cron.log 2>&1
+07 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r cherie >> /var/log/cron.log 2>&1
+08 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -r nostalgie >> /var/log/cron.log 2>&1
+
 09 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -o -p fr >> /var/log/cron.log 2>&1
 10 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -o -p be >> /var/log/cron.log 2>&1
 11 00 * * * . /root/project_env.sh; cd /home/node/app && /usr/local/bin/node index.js -o -p ch >> /var/log/cron.log 2>&1

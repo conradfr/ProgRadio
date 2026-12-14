@@ -6,6 +6,9 @@ import utils from '../../lib/utils.js';
 
 let scrapedData = [];
 
+// data-g of the shows, indexed by iso weekday - 1
+const dayGroups = ['lv', 'lv', 'lv', 'lv', 'lv', 'sa', 'di'];
+
 const cleanText = text => (text || '').replace(/\s+/g, ' ').trim();
 
 const fetchDesc = async url => {
@@ -13,7 +16,8 @@ const fetchDesc = async url => {
     const response = await axios.get(url);
     const $ = cheerio.load(response.data);
 
-    const content = $('div[data-elementor-type="single-post"] .elementor-element-populated .elementor-widget[data-widget_type="theme-post-content.default"] .elementor-widget-container').first();
+    const content = $('article.article .entry').first();
+    content.find('br').replaceWith(' ');
     const description = content.find('p').toArray()
       .map(p => cleanText($(p).text()))
       .filter(text => text !== '')
@@ -28,19 +32,18 @@ const fetchDesc = async url => {
 
 const format = async dateObj => {
   dateObj.tz('Europe/Paris');
-  dateObj.locale('fr');
-  const dayString = utils.upperCaseWords(dateObj.format('dddd'));
+  const dayGroup = dayGroups[dateObj.isoWeekday() - 1];
 
   const descriptions = {};
   const cleanedData = [];
 
   for (const entry of scrapedData) {
-    // "Jeudi, Lundi, Mardi, Mercredi, Vendredi", empty for the shows without a slot
-    if (!entry.days.split(/,\s*/).includes(dayString)) {
+    // "lv", can be multiple: "lv sa"
+    if (!entry.days.split(/\s+/).includes(dayGroup)) {
       continue;
     }
 
-    // "06h00 10h00", "13h00-20h00", "20H00-00H00"
+    // "06h00 - 10h00", "13h00-20h00", "20H00-00H00"
     const match = entry.datetime_raw.match(/([0-9]{1,2})h([0-9]{2})\s*[-–]?\s*([0-9]{1,2})h([0-9]{2})/i);
 
     if (match === null || !entry.title) {
@@ -75,8 +78,8 @@ const format = async dateObj => {
       'date_time_start': startDateTime.toISOString(),
       'date_time_end': endDateTime.toISOString(),
       'img': entry.img || null,
-      // some titles end with an empty "avec"
-      'title': entry.title.replace(/\s+avec$/i, ''),
+      'title': entry.title,
+      'host': entry.host || null,
       // the listing one is truncated
       'description': description || entry.description_alt || null
     });
@@ -94,16 +97,20 @@ const fetch = async dateObj => {
   const response = await axios.get(url);
   const $ = cheerio.load(response.data);
 
-  $('#programme-items .programme-item').each((i, el) => {
+  // the shows of all the days are in the page, the website hides the ones of the other days
+  $('#l1-grille .prow').each((i, el) => {
     const item = $(el);
+    const img = item.find('img').first();
 
     scrapedData.push({
-      'days': item.attr('data-filter') || '',
-      'datetime_raw': cleanText(item.find('.programme-thumbnail .programme-time-slots').text()),
-      'img': item.find('.programme-thumbnail img').first().attr('src'),
-      'title': cleanText(item.find('.programme-infos .programme-name').text()),
-      'description_alt': cleanText(item.find('.programme-infos .programme-content').text()),
-      'link': item.find('.programme-infos > a').first().attr('href') || null
+      'days': item.attr('data-g') || '',
+      'datetime_raw': cleanText(item.find('.ph').text()),
+      // src is a small thumbnail when there is a srcset
+      'img': utils.pickFromSrcset(img.attr('srcset'), 600) || img.attr('src'),
+      'title': cleanText(item.find('.pt strong').first().text()),
+      'host': cleanText(item.find('.pt .who2').text()),
+      'description_alt': cleanText(item.find('.pt p').text()),
+      'link': item.attr('href') || null
     });
   });
 
