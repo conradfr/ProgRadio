@@ -110,6 +110,7 @@ const getScrap = dateObj => {
       return format(dateObj);
     });
 };
+
 export default {
   getName: 'in2mixxradio',
   supportTomorrow: true,
