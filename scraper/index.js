@@ -1,6 +1,6 @@
 import commandLineArgs from 'command-line-args'
 import moment from 'moment-timezone';
-import yaml from 'js-yaml';
+import { load } from 'js-yaml'
 import fs from 'fs';
 import axios from 'axios';
 
@@ -17,7 +17,7 @@ process.on('uncaughtException', function (err) {
 // config
 let config = {};
 try {
-  config = yaml.load(fs.readFileSync('./scraper_parameters.yml', 'utf8'));
+  config = load(fs.readFileSync('./scraper_parameters.yml', 'utf8'));
 } catch (e) {
   process.exit(1);
 }
